@@ -300,7 +300,7 @@ input[type=range] { width: 100%; accent-color: var(--ink); height: 28px; }
     S.W.fric += fr.f * dx;
     S.W.grav += fr.Gpar * dx;
     if (S.Fa !== 0) addHist(S.x, xNew, S.Fa);
-    S.walk += Math.abs(dx);
+    S.walk += dx;   // signed, so the walker steps forward or backward with the crate
     S.x = xNew; S.v = vNew; S.moving = Math.abs(vNew) > 1e-6;
     if (hitWall && keAtWall > 0.5) {
       S.W.wall -= keAtWall;
@@ -454,17 +454,38 @@ input[type=range] { width: 100%; accent-color: var(--ink); height: 28px; }
     if (S.Fa !== 0) {
       const dir = Math.sign(S.Fa);
       const xp = S.x - dir * (BOX / 2 + 0.45);
-      const foot = P(xp);
-      const ph = Math.sin(S.walk * 4.2) * 0.22;
-      const hip = { x: foot.x, y: foot.y - 0.9 * ppm };
+      const base = P(xp);
+      const hip = { x: base.x, y: base.y - 0.9 * ppm };
       const lean = dir * 0.28 * ppm;
       const sh = { x: hip.x + lean, y: hip.y - 0.55 * ppm };
       const head = { x: sh.x + dir * 0.08 * ppm, y: sh.y - 0.2 * ppm };
       const hand = P(S.x - dir * BOX / 2); hand.x += nUp.x * 0.55 * ppm; hand.y += nUp.y * 0.55 * ppm;
-      const f1 = P(xp - dir * 0.15 + ph), f2 = P(xp - dir * 0.15 - ph);
+      // Gait: a planted foot stays put on the ground while the body passes over it, then lifts and swings forward.
+      const STRIDE = 0.5, STANCE = 0.6, CYCLE = STRIDE / STANCE, walked = S.walk * dir;
+      const footAt = offset => {
+        const u = (((walked / CYCLE + offset) % 1) + 1) % 1;
+        let rel, lift = 0;
+        if (u < STANCE) rel = STRIDE / 2 - (u / STANCE) * STRIDE;
+        else { const v = (u - STANCE) / (1 - STANCE); rel = -STRIDE / 2 + v * STRIDE; lift = Math.sin(v * Math.PI) * 0.12; }
+        const q = P(xp - dir * 0.12 + dir * rel);
+        return { x: q.x + nUp.x * lift * ppm, y: q.y + nUp.y * lift * ppm };
+      };
+      const LEG = 0.47 * ppm;
+      const kneeFor = f => {   // knees bend forward, toward the crate
+        const dx2 = f.x - hip.x, dy2 = f.y - hip.y, d = Math.hypot(dx2, dy2) || 1;
+        const h = Math.sqrt(Math.max(0, LEG * LEG - (d / 2) * (d / 2)));
+        let px = -dy2 / d, py = dx2 / d; if (px * dir < 0) { px = -px; py = -py; }
+        return { x: hip.x + dx2 / 2 + px * h, y: hip.y + dy2 / 2 + py * h };
+      };
+      const drawLeg = (f, alpha) => {
+        const k = kneeFor(f);
+        ctx.globalAlpha = alpha; ctx.beginPath(); ctx.moveTo(hip.x, hip.y); ctx.lineTo(k.x, k.y); ctx.lineTo(f.x, f.y);
+        ctx.lineTo(f.x + dir * 0.1 * ppm * cs, f.y - dir * 0.1 * ppm * sn); ctx.stroke(); ctx.globalAlpha = 1;
+      };
       ctx.save(); ctx.lineCap = "round"; ctx.lineJoin = "round";
       ctx.strokeStyle = "#33465c"; ctx.lineWidth = Math.max(4, 0.11 * ppm);
-      ctx.beginPath(); ctx.moveTo(f1.x, f1.y); ctx.lineTo(hip.x, hip.y); ctx.lineTo(f2.x, f2.y); ctx.stroke();
+      drawLeg(footAt(0.5), 0.55);
+      drawLeg(footAt(0), 1);
       ctx.strokeStyle = "#e07a3a"; ctx.lineWidth = Math.max(6, 0.16 * ppm);
       ctx.beginPath(); ctx.moveTo(hip.x, hip.y); ctx.lineTo(sh.x, sh.y); ctx.stroke();
       ctx.strokeStyle = "#e07a3a"; ctx.lineWidth = Math.max(3.5, 0.08 * ppm);
