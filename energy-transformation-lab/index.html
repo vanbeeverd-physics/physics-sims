@@ -147,6 +147,7 @@ button,input{font:inherit;color:inherit}
 .fl-sub{font:13px var(--font-body);fill:var(--ink-2)}
 .fl-stage{font:700 13px var(--font-body);fill:var(--ink)}
 .fl-tick{stroke:var(--line);stroke-width:1.5;stroke-dasharray:4 4}
+.fl-loss{font:700 13px var(--font-body);fill:var(--therm)}
 
 /* joule screen */
 .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;align-items:start}
@@ -435,9 +436,9 @@ fieldset.q legend{padding:0;margin-bottom:6px}
       <div class="card pad flow">
         <div>
           <h2>Where the energy goes every second</h2>
-          <p class="muted small">The band starts as all of the energy going in. At each step, the part that turns into thermal energy peels away. J/s means joules every second.</p>
+          <p class="muted small">The band starts as all of the energy going in. At each step, the part that turns into thermal energy peels off and drains into the red stream below. The two streams on the right always add up to the energy going in. J/s means joules every second.</p>
         </div>
-        <div class="scroll-x"><svg id="flow-svg" viewBox="0 0 760 290" role="img" aria-label="Energy flow diagram"></svg></div>
+        <div class="scroll-x"><svg id="flow-svg" viewBox="0 0 760 380" role="img" aria-label="Energy flow diagram"></svg></div>
         <div class="stats">
           <div class="stat"><span class="stat-k">Energy in</span><span class="stat-v" id="st-in">400 J</span><span class="stat-s" id="st-in-s">chemical</span></div>
           <div class="stat"><span class="stat-k">Useful out</span><span class="stat-v" id="st-out">32 J</span><span class="stat-s" id="st-out-s">light</span></div>
@@ -908,30 +909,42 @@ function readouts(){
 }
 function renderFlow(p){
   var svg=$('#flow-svg');while(svg.firstChild)svg.removeChild(svg.firstChild);
-  var P=p[0],n=segs.length,x0=12,xE=748,base=206,H=120,r=12,i;
-  if(P===0){S('text',{x:380,y:140,'text-anchor':'middle','class':'fl-sub'},svg).textContent='No energy is going in.';return;}
-  var xs=[x0];for(i=1;i<=n;i++)xs.push(x0+(xE-x0)*i/(n+1));xs.push(xE);
+  var P=p[0],n=segs.length,x0=12,xE=748,T=86,H=108,Yb=332,i;
+  svg.setAttribute('viewBox','0 0 760 380');
+  if(P===0){S('text',{x:380,y:190,'text-anchor':'middle','class':'fl-sub'},svg).textContent='No energy is going in.';return;}
+  var k=H/P,xs=[x0];for(i=1;i<=n;i++)xs.push(x0+(xE-x0)*i/(n+1));xs.push(xE);
   var forms=[segs[0].form];segs.forEach(function(s){forms.push(s.outForm);});
-  var d=DEVICES[cfg.dev];
+  var d=DEVICES[cfg.dev],useful=compat?p[n]:0,waste=P-useful,cum=0;
+  /* the losses: each one peels off the bottom of the band and drains into the thermal stream below */
+  for(i=0;i<n;i++){
+    var loss=p[i]-p[i+1];if(loss<=0)continue;
+    var xk=xs[i+1],x1=xk+Math.min(120,(xs[i+2]-xk)*0.75),xm=(xk+x1)/2;
+    var ya=T+p[i+1]*k,yb=T+p[i]*k,t1=Yb-(cum+loss)*k,t2=Yb-cum*k;
+    if(t2-t1<1.5)t1=t2-1.5;if(yb-ya<1.5)ya=yb-1.5;
+    S('path',{d:'M'+xk+' '+ya+' C'+xm+' '+ya+' '+xm+' '+t1+' '+x1+' '+t1+' L'+x1+' '+t2+' C'+xm+' '+t2+' '+xm+' '+yb+' '+xk+' '+yb+' Z','class':'band-therm',opacity:.82},svg);
+    S('rect',{x:x1,y:t1,width:xE-x1,height:t2-t1,'class':'band-therm',opacity:.82},svg);
+    cum+=loss;
+  }
+  /* the main band: what is still in a useful form after each step */
   for(i=0;i<=n;i++){
-    var h=p[i]/P*H,hd=p[i]>0?Math.max(1.5,h):0,mid=(xs[i]+xs[i+1])/2;
-    if(hd>0)S('rect',{x:xs[i],y:base-hd,width:xs[i+1]-xs[i],height:hd,'class':'band-'+forms[i],opacity:.92},svg);
-    var last=i===n,name=FORM[forms[i]].n;
-    if(last&&compat)name=d.outName;
-    S('text',{x:mid,y:base+20,'text-anchor':'middle','class':'fl-val'},svg).textContent=fmt(p[i])+' J/s';
-    S('text',{x:mid,y:base+37,'text-anchor':'middle','class':'fl-sub'},svg).textContent=name+(last&&compat?', useful':'');
+    var h=p[i]*k;if(p[i]>0&&h<1.5)h=1.5;
+    if(h>0)S('rect',{x:xs[i],y:T,width:xs[i+1]-xs[i],height:h,'class':'band-'+forms[i],opacity:.95},svg);
+    var last=i===n,name=FORM[forms[i]].n;if(last&&compat)name=d.outName+', useful';
+    var lab=S('text',{x:(xs[i]+xs[i+1])/2,y:T-12,'text-anchor':'middle','class':'fl-val'},svg);
+    lab.textContent=fmt(p[i])+' J/s ';var sub=S('tspan',{'class':'fl-sub'},lab);sub.textContent=name;
     if(i<n){
-      var xk=xs[i+1],hn=p[i+1]/P*H,w=Math.max(1.5,h-hn),t=base-h,R=r+w,top=64,ah=Math.max(10,Math.min(20,w*.3));
-      S('line',{x1:xk,y1:base+4,x2:xk,y2:base+46,'class':'fl-tick'},svg);
-      S('path',{d:'M'+xk+' '+(t+w)+' A'+R+' '+R+' 0 0 0 '+(xk+R)+' '+(t-r)+' L'+(xk+R)+' '+top+' L'+(xk+r)+' '+top+' L'+(xk+r)+' '+(t-r)+' A'+r+' '+r+' 0 0 1 '+xk+' '+t+' Z','class':'band-therm',opacity:.6},svg);
-      var cx=xk+r+w/2;
-      S('path',{d:'M'+(cx-w/2-5)+' '+top+' L'+cx+' '+(top-ah)+' L'+(cx+w/2+5)+' '+top+' Z','class':'band-therm',opacity:.6},svg);
-      S('text',{x:cx,y:18,'text-anchor':'middle','class':'fl-val'},svg).textContent=fmt(p[i]-p[i+1])+' J/s';
-      S('text',{x:cx,y:35,'text-anchor':'middle','class':'fl-sub'},svg).textContent='thermal';
-      S('text',{x:xk,y:base+62,'text-anchor':'middle','class':'fl-stage'},svg).textContent=segs[i].name;
-      S('text',{x:xk,y:base+78,'text-anchor':'middle','class':'fl-sub'},svg).textContent=fmt(segs[i].eff*100)+'% efficient';
+      var xk2=xs[i+1],ls=p[i]-p[i+1];
+      S('line',{x1:xk2,y1:T-30,x2:xk2,y2:T+H+6,'class':'fl-tick'},svg);
+      S('text',{x:xk2,y:14,'text-anchor':'middle','class':'fl-stage'},svg).textContent=segs[i].name;
+      S('text',{x:xk2,y:30,'text-anchor':'middle','class':'fl-sub'},svg).textContent=fmt(segs[i].eff*100)+'% efficient';
+      if(ls>0)S('text',{x:xk2,y:46,'text-anchor':'middle','class':'fl-loss'},svg).textContent=fmt(ls)+' J/s lost as heat';
     }
   }
+  if(waste>0){
+    S('text',{x:xE,y:Yb+20,'text-anchor':'end','class':'fl-val'},svg).textContent=fmt(waste)+' J/s wasted as thermal energy';
+    S('text',{x:xE,y:Yb+37,'text-anchor':'end','class':'fl-sub'},svg).textContent='spread into the surroundings';
+  }
+  svg.setAttribute('aria-label','Energy flow: '+fmt(P)+' J/s goes in. '+fmt(useful)+' J/s comes out useful and '+fmt(waste)+' J/s is wasted as thermal energy.');
 }
 $$('.optset[data-kind] .opt').forEach(function(b){
   b.addEventListener('click',function(){
