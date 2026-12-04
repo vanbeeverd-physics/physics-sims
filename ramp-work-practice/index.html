@@ -171,6 +171,7 @@ input[type=range] { width: 100%; accent-color: var(--ink); height: 28px; }
 @media (max-width: 860px) { .who .sync { text-align: left; } }
 .setup { margin: 8px 0 10px; padding-left: 22px; max-width: 75ch; display: flex; flex-direction: column; gap: 6px; line-height: 1.45; font-size: 14.5px; }
 .csvbox.tall { min-height: 260px; margin-top: 8px; }
+.turnin { display: flex; flex-direction: column; gap: 8px; align-items: flex-start; border-top: 1px dashed var(--panel-line); padding-top: 12px; }
 
 @media (max-width: 860px) {
   .layout { grid-template-columns: minmax(0, 1fr); }
@@ -423,7 +424,7 @@ input[type=range] { width: 100%; accent-color: var(--ink); height: 28px; }
     S.W.fric += fr.f * dx;
     S.W.grav += fr.Gpar * dx;
     if (S.Fa !== 0) addHist(S.x, xNew, S.Fa);
-    S.walk += Math.abs(dx);
+    S.walk += dx;   // signed, so the walker steps forward or backward with the crate
     S.x = xNew; S.v = vNew; S.moving = Math.abs(vNew) > 1e-6;
     if (hitStop) {
       const went = S.stopAt - X0;
@@ -583,17 +584,38 @@ input[type=range] { width: 100%; accent-color: var(--ink); height: 28px; }
     if (S.Fa !== 0) {
       const dir = Math.sign(S.Fa);
       const xp = S.x - dir * (BOX / 2 + 0.45);
-      const foot = P(xp);
-      const ph = Math.sin(S.walk * 4.2) * 0.22;
-      const hip = { x: foot.x, y: foot.y - 0.9 * ppm };
+      const base = P(xp);
+      const hip = { x: base.x, y: base.y - 0.9 * ppm };
       const lean = dir * 0.28 * ppm;
       const sh = { x: hip.x + lean, y: hip.y - 0.55 * ppm };
       const head = { x: sh.x + dir * 0.08 * ppm, y: sh.y - 0.2 * ppm };
       const hand = P(S.x - dir * BOX / 2); hand.x += nUp.x * 0.55 * ppm; hand.y += nUp.y * 0.55 * ppm;
-      const f1 = P(xp - dir * 0.15 + ph), f2 = P(xp - dir * 0.15 - ph);
+      // Gait: a planted foot stays put on the ground while the body passes over it, then lifts and swings forward.
+      const STRIDE = 0.5, STANCE = 0.6, CYCLE = STRIDE / STANCE, walked = S.walk * dir;
+      const footAt = offset => {
+        const u = (((walked / CYCLE + offset) % 1) + 1) % 1;
+        let rel, lift = 0;
+        if (u < STANCE) rel = STRIDE / 2 - (u / STANCE) * STRIDE;
+        else { const v = (u - STANCE) / (1 - STANCE); rel = -STRIDE / 2 + v * STRIDE; lift = Math.sin(v * Math.PI) * 0.12; }
+        const q = P(xp - dir * 0.12 + dir * rel);
+        return { x: q.x + nUp.x * lift * ppm, y: q.y + nUp.y * lift * ppm };
+      };
+      const LEG = 0.47 * ppm;
+      const kneeFor = f => {   // knees bend forward, toward the crate
+        const dx2 = f.x - hip.x, dy2 = f.y - hip.y, d = Math.hypot(dx2, dy2) || 1;
+        const h = Math.sqrt(Math.max(0, LEG * LEG - (d / 2) * (d / 2)));
+        let px = -dy2 / d, py = dx2 / d; if (px * dir < 0) { px = -px; py = -py; }
+        return { x: hip.x + dx2 / 2 + px * h, y: hip.y + dy2 / 2 + py * h };
+      };
+      const drawLeg = (f, alpha) => {
+        const k = kneeFor(f);
+        ctx.globalAlpha = alpha; ctx.beginPath(); ctx.moveTo(hip.x, hip.y); ctx.lineTo(k.x, k.y); ctx.lineTo(f.x, f.y);
+        ctx.lineTo(f.x + dir * 0.1 * ppm * cs, f.y - dir * 0.1 * ppm * sn); ctx.stroke(); ctx.globalAlpha = 1;
+      };
       ctx.save(); ctx.lineCap = "round"; ctx.lineJoin = "round";
       ctx.strokeStyle = "#33465c"; ctx.lineWidth = Math.max(4, 0.11 * ppm);
-      ctx.beginPath(); ctx.moveTo(f1.x, f1.y); ctx.lineTo(hip.x, hip.y); ctx.lineTo(f2.x, f2.y); ctx.stroke();
+      drawLeg(footAt(0.5), 0.55);
+      drawLeg(footAt(0), 1);
       ctx.strokeStyle = "#e07a3a"; ctx.lineWidth = Math.max(6, 0.16 * ppm);
       ctx.beginPath(); ctx.moveTo(hip.x, hip.y); ctx.lineTo(sh.x, sh.y); ctx.stroke();
       ctx.strokeStyle = "#e07a3a"; ctx.lineWidth = Math.max(3.5, 0.08 * ppm);
@@ -983,6 +1005,64 @@ input[type=range] { width: 100%; accent-color: var(--ink); height: 28px; }
     return mm ? parseFloat(mm[0].replace(/\s+/g, "")) : NaN;
   }
 
+  /* ---------- Schoology and other LMSs (SCORM 1.2) ----------
+     Inside a SCORM player the LMS gives us the student's ID and name, and receives the score. Elsewhere LMS is null and nothing changes. */
+  let LMS = (() => {
+    function find(w) {
+      for (let n = 0; w && n < 12; n++) {
+        try { if (w.API && typeof w.API.LMSInitialize === "function") return w.API; } catch (e) { return null; }
+        if (w.parent === w) break; w = w.parent;
+      }
+      return null;
+    }
+    let api = null;
+    try { api = find(window) || (window.opener ? find(window.opener) : null); } catch (e) { api = null; }
+    if (!api) return null;
+    try { if (String(api.LMSInitialize("")) !== "true") return null; } catch (e) { return null; }
+    const get = k => { try { const v = api.LMSGetValue(k); return v == null ? "" : String(v); } catch (e) { return ""; } };
+    const set = (k, v) => { try { return String(api.LMSSetValue(k, String(v))) === "true"; } catch (e) { return false; } };
+    const raw = get("cmi.core.student_name").trim(), parts = raw.split(",").map(x => x.trim()).filter(Boolean);
+    let done = false;
+    return {
+      id: get("cmi.core.student_id").trim(),
+      name: parts.length === 2 ? parts[1] + " " + parts[0] : (raw || "Student"),
+      saved: get("cmi.suspend_data"),
+      set, commit() { try { return String(api.LMSCommit("")) === "true"; } catch (e) { return false; } },
+      finish() { if (done) return; done = true; try { api.LMSCommit(""); api.LMSFinish(""); } catch (e) { /* page is closing */ } }
+    };
+  })();
+  let lmsText = "", sessionSec = 0;
+  const hms = t => String(Math.floor(t / 3600)).padStart(4, "0") + ":" + String(Math.floor(t / 60) % 60).padStart(2, "0") + ":" + String(t % 60).padStart(2, "0");
+  function lmsSaveText() {
+    let txt = JSON.stringify(S);
+    if (txt.length > 4000) {   // SCORM 1.2 keeps at most 4096 characters
+      const slim = JSON.parse(txt); Object.values(slim.q).forEach(st => { st.wrong = []; st.last = String(st.last).slice(0, 12); }); txt = JSON.stringify(slim);
+    }
+    return txt.length > 4096 ? "" : txt;
+  }
+  function lmsReport() {
+    if (!LMS || !S) return;
+    const done = doneCount(), pct = Math.round(100 * done / Q.length), all = done === Q.length;
+    if (all) S.turnedIn = true;
+    // Schoology posts the grade only once the package is marked completed, so that happens when the student turns in or finishes everything.
+    LMS.set("cmi.core.score.min", 0); LMS.set("cmi.core.score.max", 100); LMS.set("cmi.core.score.raw", pct);
+    LMS.set("cmi.core.lesson_status", S.turnedIn ? "completed" : "incomplete");
+    LMS.set("cmi.core.exit", "suspend");
+    const saveTxt = lmsSaveText(); if (saveTxt) LMS.set("cmi.suspend_data", saveTxt);
+    const ok = LMS.commit();
+    lmsText = !ok ? "Schoology didn't confirm your work was saved. Keep working; it will try again."
+      : S.turnedIn ? `Turned in to Schoology: ${done} of ${Q.length} correct (${pct}%).`
+      : `Saved in Schoology (${done} of ${Q.length} so far). Your grade posts when you turn it in from My report.`;
+    setSync(lmsText);
+  }
+  function lmsClose() {
+    if (!LMS) return;
+    if (S) { lmsReport(); LMS.set("cmi.core.session_time", hms(sessionSec)); }
+    LMS.finish();
+  }
+  window.addEventListener("pagehide", lmsClose);
+  window.addEventListener("beforeunload", lmsClose);
+
   /* ---------- state ---------- */
   let S = null, Q = [];
   const ui = { msg: {}, tut: {}, draft: {} };
@@ -999,7 +1079,7 @@ input[type=range] { width: 100%; accent-color: var(--ink); height: 28px; }
   function show() {
     const on = !!S;
     $("pStart").hidden = on; $("pBody").hidden = !on; $("pWho").hidden = !on;
-    if (on) { $("pName").textContent = S.name + " · ID " + S.id + (S.period ? " · Block " + S.period : ""); $("pTime").textContent = clock(S.totalSec); renderAll(); }
+    if (on) { $("pName").textContent = LMS ? S.name + " · signed in through Schoology" : S.name + " · ID " + S.id + (S.period ? " · Block " + S.period : ""); $("pTime").textContent = clock(S.totalSec); renderAll(); }
     renderTeacher();
   }
   const doneCount = () => Q.filter(q => S.q[q.id].correct).length;
@@ -1096,6 +1176,10 @@ input[type=range] { width: 100%; accent-color: var(--ink); height: 28px; }
       rows.map((r, i) => `<tr><td>${r.question}</td><td>${r.topic}</td><td>${r.last_answer === "" ? "" : esc(String(r.last_answer).replace("-", "−")) + (Q[i].unit ? " " + Q[i].unit : "")}</td>
         <td><span class="pill ${r.result === "correct" ? "done" : r.result === "incorrect" ? "part" : "tag"}">${r.result}</span></td><td>${r.attempts}</td><td>${clock(r.seconds)}</td></tr>`).join("") + `</table></div>`;
     if (!all) h += `<p class="fb">You still have ${Q.length - sum.correct} to finish. Pick a numbered question above to keep going.</p>`;
+    if (LMS) h += S.turnedIn
+      ? `<div class="turnin"><p class="fb good">Turned in. Schoology has ${sum.correct} of ${Q.length} (${Math.round(100 * sum.correct / Q.length)}%). If you fix more answers, your grade updates.</p></div>`
+      : `<div class="turnin"><p class="fb">Your grade goes into the Schoology gradebook when you turn in. You can still keep working after you turn in, and your grade updates.</p>
+         <button class="primary" type="button" id="rTurnIn">Turn in my work (${sum.correct} of ${Q.length})</button></div>`;
     h += `<div class="bar-row"><button class="primary" type="button" id="rDown">Download my report (CSV)</button><button type="button" id="rCopy">Copy my report</button>
       <span class="note" id="rNote" role="status" aria-live="polite"></span></div>
       <p class="fb" id="rSync">${esc(syncText)}</p>
@@ -1171,12 +1255,12 @@ input[type=range] { width: 100%; accent-color: var(--ink); height: 28px; }
      The whole record is sent each time and the sheet replaces that student's rows, so a repeat or a retry never makes duplicates. */
   let dirty = false, sending = false, sendTimer = 0;
   let syncText = !REPORT_URL ? "Not connected to a class sheet yet. Use Download to save your report." : "";
-  function setSync(t) { syncText = t; $("pSync").textContent = t; if ($("rSync")) $("rSync").textContent = t; }
+  function setSync(t) { if (LMS && lmsText) t = lmsText; syncText = t; $("pSync").textContent = t; if ($("rSync")) $("rSync").textContent = t; }
   function payload() {
     const rec = liveRec(), strip = o => { const c = Object.assign({}, o); delete c.source; return c; };
     return JSON.stringify({ v: 1, summary: strip(summaryFor(rec)), detail: rowsFor(rec).map(strip) });
   }
-  function touch() { if (!REPORT_URL || !S) return; dirty = true; clearTimeout(sendTimer); sendTimer = setTimeout(sync, 1500); }
+  function touch() { lmsReport(); if (!REPORT_URL || !S) return; dirty = true; clearTimeout(sendTimer); sendTimer = setTimeout(sync, 1500); }
   async function sync() {
     if (!REPORT_URL || !S || sending || !dirty) return;
     sending = true; dirty = false;
@@ -1219,6 +1303,7 @@ input[type=range] { width: 100%; accent-color: var(--ink); height: 28px; }
     else if (t.id === "qPrev") { S.cur = Math.max(0, S.cur - 1); save(); renderDots(); renderCard(); }
     else if (t.id === "qNext") { S.cur = Math.min(Q.length, S.cur + 1); save(); renderDots(); renderCard(); }
     else if (t.id === "qSim" && window.__sim && window.__sim.load) { window.__sim.load(q.sim); jump("sim"); }
+    else if (t.id === "rTurnIn") { S.turnedIn = true; save(); lmsReport(); renderCard(); }
     else if (t.id === "rDown") saveFile(fileName(ASSIGNMENT + " " + S.id) + ".csv", toCsv(rowsFor(liveRec())), $("rNote"), $("rBox"));
     else if (t.id === "rCopy") copyText(toCsv(rowsFor(liveRec())), $("rNote"), $("rBox"));
   });
@@ -1239,7 +1324,7 @@ input[type=range] { width: 100%; accent-color: var(--ink); height: 28px; }
   ["pointerdown", "keydown", "input", "wheel", "touchstart"].forEach(ev => document.addEventListener(ev, () => { lastAct = Date.now(); }, { passive: true }));
   setInterval(() => {
     if (!S || S.finishedAt || document.hidden || Date.now() - lastAct > IDLE_SEC * 1000) return;
-    S.totalSec++;
+    S.totalSec++; sessionSec++;
     if (S.cur < Q.length && !S.q[Q[S.cur].id].correct) S.q[Q[S.cur].id].sec++;
     $("pTime").textContent = clock(S.totalSec); if ($("rTime")) $("rTime").textContent = clock(S.totalSec);
     if (++ticks % 5 === 0) { save(); renderTeacher(); }
@@ -1248,8 +1333,16 @@ input[type=range] { width: 100%; accent-color: var(--ink); height: 28px; }
 
   /* ---------- start ---------- */
   $("pSheetIn").innerHTML = SHEET.map(k => `<div class="tut">${TUT[k]}</div>`).join("");
-  const old = restore();
-  if (old) { S = old; Q = build(S.id); Q.forEach(q => { S.q[q.id] = Object.assign(blankQ(), S.q[q.id]); }); }
+  let old = restore();
+  if (LMS) {
+    $("pSwitch").hidden = true;
+    let fromLms = null; try { fromLms = JSON.parse(LMS.saved || "null"); } catch (e) { fromLms = null; }
+    const mine = d => d && d.q && d.assignment === ASSIGNMENT && LMS.id && String(d.id) === LMS.id;
+    old = mine(fromLms) ? fromLms : mine(old) ? old : null;
+    if (!old && LMS.id) { begin(LMS.id, LMS.name, ""); old = S; }
+    else if (!LMS.id) LMS = null;
+  }
+  if (old) { S = old; if (LMS) S.name = LMS.name; Q = build(S.id); Q.forEach(q => { S.q[q.id] = Object.assign(blankQ(), S.q[q.id]); }); }
   show(); renderJump(); setSync(syncText); if (S) touch();
 })();
 </script>
