@@ -301,8 +301,8 @@ input[type=range] { width: 100%; accent-color: var(--ink); height: 28px; }
       </div>
 
       <form class="p-start" id="pStart" autocomplete="off">
-        <label class="fld short" for="pInId">School ID
-          <input id="pInId" type="text" maxlength="20" required autocapitalize="characters" spellcheck="false">
+        <label class="fld short" for="pInId">School ID number
+          <input id="pInId" type="text" inputmode="numeric" maxlength="10" required spellcheck="false">
         </label>
         <label class="fld" for="pInName">Your name
           <input id="pInName" type="text" maxlength="60" required>
@@ -869,7 +869,7 @@ input[type=range] { width: 100%; accent-color: var(--ink); height: 28px; }
   const EXAMPLE_AFTER = 3;     // wrong tries before the worked example opens by itself
   const IDLE_SEC = 60;         // stop the clock after this long with no activity
   const KEY = "rampWorkPractice.v2";
-  const ID_RULE = /^[A-Za-z0-9-]{4,20}$/;   // what counts as a school ID
+  const ID_RULE = /^\d{5,10}$/;   // a school ID is the number in the student's school email
   /* Web app URL of the Google Sheet script that collects results. Empty = nothing is sent. */
   const REPORT_URL = "https://script.google.com/macros/s/AKfycbzdmTC1KKC1ozIOxuRas_ZuYNra6fHQxOHeehxPedPQa2nddXRzDYwGOThDQCJE9vw/exec";
 
@@ -1280,7 +1280,7 @@ input[type=range] { width: 100%; accent-color: var(--ink); height: 28px; }
   $("pStart").addEventListener("submit", e => {
     e.preventDefault();
     const id = $("pInId").value.replace(/\s+/g, "").toUpperCase(), n = $("pInName").value.replace(/\s+/g, " ").trim();
-    if (!ID_RULE.test(id)) { $("pErr").textContent = "Enter your school ID: 4 to 20 letters or numbers, no spaces."; $("pInId").focus(); return; }
+    if (!ID_RULE.test(id)) { $("pErr").textContent = "Enter your school ID number. It's the number at the start of your school email."; $("pInId").focus(); return; }
     if (!n) { $("pErr").textContent = "Enter your name."; $("pInName").focus(); return; }
     $("pErr").textContent = ""; begin(id, n, $("pInPeriod").value.replace(/\s+/g, " ").trim());
   });
