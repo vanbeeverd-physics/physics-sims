@@ -1152,7 +1152,7 @@ function makeQuestions(){
 }
 var quiz={qs:[],i:0,res:[],name:'',sid:'',block:'',t0:0,qStart:0,done:0,answered:0},qb=$('#quiz-body');
 /* Results go to the class Google Sheet. Sending again replaces that student's earlier rows for this quiz. */
-var REPORT_URL="https://script.google.com/macros/s/AKfycbzdmTC1KKC1ozIOxuRas_ZuYNra6fHQxOHeehxPedPQa2nddXRzDYwGOThDQCJE9vw/exec",ASSIGNMENT='Energy Transformation Quiz',ID_RULE=/^[A-Za-z0-9-]{4,20}$/;
+var REPORT_URL="https://script.google.com/macros/s/AKfycbzdmTC1KKC1ozIOxuRas_ZuYNra6fHQxOHeehxPedPQa2nddXRzDYwGOThDQCJE9vw/exec",ASSIGNMENT='Energy Transformation Quiz',ID_RULE=/^\d{5,10}$/;
 function two(n){return (n<10?'0':'')+n;}
 function stamp(ms){var d=new Date(ms);return d.getFullYear()+'-'+two(d.getMonth()+1)+'-'+two(d.getDate())+' '+two(d.getHours())+':'+two(d.getMinutes());}
 function sendField(id,label,value,max){
@@ -1164,7 +1164,7 @@ function sendScore(){
   var btn=$('#send-btn'),st=$('#send-status');
   function say(t,cls){st.textContent=t;st.className='send-status'+(cls?' '+cls:'');}
   var id=$('#send-id').value.replace(/\s+/g,'').toUpperCase(),nm=$('#send-name').value.replace(/\s+/g,' ').trim(),bl=$('#send-block').value.replace(/\s+/g,' ').trim();
-  if(!ID_RULE.test(id)){say('Enter your school ID: 4 to 20 letters or numbers, no spaces.','no');$('#send-id').focus();return;}
+  if(!ID_RULE.test(id)){say('Enter your school ID number. It is the number at the start of your school email.','no');$('#send-id').focus();return;}
   if(!nm){say('Enter your name.','no');$('#send-name').focus();return;}
   quiz.sid=id;quiz.name=nm;quiz.block=bl;
   var n=quiz.qs.length,s=quiz.res.filter(function(r){return r.ok;}).length;
@@ -1264,7 +1264,7 @@ function renderScore(){
   send.appendChild(el('h3','','Send your score to your teacher'));
   send.appendChild(el('p','muted small','This sends your score, your answers and your time for this attempt. If you retake the quiz and send again, the new score replaces the old one.'));
   var sf=el('div','send-fields');
-  sf.appendChild(sendField('send-id','School ID',quiz.sid,20));sf.appendChild(sendField('send-name','Your name',quiz.name,60));sf.appendChild(sendField('send-block','Block',quiz.block,12));
+  sf.appendChild(sendField('send-id','School ID number',quiz.sid,10));sf.appendChild(sendField('send-name','Your name',quiz.name,60));sf.appendChild(sendField('send-block','Block',quiz.block,12));
   send.appendChild(sf);
   var srow=el('div','row'),sbtn=el('button','btn primary','Send my score');sbtn.type='button';sbtn.id='send-btn';sbtn.addEventListener('click',sendScore);
   srow.appendChild(sbtn);send.appendChild(srow);
