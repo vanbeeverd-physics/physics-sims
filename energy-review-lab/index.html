@@ -1,0 +1,826 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Energy Review Lab</title>
+<style>
+:root{--navy:#1d2b4f;--navy2:#2a3b66;--bg:#eef2f7;--card:#fff;--line:#d8dee9;--ink:#1c2333;--muted:#5d6678;--accent:#e8a33d;--accent2:#fbefd9;
+--ke:#2e9e5b;--pe:#2f6fd6;--th:#e0603a;--tot:#7a4fc4;--work:#e8902a;--ok:#1f8a4c;--okbg:#e5f5ec;--bad:#c0392b;--badbg:#fdecea;--mid:#fff4dc}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+.mono{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+nav{background:var(--navy);color:#fff;display:flex;align-items:center;gap:8px;padding:8px 14px;position:sticky;top:0;z-index:5;flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:10px;margin-right:10px}
+.logo .ic{width:32px;height:32px;border-radius:8px;background:var(--accent);display:grid;place-items:center;font-weight:800;color:var(--navy)}
+.logo b{display:block;font-size:16px;line-height:1.1}.logo small{opacity:.7;font-size:11px;letter-spacing:.04em}
+.tab{background:none;border:0;color:#cfd7ea;font:inherit;font-weight:600;padding:6px 10px;border-radius:8px;cursor:pointer;display:flex;gap:6px;align-items:center}
+.tab .n{font-size:11px;opacity:.7}.tab .dot{width:7px;height:7px;border-radius:50%;background:#5c6a8f}
+.tab .dot.part{background:var(--accent)}.tab .dot.done{background:#4cc27d}
+.tab.on{background:#fff;color:var(--navy)}
+.resbtn{margin-left:auto;border:1px solid var(--accent);color:#fff;background:none;border-radius:8px;padding:6px 12px;font:inherit;font-weight:700;cursor:pointer}
+main{max-width:1200px;margin:0 auto;padding:18px 16px 40px}
+.kicker{color:#b5771b;font-weight:800;font-size:12px;letter-spacing:.12em;text-transform:uppercase}
+h1{font-size:34px;margin:2px 0 6px;color:var(--navy)}
+h2{font-size:24px;margin:0;color:var(--navy)}h2 .sec{font-size:13px;color:#b5771b;margin-right:8px;font-family:ui-monospace,Menlo,monospace}
+.sub{color:var(--muted);margin:4px 0 12px}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--muted)}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:16px;align-items:start}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px}
+.card h4{margin:0 0 8px;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--navy)}
+.stage{background:linear-gradient(#dcebfb,#eef5fd);border:1px solid var(--line);border-radius:12px;position:relative;overflow:hidden}
+canvas{display:block;width:100%;height:auto}
+.hint{position:absolute;top:10px;left:50%;transform:translateX(-50%);background:var(--accent2);border:1px solid var(--accent);border-radius:8px;padding:4px 12px;font-weight:600;font-size:13px;white-space:nowrap}
+.readout{position:absolute;top:10px;left:10px;background:#fff;border-radius:8px;padding:6px 10px;font-size:13px;min-width:170px;box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.readout div{display:flex;justify-content:space-between;gap:14px}
+.ctrl{margin:8px 0}
+.ctrl .lab{display:flex;justify-content:space-between;font-weight:600;font-size:14px}
+.ctrl .val{font-family:ui-monospace,Menlo,monospace;background:#f1f3f7;border-radius:6px;padding:0 6px}
+input[type=range]{width:100%;accent-color:var(--accent)}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.seg.three{grid-template-columns:1fr 1fr 1fr}
+.seg button,.btn{border:1px solid var(--line);background:#fff;border-radius:8px;padding:7px 8px;font:inherit;font-weight:600;cursor:pointer;color:var(--ink)}
+.seg button.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+.btn.primary{background:var(--navy);color:#fff;border-color:var(--navy)}
+.btn.ghost{background:var(--accent2);border-color:var(--accent);color:#6b4507}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.qpanel{margin-top:16px}
+.qdots{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 10px}
+.qdots button{width:30px;height:30px;border-radius:50%;border:1px solid var(--line);background:#fff;font-weight:700;cursor:pointer}
+.qdots button.cur{outline:2px solid var(--navy)}
+.qdots button.s2{background:#2e9e5b;color:#fff;border-color:#2e9e5b}
+.qdots button.s1{background:#9ed9b5;border-color:#9ed9b5}
+.qdots button.s0{background:#c9ced8}
+.qtype{font-size:11px;font-weight:800;letter-spacing:.1em;color:#b5771b;text-transform:uppercase}
+.qtext{font-size:16px;margin:4px 0 10px}
+.opts label{display:block;border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin:6px 0;cursor:pointer;background:#fff}
+.opts label:hover{background:#f6f8fb}.opts input{margin-right:8px}
+.ans{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.ans input[type=text]{font:inherit;font-size:16px;width:160px;padding:7px 9px;border:1px solid #9aa3b5;border-radius:8px}
+textarea{font:inherit;width:100%;min-height:90px;padding:8px;border:1px solid #9aa3b5;border-radius:8px}
+.fb{margin-top:10px;border-radius:8px;padding:10px 12px}
+.fb.ok{background:var(--okbg);color:#14532b}.fb.bad{background:var(--badbg);color:#7a1b16}.fb.mid{background:var(--mid);color:#5c4300}
+.fb b.h{display:block;margin-bottom:2px}
+.fb .sol{color:var(--ink);margin-top:6px;display:block}
+.small{font-size:12px;color:var(--muted)}
+.home-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin-top:16px}
+.tile{background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden;cursor:pointer;text-align:left;padding:0;font:inherit}
+.tile .pic{height:110px;background:linear-gradient(#dcebfb,#eef5fd);display:grid;place-items:center;font-size:44px}
+.tile .tx{padding:10px 12px}.tile .tx b{display:block;color:var(--navy);font-size:16px}
+.how{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px 18px}
+.how h4{margin:0 0 6px;letter-spacing:.1em;font-size:12px;color:var(--navy)}
+.how ol{margin:0;padding-left:20px}
+table.res{border-collapse:collapse;width:100%;background:#fff;border-radius:12px;overflow:hidden}
+table.res th,table.res td{border-bottom:1px solid var(--line);padding:8px 10px;text-align:left}
+table.res th{background:#f1f4f9;font-size:13px}
+@media (max-width:860px){.grid{grid-template-columns:1fr}.hint{white-space:normal;width:80%}}
+
+.who{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;font-weight:700;font-size:14px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:8px 12px;margin-bottom:12px}
+.who .time{background:#f1f3f7;border-radius:999px;padding:2px 10px;font-variant-numeric:tabular-nums}
+.who .sync{flex:1 1 220px;text-align:right;color:var(--muted);font-size:13px}
+.p-start{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;margin-top:12px}
+.fld{display:flex;flex-direction:column;gap:4px;font-weight:700;font-size:13px}
+.fld input,.fld select{font:inherit;font-size:16px;padding:7px 9px;border:1px solid #9aa3b5;border-radius:8px;background:#fff;min-height:40px;max-width:100%}
+.fld input#pInId{width:140px}.fld input#pInName{width:190px}
+.p-start .fb{flex:1 1 100%;min-height:0;margin:0}
+.qhead{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+.qhead h4{margin:0}
+.dots{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px}
+.dots button{min-width:40px;min-height:34px;padding:3px 10px;border-radius:999px;border:1px solid var(--line);background:#fff;font:inherit;font-weight:700;cursor:pointer}
+.dots button.ok{background:var(--okbg);border-color:var(--ok);color:var(--ok)}
+.dots button.miss{background:var(--mid);border-color:var(--accent)}
+.dots button[aria-current="true"]{outline:3px solid var(--navy);outline-offset:1px}
+.q-meta{display:flex;justify-content:space-between;flex-wrap:wrap;gap:4px 12px;font-size:12px;font-weight:800;letter-spacing:.04em;color:#b5771b;text-transform:uppercase}
+.q-meta span:last-child{color:var(--muted)}
+.q-ask{font-size:16px;margin:6px 0 10px}
+.choices{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:6px}
+.choices button{min-height:44px;padding:8px 12px;border:1px solid var(--line);background:#fff;border-radius:8px;font:inherit;font-weight:600;cursor:pointer;text-align:left}
+.choices button.wrong{opacity:.55;text-decoration:line-through;cursor:default}
+.choices button.right{background:var(--okbg);border-color:var(--ok);color:var(--ok);opacity:1;cursor:default}
+.ans{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:6px}
+.ans input{font:inherit;font-size:16px;width:150px;padding:7px 9px;border:1px solid #9aa3b5;border-radius:8px}
+.ans .unit{font-weight:800}
+.fb{font-weight:700;min-height:20px;margin:8px 0;max-width:72ch}
+.fb.good{color:var(--ok)}.fb.bad{color:var(--bad)}
+.explain,.hintbox,.tut{border-radius:9px;padding:10px 12px;margin:8px 0;max-width:76ch;font-size:14.5px}
+.explain{background:var(--okbg)}.hintbox{background:var(--mid)}.tut{background:#f6f8fb;border:1px dashed #9aa3b5}
+.tut h3{margin:0 0 4px;font-size:14px}.tut p{margin:0 0 6px}.tut table{border-collapse:collapse;font-size:14px}.tut td,.tut th{text-align:left;padding:2px 12px 2px 0}
+.q-nav{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;margin-top:10px}.q-nav .grp{display:flex;flex-wrap:wrap;gap:8px}
+.sum{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:10px 0}
+.sum div{background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px 12px}.sum b{display:block;font-size:22px}.sum span{font-size:12.5px;color:var(--muted);font-weight:700}
+.tbl{overflow-x:auto;max-width:100%}
+.pill{display:inline-block;padding:1px 9px;border-radius:999px;font-size:12.5px;font-weight:800;border:1px solid}
+.pill.done{background:var(--okbg);color:var(--ok)}.pill.part{background:var(--mid);color:#7a5300}.pill.tag{background:#f1f3f7;color:var(--muted)}
+.helpsheet{margin-top:16px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 14px}.helpsheet summary{font-weight:800;cursor:pointer}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.csvbox{width:100%;min-height:120px}
+textarea{max-width:100%}
+html,body{overflow-x:hidden}
+@media (max-width:560px){.who .sync{text-align:left}h1{font-size:28px}.grid{gap:10px}}
+</style>
+</head>
+<body>
+<nav>
+  <div class="logo"><div class="ic">W</div><div><b>Energy Review Lab</b><small>PHYSICS 1 ACP · UNIT 3</small></div></div>
+  <button class="tab on" data-s="home">Home</button>
+  <button class="tab" data-s="work"><span class="n">1</span>Work<span class="dot" id="d-work"></span></button>
+  <button class="tab" data-s="track"><span class="n">2</span>Energy Track<span class="dot" id="d-track"></span></button>
+  <button class="tab" data-s="fric"><span class="n">3</span>Friction &amp; Heat<span class="dot" id="d-fric"></span></button>
+  <button class="tab" data-s="eff"><span class="n">4</span>Efficiency<span class="dot" id="d-eff"></span></button>
+  <button class="resbtn" data-s="results" id="resbtn">My report</button>
+</nav>
+
+<main>
+<div class="who" id="pWho" hidden><span id="pName"></span><span class="time" title="Active time on this assignment">Time <span id="pTime">0:00</span></span><button type="button" class="btn" id="pSwitch">Switch student</button><span class="sync" id="pSync" role="status" aria-live="polite"></span></div>
+<!-- HOME -->
+<section id="s-home">
+  <div class="grid" style="grid-template-columns:minmax(0,1fr) 420px">
+    <div>
+      <div class="kicker">Unit 3 · Test review</div>
+      <h1>Energy Review Lab</h1>
+      <p class="sub">Four interactive screens to review for the Work, Energy &amp; Efficiency test. Each screen has a simulation to explore and questions that give you feedback right away. Your results go to your teacher so they can see what to review before the test.</p>
+      <div class="legend"><span><i style="background:var(--ke)"></i>kinetic (KE)</span><span><i style="background:var(--pe)"></i>gravitational potential (PE)</span><span><i style="background:var(--th)"></i>thermal</span><span><i style="background:var(--tot)"></i>total</span><span><i style="background:var(--work)"></i>work</span></div>
+    </div>
+    <div class="how"><h4>HOW THIS REVIEW WORKS</h4><ol>
+      <li>Sign in below. Your school ID sets your numbers, so everyone gets different problems.</li>
+      <li>Open a screen and play with the sim. <b>Set up the sim for me</b> loads a question's numbers so you can check your thinking.</li>
+      <li>Answers within 2% count as correct, so rounding doesn't matter. Use <b>g = 10 N/kg</b> and a minus sign for negative work.</li>
+      <li>After 2 misses you get a hint, and after 3 a worked example opens. You can open one any time.</li>
+      <li><b>Your results and time are sent to your teacher.</b> This is review practice to get ready for the unit test.</li>
+    </ol>
+    <form class="p-start" id="pStart" autocomplete="off">
+      <label class="fld" for="pInId">School ID number<input id="pInId" type="text" inputmode="numeric" maxlength="10" spellcheck="false"></label>
+      <label class="fld" for="pInName">Your name<input id="pInName" type="text" maxlength="60"></label>
+      <label class="fld" for="pInPeriod">Block<select id="pInPeriod"><option value="">Choose…</option><option value="A">A Block</option><option value="B">B Block</option></select></label>
+      <button class="btn primary" type="submit">Start the review</button>
+      <p class="fb bad" id="pErr" role="alert"></p>
+    </form></div>
+  </div>
+  <div class="home-grid">
+    <button class="tile" data-go="work"><div class="pic">📦➡️</div><div class="tx"><b>1 · Work</b>Push, carry and slide a crate. Positive, negative and zero work.<div class="small" id="t-work"></div></div></button>
+    <button class="tile" data-go="track"><div class="pic">🛹</div><div class="tx"><b>2 · Energy Track</b>PE and KE trade back and forth on a frictionless half-pipe.<div class="small" id="t-track"></div></div></button>
+    <button class="tile" data-go="fric"><div class="pic">🔥</div><div class="tx"><b>3 · Friction &amp; Heat</b>A block slides down a ramp onto a rough floor. Where does the energy go?<div class="small" id="t-fric"></div></div></button>
+    <button class="tile" data-go="eff"><div class="pic">💡</div><div class="tx"><b>4 · Efficiency</b>Build an energy system and follow the joules, like the Energy Transformation Lab.<div class="small" id="t-eff"></div></div></button>
+  </div>
+</section>
+
+<!-- WORK -->
+<section id="s-work" hidden>
+  <h2><span class="sec">1</span>Work</h2>
+  <p class="sub">Work is done when a force acts along the direction an object moves: W = Fd. Choose a situation, set the force and distance, then press play.</p>
+  <div class="grid">
+    <div class="stage"><div class="readout mono" id="w-read"></div><div class="hint" id="w-hint">Set the controls, then press play.</div><canvas id="cw" width="900" height="380"></canvas></div>
+    <div>
+      <div class="card"><h4>Situation</h4><div class="seg three" id="w-mode"><button data-v="push" class="on">Push</button><button data-v="fric">Friction</button><button data-v="carry">Carry</button></div>
+        <p class="small" id="w-desc" style="margin:8px 0 0"></p></div>
+      <div class="card" style="margin-top:10px"><h4>Controls</h4>
+        <div class="ctrl"><div class="lab"><span id="w-flab">Force</span><span class="val" id="w-fv"></span></div><input type="range" id="w-f" min="10" max="200" step="10" value="100"></div>
+        <div class="ctrl"><div class="lab"><span>Distance</span><span class="val" id="w-dv"></span></div><input type="range" id="w-d" min="1" max="10" step="0.5" value="5"></div>
+        <div class="row"><button class="btn primary" id="w-play">▶ Play</button><button class="btn" id="w-reset">Reset</button></div></div>
+    </div>
+  </div>
+  <div class="card qpanel" id="q-work"></div>
+</section>
+
+<!-- TRACK -->
+<section id="s-track" hidden>
+  <h2><span class="sec">2</span>Energy Track</h2>
+  <p class="sub">No friction here. Watch gravitational potential energy and kinetic energy trade back and forth while the total stays the same.</p>
+  <div class="grid">
+    <div class="stage"><div class="readout mono" id="t-read"></div><div class="hint">Set the mass and release height, then press play.</div><canvas id="ct" width="900" height="420"></canvas></div>
+    <div>
+      <div class="card"><h4>Ball</h4>
+        <div class="ctrl"><div class="lab"><span>Mass</span><span class="val" id="t-mv"></span></div><input type="range" id="t-m" min="1" max="5" step="1" value="2"></div>
+        <div class="ctrl"><div class="lab"><span>Release height</span><span class="val" id="t-hv"></span></div><input type="range" id="t-h" min="1" max="6" step="0.5" value="5"></div>
+        <div class="row"><button class="btn primary" id="t-play">▶ Play</button><button class="btn" id="t-pause">❚❚ Pause</button><button class="btn" id="t-reset">Reset</button></div></div>
+      <div class="card" style="margin-top:10px"><h4>Show</h4><label><input type="checkbox" id="t-slow"> Slow motion</label></div>
+    </div>
+  </div>
+  <div class="card qpanel" id="q-track"></div>
+</section>
+
+<!-- FRICTION -->
+<section id="s-fric" hidden>
+  <h2><span class="sec">3</span>Friction &amp; Heat</h2>
+  <p class="sub">The ramp has no friction, but the floor is rough. Friction does negative work on the block and turns its energy into thermal energy: E<sub>thermal</sub> = F<sub>f</sub> × d.</p>
+  <div class="grid">
+    <div class="stage"><div class="readout mono" id="f-read"></div><div class="hint">Set the controls, then press play.</div><canvas id="cf" width="900" height="400"></canvas></div>
+    <div>
+      <div class="card"><h4>Block &amp; floor</h4>
+        <div class="ctrl"><div class="lab"><span>Mass</span><span class="val" id="f-mv"></span></div><input type="range" id="f-m" min="1" max="5" step="1" value="2"></div>
+        <div class="ctrl"><div class="lab"><span>Ramp height</span><span class="val" id="f-hv"></span></div><input type="range" id="f-h" min="1" max="5" step="0.5" value="4"></div>
+        <div class="ctrl"><div class="lab"><span>Friction force on floor</span><span class="val" id="f-ffv"></span></div><input type="range" id="f-ff" min="10" max="50" step="5" value="20"></div>
+        <div class="row"><button class="btn primary" id="f-play">▶ Play</button><button class="btn" id="f-reset">Reset</button></div></div>
+    </div>
+  </div>
+  <div class="card qpanel" id="q-fric"></div>
+</section>
+
+<!-- EFFICIENCY -->
+<section id="s-eff" hidden>
+  <h2><span class="sec">4</span>Efficiency</h2>
+  <p class="sub">Choose a source, converter and device. The band shows where the energy goes every second. At each step, the part that turns into thermal energy peels away.</p>
+  <div class="grid">
+    <div class="stage" style="background:#fff"><canvas id="ce" width="900" height="500"></canvas></div>
+    <div>
+      <div class="card"><h4>Energy source</h4><div class="seg three" id="e-src"><button data-v="cyc" class="on">Cyclist</button><button data-v="sun">Sun</button><button data-v="water">Falling water</button></div><p class="small" id="e-srcd" style="margin:6px 0 0"></p></div>
+      <div class="card" style="margin-top:10px"><h4>Converter</h4><div class="seg" id="e-conv"><button data-v="gen" class="on">Generator wheel</button><button data-v="solar">Solar panel</button></div><p class="small" id="e-convd" style="margin:6px 0 0"></p></div>
+      <div class="card" style="margin-top:10px"><h4>Device</h4><div class="seg three" id="e-dev"><button data-v="led" class="on">LED bulb</button><button data-v="inc">Incandescent</button><button data-v="fan">Fan</button></div><p class="small" id="e-devd" style="margin:6px 0 0"></p></div>
+    </div>
+  </div>
+  <div class="card qpanel" id="q-eff"></div>
+</section>
+
+<!-- RESULTS -->
+<section id="s-results" hidden>
+  <h2>My report</h2>
+  <p class="sub">Your score, tries and time for every question. This is sent to your teacher automatically; the download is a backup.</p>
+  <div id="res-body"></div>
+  <details class="helpsheet"><summary>Help sheet: all worked examples</summary><div class="inner" id="pSheetIn"></div></details>
+</section>
+</main>
+
+<script>
+/* ============ helpers ============ */
+var G=10;
+function $(id){return document.getElementById(id);}
+function fmt(x,d){if(d===undefined){var a=Math.abs(x);d=a>=100?0:(a>=10?1:2);}var s=(Math.round(x*Math.pow(10,d))/Math.pow(10,d)).toFixed(d);if(d>0)s=s.replace(/\.?0+$/,"");var p=s.split(".");p[0]=p[0].replace(/\B(?=(\d{3})+(?!\d))/g,",");return p.join(".");}
+function near(a,b,t){t=t||0.02;if(b===0)return Math.abs(a)<0.05;return Math.abs(a-b)<=Math.abs(b)*t;}
+function num(s){s=String(s).replace(/,/g,"").replace(/−/g,"-").trim();if(!s)return null;var x=parseFloat(s);return isNaN(x)?null:x;}
+function setSeg(id,v){document.querySelectorAll("#"+id+" button").forEach(function(b){b.classList.toggle("on",b.dataset.v===v);});}
+function segVal(id){var b=document.querySelector("#"+id+" button.on");return b?b.dataset.v:null;}
+function rr(ctx,x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath();}
+function arrow(ctx,x1,y1,x2,y2,col,w,label){ctx.save();ctx.strokeStyle=col;ctx.fillStyle=col;ctx.lineWidth=w||4;ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();
+ var a=Math.atan2(y2-y1,x2-x1),L=12;ctx.beginPath();ctx.moveTo(x2,y2);ctx.lineTo(x2-L*Math.cos(a-0.45),y2-L*Math.sin(a-0.45));ctx.lineTo(x2-L*Math.cos(a+0.45),y2-L*Math.sin(a+0.45));ctx.closePath();ctx.fill();
+ if(label){ctx.font="bold 14px system-ui";ctx.textAlign=x2<x1?"right":"left";ctx.fillText(label,x2+(x2<x1?-8:(y1===y2?8:10)),y2+(y1===y2?5:4));ctx.textAlign="left";}ctx.restore();}
+var COL={ke:"#2e9e5b",pe:"#2f6fd6",th:"#e0603a",tot:"#7a4fc4",work:"#e8902a"};
+function bars(ctx,x,y,h,items,max){ // items: [{lab,val,col}]
+ var bw=34,gap=16; ctx.save(); ctx.fillStyle="rgba(255,255,255,.85)";rr(ctx,x-12,y-h-34,items.length*(bw+gap)+8,h+70,10);ctx.fill();
+ ctx.strokeStyle="#c7cfdc";ctx.beginPath();ctx.moveTo(x-4,y);ctx.lineTo(x+items.length*(bw+gap)-8,y);ctx.stroke();
+ items.forEach(function(it,i){var bx=x+i*(bw+gap),bh=max>0?Math.max(0,it.val)/max*h:0;ctx.fillStyle=it.col;rr(ctx,bx,y-bh,bw,Math.max(bh,0.01),4);ctx.fill();
+  ctx.fillStyle="#1c2333";ctx.font="bold 12px system-ui";ctx.textAlign="center";ctx.fillText(it.lab,bx+bw/2,y+15);
+  ctx.font="11px ui-monospace,Menlo,monospace";ctx.fillText(fmt(it.val)+" J",bx+bw/2,y-bh-6);});
+ ctx.restore();}
+
+/* ============ navigation ============ */
+var SCREENS=["home","work","track","fric","eff","results"],cur="home";
+function show(s){cur=s;window.__cur=s;SCREENS.forEach(function(k){$("s-"+k).hidden=(k!==s);});
+ document.querySelectorAll(".tab").forEach(function(t){t.classList.toggle("on",t.dataset.s===s);});
+ if(s==="results"&&window.ENG)ENG.renderReport(); window.scrollTo(0,0); draw();}
+window.__show=show;document.querySelectorAll("[data-s]").forEach(function(b){b.addEventListener("click",function(){show(b.dataset.s);});});
+document.querySelectorAll("[data-go]").forEach(function(b){b.addEventListener("click",function(){show(b.dataset.go);});});
+
+/* ============ WORK SIM ============ */
+var W={mode:"push",F:100,d:5,x:0,playing:false,done:false};
+var WDESC={push:"A student pushes a crate across the floor. The push points the same way the crate moves.",
+ fric:"The crate is already sliding. Friction from the floor points opposite the motion.",
+ carry:"A student carries a box across the room at constant speed, holding it up with an upward force."};
+function wUI(){W.F=+$("w-f").value;W.d=+$("w-d").value;$("w-fv").textContent=W.F+" N";$("w-dv").textContent=W.d.toFixed(1)+" m";
+ $("w-flab").textContent=W.mode==="fric"?"Friction force":(W.mode==="carry"?"Upward holding force":"Push force");$("w-desc").textContent=WDESC[W.mode];W.x=0;W.playing=false;W.done=false;draw();}
+["w-f","w-d"].forEach(function(id){$(id).addEventListener("input",wUI);});
+document.querySelectorAll("#w-mode button").forEach(function(b){b.addEventListener("click",function(){setSeg("w-mode",b.dataset.v);W.mode=b.dataset.v;wUI();});});
+$("w-play").onclick=function(){W.x=0;W.playing=true;W.done=false;$("w-hint").textContent="Watch the force and displacement arrows.";};
+$("w-reset").onclick=function(){W.x=0;W.playing=false;W.done=false;draw();};
+function workVal(){return W.mode==="push"?W.F*W.d:(W.mode==="fric"?-W.F*W.d:0);}
+function drawWork(){var c=$("cw"),x=c.getContext("2d");x.clearRect(0,0,c.width,c.height);
+ var floorY=300,x0=110,scale=62; // 10 m -> 620 px
+ x.fillStyle="#d9c29a";x.fillRect(0,floorY,c.width,80);x.fillStyle="#c4a97a";for(var i=0;i<c.width;i+=40)x.fillRect(i,floorY,20,4);
+ // distance ruler
+ x.strokeStyle="#8b96ab";x.fillStyle="#5d6678";x.font="11px ui-monospace,Menlo,monospace";x.lineWidth=1;
+ for(var m=0;m<=10;m++){var px=x0+m*scale;x.beginPath();x.moveTo(px,floorY+6);x.lineTo(px,floorY+14);x.stroke();x.fillText(m+" m",px-8,floorY+27);}
+ var cx=x0+W.x*scale+(W.mode==="fric"?0:40), carry=W.mode==="carry", by=carry?floorY-112:floorY-70;
+ // person
+ function walker(px,lean,handX,handY){ // faces right; legs swing as W.x changes
+  var ph=W.x*5.5, sw=(W.playing||W.x>0)?Math.sin(ph)*16:6, hipX=px+lean*0.4, hipY=floorY-60, shX=px+lean, shY=floorY-112;
+  x.save();x.strokeStyle="#1d2b4f";x.lineWidth=6;x.lineCap="round";x.lineJoin="round";
+  // back leg (lighter) then front leg, each with a knee
+  [[-sw,"#4a5878"],[sw,"#1d2b4f"]].forEach(function(L){x.strokeStyle=L[1];var fx=hipX+L[0],kx=hipX+L[0]*0.5+5;x.beginPath();x.moveTo(hipX,hipY);x.lineTo(kx,hipY+30);x.lineTo(fx,floorY-2);x.lineTo(fx+9,floorY-2);x.stroke();});
+  x.strokeStyle="#1d2b4f";x.beginPath();x.moveTo(hipX,hipY);x.lineTo(shX,shY);x.stroke();               // torso, leaning forward
+  x.beginPath();x.moveTo(shX,shY+4);x.lineTo((shX+handX)/2,(shY+handY)/2+8);x.lineTo(handX,handY);x.stroke(); // arm to the crate
+  x.beginPath();x.arc(shX+4,shY-16,12,0,7);x.fillStyle="#e8a33d";x.fill();                               // head
+  x.fillStyle="#1d2b4f";x.beginPath();x.arc(shX+10,shY-18,2,0,7);x.fill();                                // eye shows facing direction
+  x.restore();}
+ if(W.mode==="push")walker(cx-48,14,cx-1,floorY-42);
+ if(carry)walker(cx-46,6,cx+6,by+44);
+ // crate
+ x.fillStyle="#c98d4b";rr(x,cx,by,70,70,6);x.fill();x.strokeStyle="#8a5a2b";x.lineWidth=3;x.stroke();x.beginPath();x.moveTo(cx,by);x.lineTo(cx+70,by+70);x.moveTo(cx+70,by);x.lineTo(cx,by+70);x.stroke();
+ // arrows
+ if(W.mode==="push")arrow(x,cx+35,by+35,cx+35+40+W.F*0.5,by+35,COL.work,5,"F = "+W.F+" N");
+ if(W.mode==="fric")arrow(x,cx+35,floorY-4,cx+35-40-W.F*0.5,floorY-4,COL.th,5,"F = "+W.F+" N");
+ if(carry)arrow(x,cx+35,by,cx+35,by-30-W.F*0.3,COL.work,5,"F = "+W.F+" N");
+ // displacement arrow
+ arrow(x,x0+35,floorY+56,x0+35+W.d*scale,floorY+56,"#1d2b4f",3);x.fillStyle="#1d2b4f";x.font="bold 13px system-ui";x.fillText("d = "+W.d.toFixed(1)+" m",x0+40+W.d*scale,floorY+61);
+ var w=workVal(),done=W.done||W.x>=W.d-1e-6;
+ $("w-read").innerHTML="<div><span>force</span><b>"+W.F+" N</b></div><div><span>distance moved</span><b>"+(W.x).toFixed(1)+" m</b></div><div><span>work done by F</span><b style='color:"+(w<0?COL.th:COL.work)+"'>"+(done?fmt(w)+" J":"…")+"</b></div>";
+ if(done&&W.playing===false&&W.x>0){$("w-hint").textContent=W.mode==="carry"?"W = 0: the force is up, the motion is sideways.":(W.mode==="fric"?"Friction does negative work: W = −Fd.":"W = Fd = "+W.F+" × "+W.d+" = "+fmt(w)+" J");}
+}
+function stepWork(dt){if(!W.playing)return;W.x+=dt*2.2;if(W.x>=W.d){W.x=W.d;W.playing=false;W.done=true;}}
+
+/* ============ TRACK SIM ============ */
+var T={m:2,H:5,x:0,dir:1,playing:false,k:6/9}; // h = k x^2, x in m, half width 3 m
+function tH(x){return T.k*x*x;}
+function tUI(){T.m=+$("t-m").value;T.H=+$("t-h").value;$("t-mv").textContent=T.m+" kg";$("t-hv").textContent=T.H.toFixed(1)+" m";tReset();}
+function tReset(){T.x=-Math.sqrt(T.H/T.k);T.dir=1;T.playing=false;draw();}
+["t-m","t-h"].forEach(function(id){$(id).addEventListener("input",tUI);});
+$("t-play").onclick=function(){T.playing=true;};$("t-pause").onclick=function(){T.playing=false;};$("t-reset").onclick=tReset;
+function stepTrack(dt){if(!T.playing)return;if($("t-slow").checked)dt*=0.35;var n=20,h=dt/n;
+ for(var i=0;i<n;i++){var hh=tH(T.x),v2=2*G*(T.H-hh);if(v2<=1e-4){ // turning point
+   T.dir=-T.dir; var xt=Math.sqrt(T.H/T.k)*Math.sign(T.x); T.x=xt*0.9995; continue;}
+  var v=Math.sqrt(v2),slope=2*T.k*T.x,dx=v/Math.sqrt(1+slope*slope)*T.dir*h;T.x+=dx;
+  var lim=Math.sqrt(T.H/T.k);if(Math.abs(T.x)>lim){T.x=Math.sign(T.x)*lim*0.9995;T.dir=-T.dir;}}}
+function drawTrack(){var c=$("ct"),x=c.getContext("2d");x.clearRect(0,0,c.width,c.height);
+ var ox=330,oy=370,sx=85,sy=50; // 1 m = 85 px horiz, 50 px vert
+ x.strokeStyle="#c9d6e8";x.fillStyle="#7d8aa3";x.font="11px ui-monospace,Menlo,monospace";
+ for(var g=0;g<=6;g++){var yy=oy-g*sy;x.beginPath();x.moveTo(40,yy);x.lineTo(640,yy);x.stroke();x.fillText(g+" m",12,yy+4);}
+ x.beginPath();for(var xm=-3;xm<=3.0001;xm+=0.05){var px=ox+xm*sx,py=oy-tH(xm)*sy;if(xm===-3)x.moveTo(px,py);else x.lineTo(px,py);}
+ x.lineTo(ox+3*sx,oy+30);x.lineTo(ox-3*sx,oy+30);x.closePath();x.fillStyle="rgba(120,138,170,.35)";x.fill();
+ x.beginPath();for(xm=-3;xm<=3.0001;xm+=0.05){px=ox+xm*sx;py=oy-tH(xm)*sy;if(xm===-3)x.moveTo(px,py);else x.lineTo(px,py);}x.strokeStyle="#4b5a78";x.lineWidth=5;x.stroke();
+ // release line
+ x.setLineDash([6,5]);x.strokeStyle="#d08a1d";x.lineWidth=1.5;x.beginPath();x.moveTo(60,oy-T.H*sy);x.lineTo(620,oy-T.H*sy);x.stroke();x.setLineDash([]);
+ x.fillStyle="#b5771b";x.font="bold 12px system-ui";x.fillText("release height "+T.H.toFixed(1)+" m",ox+3*sx-150,oy-T.H*sy-6);
+ // ball
+ var h=tH(T.x),bx=ox+T.x*sx,by=oy-h*sy;var slope=2*T.k*T.x,nx=-slope*sy/sx,ny=-1,nl=Math.hypot(nx,ny);
+ var r=12+T.m*2; bx+=nx/nl*r;by+=ny/nl*r; x.beginPath();x.arc(bx,by,r,0,7);x.fillStyle="#24407a";x.fill();x.fillStyle="#fff";x.font="bold 11px system-ui";x.textAlign="center";x.fillText(T.m+" kg",bx,by+4);x.textAlign="left";
+ var PE=T.m*G*h,tot=T.m*G*T.H,KE=Math.max(0,tot-PE),v=Math.sqrt(2*KE/T.m);
+ bars(x,690,330,230,[{lab:"KE",val:KE,col:COL.ke},{lab:"PE",val:PE,col:COL.pe},{lab:"Total",val:tot,col:COL.tot}],T.m*G*6);
+ $("t-read").innerHTML="<div><span>speed</span><b>"+v.toFixed(2)+" m/s</b></div><div><span>height</span><b>"+h.toFixed(2)+" m</b></div><div><span>KE</span><b style='color:"+COL.ke+"'>"+fmt(KE)+" J</b></div><div><span>PE</span><b style='color:"+COL.pe+"'>"+fmt(PE)+" J</b></div>";}
+
+/* ============ FRICTION SIM ============ */
+var F={m:2,H:4,Ff:20,s:0,phase:0,playing:false}; // s: distance along floor; phase 0 ramp,1 floor
+function fUI(){F.m=+$("f-m").value;F.H=+$("f-h").value;F.Ff=+$("f-ff").value;$("f-mv").textContent=F.m+" kg";$("f-hv").textContent=F.H.toFixed(1)+" m";$("f-ffv").textContent=F.Ff+" N";fReset();}
+function fReset(){F.r=0;F.s=0;F.v=0;F.phase=0;F.playing=false;draw();}
+["f-m","f-h","f-ff"].forEach(function(id){$(id).addEventListener("input",fUI);});
+$("f-play").onclick=function(){fReset();F.playing=true;};$("f-reset").onclick=fReset;
+function fStop(){return F.m*G*F.H/F.Ff;}
+function stepFric(dt){if(!F.playing)return;var L=F.H*1.6; // ramp length along slope
+ if(F.phase===0){ // frictionless incline: a = g sin
+   var sin=F.H/Math.hypot(F.H,L);F.v=(F.v||0)+G*sin*dt*0.6;F.r+=F.v*dt*0.6;if(F.r>=Math.hypot(F.H,L)){F.r=Math.hypot(F.H,L);F.phase=1;F.v=Math.sqrt(2*G*F.H);}}
+ else{var a=F.Ff/F.m;F.v-=a*dt*0.6;if(F.v<=0){F.v=0;F.s=fStop();F.playing=false;}else F.s+=F.v*dt*0.6;if(F.s>fStop())F.s=fStop();}}
+function drawFric(){var c=$("cf"),x=c.getContext("2d");x.clearRect(0,0,c.width,c.height);
+ var d=fStop(),floorY=330,rampX0=40,sy=55,rampW=Math.min(220,F.H*1.6*40+40),floorX0=rampX0+rampW,span=Math.max(10,Math.ceil(d/5)*5),sx=(c.width-floorX0-230)/span;
+ // ramp
+ x.fillStyle="#d9c29a";x.beginPath();x.moveTo(rampX0,floorY-F.H*sy);x.lineTo(floorX0,floorY);x.lineTo(rampX0,floorY);x.closePath();x.fill();x.strokeStyle="#8a6a3a";x.lineWidth=3;x.beginPath();x.moveTo(rampX0,floorY-F.H*sy);x.lineTo(floorX0,floorY);x.stroke();
+ x.fillStyle="#5d6678";x.font="11px ui-monospace,Menlo,monospace";x.fillText(F.H.toFixed(1)+" m",rampX0+4,floorY-F.H*sy/2);
+ // floor (rough)
+ x.fillStyle="#b9a27a";x.fillRect(floorX0,floorY,c.width,70);x.fillStyle="#8f7a55";for(var i=floorX0;i<c.width;i+=12){x.fillRect(i,floorY,6,5);}
+ x.fillStyle="#5d6678";for(var mm=0;mm<=span;mm+=span>20?5:(span>10?2:1)){var px=floorX0+mm*sx;x.fillRect(px,floorY+12,1,8);x.fillText(mm+" m",px-6,floorY+32);}
+ // block pos
+ var bx,by,ang=0;if(F.phase===0){var Lr=Math.hypot(F.H,F.H*1.6),fr=F.r/Lr;bx=rampX0+fr*rampW;by=floorY-F.H*sy*(1-fr);ang=Math.atan2(F.H*sy,rampW);}else{bx=floorX0+F.s*sx;by=floorY;}
+ x.save();x.translate(bx,by);x.rotate(ang);x.fillStyle="#3b5ba5";rr(x,-18,-30,36,30,5);x.fill();x.fillStyle="#fff";x.font="bold 11px system-ui";x.textAlign="center";x.fillText(F.m+" kg",0,-11);x.restore();
+ if(F.phase===1&&F.v>0)arrow(x,bx,floorY-6,bx-30-F.Ff,floorY-6,COL.th,4,"Ff");
+ // heat squiggles behind block on floor
+ if(F.phase===1&&F.s>0){x.strokeStyle="rgba(224,96,58,.6)";x.lineWidth=2;for(var k=floorX0+6;k<bx-10;k+=18){x.beginPath();x.moveTo(k,floorY-2);x.quadraticCurveTo(k+4,floorY-10,k,floorY-16);x.stroke();}}
+ // energies
+ var tot=F.m*G*F.H,h=F.phase===0?F.H*(1-F.r/Math.hypot(F.H,F.H*1.6)):0,PE=F.m*G*h,TH=F.Ff*F.s,KE=Math.max(0,tot-PE-TH);
+ bars(x,c.width-200,300,200,[{lab:"KE",val:KE,col:COL.ke},{lab:"PE",val:PE,col:COL.pe},{lab:"Thermal",val:TH,col:COL.th},{lab:"Total",val:tot,col:COL.tot}].slice(0,4),tot);
+ $("f-read").innerHTML="<div><span>slid on floor</span><b>"+F.s.toFixed(2)+" m</b></div><div><span>thermal made</span><b style='color:"+COL.th+"'>"+fmt(TH)+" J</b></div><div><span>total</span><b style='color:"+COL.tot+"'>"+fmt(tot)+" J</b></div>";}
+
+/* ============ EFFICIENCY SIM ============ */
+var SRC={cyc:{name:"Cyclist",inJ:400,form:"chemical",eff:0.25,out:"mechanical",note:"Food stores chemical energy. Muscles turn about 25% of it into motion; the rest warms the body."},
+ sun:{name:"Sun",inJ:400,form:"light",eff:1,out:"light",note:"Sunlight delivers 400 J of light every second."},
+ water:{name:"Falling water",inJ:400,form:"mechanical",eff:1,out:"mechanical",note:"Falling water delivers 400 J of mechanical energy every second."}};
+var CONV={gen:{name:"Generator wheel",needs:"mechanical",eff:0.8,out:"electrical",note:"Mechanical → electrical, about 80% efficient. Friction and warm wires take the rest."},
+ solar:{name:"Solar panel",needs:"light",eff:0.2,out:"electrical",note:"Light → electrical, about 20% efficient. Most of the light just warms the panel."}};
+var DEV={led:{name:"LED bulb",eff:0.4,out:"light",note:"Electrical → light, about 40% efficient."},
+ inc:{name:"Incandescent bulb",eff:0.05,out:"light",note:"Electrical → light, about 5% efficient. The glowing wire is mostly a heater."},
+ fan:{name:"Fan",eff:0.7,out:"mechanical",note:"Electrical → mechanical, about 70% efficient. The motor gets warm."}};
+function effState(){var s=SRC[segVal("e-src")],c=CONV[segVal("e-conv")],d=DEV[segVal("e-dev")];var ok=c.needs===s.out;
+ var a=s.inJ,b=a*s.eff,e=ok?b*c.eff:0,f=e*d.eff;return{s:s,c:c,d:d,ok:ok,steps:[a,b,e,f],useful:f,thermal:a-f,eff:f/a*100};}
+["e-src","e-conv","e-dev"].forEach(function(id){document.querySelectorAll("#"+id+" button").forEach(function(b){b.addEventListener("click",function(){setSeg(id,b.dataset.v);draw();});});});
+function drawEff(){var c=$("ce"),x=c.getContext("2d");x.clearRect(0,0,c.width,c.height);var st=effState();
+ $("e-srcd").textContent=st.s.note;$("e-convd").textContent=st.c.note;$("e-devd").textContent=st.d.note;
+ var cols={chemical:"#8e5bb5",light:"#e5b300",mechanical:"#2e9e5b",electrical:"#2f6fd6"};
+ var forms=[st.s.form,st.s.out,"electrical",st.d.out];
+ var top=78,scale=150/400,nodeW=86,NX=[150,400,650],trayY=330,trayX0=40,trayX1=860;
+ var names=[st.s.name+(st.s.eff<1?" (body)":""),st.c.name,st.d.name],effs=[st.s.eff,st.c.eff,st.d.eff];
+ function hx(v){return Math.max(v*scale,v>0?1.5:0);}
+ // title row
+ x.font="bold 12px system-ui";x.fillStyle="#5d6678";x.textAlign="left";x.fillText("ENERGY FLOW EVERY SECOND  ·  band width = joules per second",30,22);
+ // 1) input band
+ var h0=hx(st.steps[0]);x.fillStyle=cols[forms[0]];x.fillRect(30,top,NX[0]-30,h0);
+ x.fillStyle=cols[forms[0]];x.font="bold 12px system-ui";x.fillText(fmt(st.steps[0])+" J/s "+forms[0],30,top-8);
+ // 2) stages
+ var trayCursor=trayX0+10, thermals=[];
+ for(var i=0;i<3;i++){var vIn=st.steps[i],vOut=st.steps[i+1],lost=vIn-vOut,hIn=hx(vIn),hOut=hx(vOut),nx=NX[i],xe=nx+nodeW;
+  // useful band out of this stage (to next node or to the end)
+  var xEnd=i<2?NX[i+1]:830; if(vOut>0){x.fillStyle=cols[forms[i+1]];x.fillRect(xe,top,xEnd-xe,hOut);}
+  if(i===2&&vOut>0){x.beginPath();x.moveTo(830,top-8);x.lineTo(868,top+hOut/2);x.lineTo(830,top+hOut+8);x.closePath();x.fill();}
+  // thermal ribbon: peels off the bottom of the band and bends down into the surroundings tray
+  if(lost>0.01){var w=lost*scale,tx=xe+24;var y1=top+hOut,y2=top+hIn;
+   var g=x.createLinearGradient(0,y1,0,trayY);g.addColorStop(0,"rgba(224,96,58,.95)");g.addColorStop(1,"rgba(224,96,58,.55)");x.fillStyle=g;
+   x.beginPath();x.moveTo(xe,y1);x.bezierCurveTo(xe+w*0.9+30,y1,tx+w,y1+40,tx+w,trayY);x.lineTo(tx,trayY);x.bezierCurveTo(tx,y2+30,xe+10,y2,xe,y2);x.closePath();x.fill();
+   thermals.push({x:tx,w:w,v:lost,pct:lost/st.steps[0]*100,name:names[i]});
+   // label beside the ribbon
+   x.fillStyle="#a8391b";x.font="bold 12px system-ui";x.textAlign="left";var nb=top-30+Math.max(hIn,40)+44;var ly=Math.min(trayY-34,Math.max(y2+28,top+60,i===2?nb+16:0));
+   var lx=i===2?tx-8:tx+w+8;x.textAlign=i===2?"right":"left";x.fillText(fmt(lost)+" J/s thermal",lx,ly);x.font="11px system-ui";x.fillText(Math.round((1-effs[i])*100)+"% of this step",lx,ly+14);x.textAlign="left";}
+  // node box drawn over the band
+  var nh=Math.max(hIn,40)+44;x.fillStyle="#fff";rr(x,nx,top-30,nodeW,nh,10);x.fill();x.strokeStyle="#1d2b4f";x.lineWidth=2;x.stroke();
+  x.fillStyle=cols[forms[i]];x.globalAlpha=.18;x.fillRect(nx+2,top,nodeW-4,hIn);x.globalAlpha=1;
+  x.fillStyle="#1c2333";x.textAlign="center";x.font="bold 12px system-ui";
+  var words=names[i].split(" ");if(words.length>1&&names[i].length>12){x.fillText(words.slice(0,Math.ceil(words.length/2)).join(" "),nx+nodeW/2,top-14);x.fillText(words.slice(Math.ceil(words.length/2)).join(" "),nx+nodeW/2,top-1);}else x.fillText(names[i],nx+nodeW/2,top-8);
+  if(i===0&&effs[0]>=1){x.font="bold 12px system-ui";x.fillStyle="#5d6678";x.fillText("source",nx+nodeW/2,top+nh-44);}else{x.font="bold 15px system-ui";x.fillStyle="#1d2b4f";x.fillText(Math.round(effs[i]*100)+"%",nx+nodeW/2,top+nh-50);x.font="10px system-ui";x.fillStyle="#5d6678";x.fillText("efficient",nx+nodeW/2,top+nh-38);}
+  // what comes out of this node
+  if(vOut>0&&i<2){x.textAlign="left";x.font="bold 11px system-ui";x.fillStyle="#fff";if(hOut>14)x.fillText(fmt(vOut)+" J/s "+forms[i+1],xe+6,top+Math.min(hOut-4,14));else{x.fillStyle=cols[forms[i+1]];x.fillText(fmt(vOut)+" J/s "+forms[i+1],xe+6,top-6);}}
+ }
+ // useful output label
+ x.textAlign="right";x.fillStyle=cols[forms[3]];x.font="bold 14px system-ui";x.fillText("USEFUL: "+fmt(st.useful)+" J/s "+forms[3],870,top-38);
+ // 3) surroundings tray collecting all thermal energy
+ x.textAlign="left";x.fillStyle="#fde6dd";rr(x,trayX0,trayY,trayX1-trayX0,40,8);x.fill();x.strokeStyle=COL.th;x.lineWidth=2;x.stroke();
+ thermals.forEach(function(t){x.fillStyle="rgba(224,96,58,.55)";x.fillRect(t.x,trayY,t.w,40);});
+ // heat waves rising from the tray
+ x.strokeStyle="rgba(224,96,58,.55)";x.lineWidth=2;for(var k=0;k<14;k++){var wx=trayX0+30+k*60;x.beginPath();x.moveTo(wx,trayY-4);x.bezierCurveTo(wx-6,trayY-12,wx+6,trayY-18,wx,trayY-26);x.stroke();}
+ x.fillStyle="#7a2a12";x.font="bold 14px system-ui";x.fillText("Thermal energy spreads into the surroundings: "+fmt(st.thermal)+" J/s",trayX0+14,trayY+25);
+ x.textAlign="right";x.font="12px system-ui";x.fillText("not destroyed, just no longer useful",trayX1-12,trayY+25);x.textAlign="left";
+ // 4) summary boxes
+ var by=400,items=[["ENERGY IN",fmt(400)+" J/s",st.s.form],["USEFUL OUT",fmt(st.useful)+" J/s",forms[3]],["THERMAL",fmt(st.thermal)+" J/s",fmt(st.useful)+" + "+fmt(st.thermal)+" = 400"],["EFFICIENCY",fmt(st.eff,1)+"%",fmt(st.useful)+" ÷ 400 × 100"]];
+ items.forEach(function(it,i){var bx=40+i*208;x.fillStyle="#f3f5f9";rr(x,bx,by,196,70,8);x.fill();x.fillStyle="#5d6678";x.font="bold 11px system-ui";x.fillText(it[0],bx+10,by+18);x.fillStyle=i===2?"#a8391b":"#1c2333";x.font="bold 20px system-ui";x.fillText(it[1],bx+10,by+43);x.font="11px system-ui";x.fillStyle="#5d6678";x.fillText(it[2],bx+10,by+60);});
+ if(!st.ok){x.fillStyle="rgba(255,255,255,.9)";x.fillRect(0,0,c.width,390);x.fillStyle="#c0392b";x.font="bold 18px system-ui";x.textAlign="center";
+  x.fillText("This converter can't use "+st.s.out+" energy from the "+st.s.name.toLowerCase()+".",c.width/2,170);x.font="15px system-ui";x.fillStyle="#1c2333";x.fillText(st.s.out==="light"?"Light needs a solar panel.":"Mechanical energy needs a generator wheel.",c.width/2,198);x.textAlign="left";}}
+
+/* ============ loop ============ */
+var last=0;
+function draw(){if(cur==="work")drawWork();if(cur==="track")drawTrack();if(cur==="fric")drawFric();if(cur==="eff")drawEff();}
+function loop(ts){var dt=Math.min(0.05,(ts-last)/1000||0);last=ts;if(cur==="work")stepWork(dt);if(cur==="track")stepTrack(dt);if(cur==="fric")stepFric(dt);draw();requestAnimationFrame(loop);}
+
+wUI();tUI();fUI();window.__cur="home";
+/* ============ practice questions with class reporting ============ */
+var ENG=(function(){
+  "use strict";
+  /* ---------- settings a teacher would change ---------- */
+  var ASSIGNMENT="Unit 3 Energy Review Lab";
+  var TOL=0.02;            // an answer within 2% of the exact value is correct
+  var HINT_AFTER=2;        // wrong tries before the hint appears
+  var EXAMPLE_AFTER=3;     // wrong tries before the worked example opens by itself
+  var IDLE_SEC=60;         // stop the clock after this long with no activity
+  var KEY="energyReviewLab.v1";
+  var ID_RULE=/^\d{5,10}$/; // a school ID is the number at the start of the student's school email
+  /* Web app URL of the Google Sheet script that collects results. Empty = nothing is sent. */
+  var REPORT_URL="https://script.google.com/macros/s/AKfycbzdmTC1KKC1ozIOxuRas_ZuYNra6fHQxOHeehxPedPQa2nddXRzDYwGOThDQCJE9vw/exec";
+
+  var esc=function(s){return String(s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});};
+  var r2=function(n){return Math.round(n*100)/100;};
+  var nm=function(n){return r2(n).toLocaleString("en-US",{maximumFractionDigits:2}).replace("-","−");};
+  var norm=function(s){return String(s||"").toLowerCase().replace(/\s+/g," ").trim();};
+  var clock=function(s){return Math.floor(s/60)+":"+String(s%60).padStart(2,"0");};
+  var pad=function(n){return String(n).padStart(2,"0");};
+  var stamp=function(ms){var d=new Date(ms);return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())+" "+pad(d.getHours())+":"+pad(d.getMinutes());};
+
+  /* ---------- each student's own numbers ---------- */
+  function hash(str){var h=2166136261>>>0;for(var i=0;i<str.length;i++){h^=str.charCodeAt(i);h=Math.imul(h,16777619);}return h>>>0;}
+  function rngFrom(seed){var a=seed>>>0;return function(){a=(a+0x6D2B79F5)|0;var t=Math.imul(a^(a>>>15),1|a);t=(t+Math.imul(t^(t>>>7),61|t))^t;return((t^(t>>>14))>>>0)/4294967296;};}
+  var pick=function(r,arr){return arr[Math.floor(r()*arr.length)];};
+  var near=function(v,t){return Math.abs(v-t)<=Math.max(TOL*Math.abs(t),0.01);};
+
+  /* ---------- worked examples (different numbers from the questions) ---------- */
+  var TUT={
+    push:"<h3>Worked example: work done by a push</h3><p>A student pushes a box with 50 N for 4.0 m. The push points the same way the box moves.</p><p>W = Fd = 50 N × 4.0 m = <b>200 J</b>. Positive, because the force and the motion point the same way.</p>",
+    fric:"<h3>Worked example: work done by friction</h3><p>A sliding box moves 3.0 m while friction pushes back on it with 30 N.</p><p>W = −Fd = −(30 N × 3.0 m) = <b>−90 J</b>. Negative, because friction points opposite the motion.</p>",
+    sign:"<h3>How to tell the sign of work</h3><table><tr><th>The force points…</th><th>Work is…</th></tr><tr><td>the same way the object moves</td><td>positive</td></tr><tr><td>opposite to the motion</td><td>negative</td></tr><tr><td>at a right angle to the motion</td><td>zero</td></tr></table><p>Example: a waiter carries a tray across a room. The upward holding force is at a right angle to the sideways motion, so it does zero work.</p>",
+    dist:"<h3>Worked example: changing the distance</h3><p>W = Fd, so work is proportional to distance. Pushing with 50 N for 2 m does 100 J; pushing with 50 N for 6 m (3 times as far) does 300 J (3 times the work).</p>",
+    pe:"<h3>Worked example: gravitational PE</h3><p>A 2 kg ball sits 4.0 m above the ground. PE = mgh = 2 kg × 10 N/kg × 4.0 m = <b>80 J</b>.</p>",
+    keAt:"<h3>Worked example: KE partway down</h3><p>A 2 kg ball is released from rest 4.0 m up a frictionless track. Total energy = PE at the top = 2 × 10 × 4.0 = 80 J.</p><p>At 1.0 m high, PE = 2 × 10 × 1.0 = 20 J, so KE = 80 − 20 = <b>60 J</b>.</p>",
+    speed:"<h3>Worked example: speed at the bottom</h3><p>The 2 kg ball from 4.0 m has 80 J of KE at the bottom.</p><p>v = √(2·KE ÷ m) = √(2 × 80 ÷ 2) = √80 = <b>8.9 m/s</b>.</p>",
+    trade:"<h3>How PE and KE trade</h3><p>Going <b>down</b>, height drops, so PE drops and that energy becomes KE (the object speeds up). Going <b>up</b>, KE turns back into PE (it slows down). With no friction, PE + KE stays the same.</p>",
+    total:"<h3>Conservation of mechanical energy</h3><p>With no friction, energy only changes form between PE and KE. The total (PE + KE) stays the same at every point, so the Total bar never changes height.</p>",
+    rampKE:"<h3>Worked example: KE at the bottom of a frictionless ramp</h3><p>A 3 kg block slides from rest down a 2.0 m high frictionless ramp. All the PE becomes KE: KE = mgh = 3 × 10 × 2.0 = <b>60 J</b>.</p>",
+    stop:"<h3>Worked example: stopping distance</h3><p>The block reaches the rough floor with 60 J of KE. Friction is 15 N.</p><p>Friction must remove all 60 J: W = F<sub>f</sub> × d, so d = 60 J ÷ 15 N = <b>4.0 m</b>.</p>",
+    thermal:"<h3>Where the energy goes when friction stops something</h3><p>When a sliding object stops on a level floor, it has no KE and no change in PE. Friction did negative work, so all of its energy became <b>thermal energy</b> in the object and the floor. The total is unchanged.</p>",
+    fdouble:"<h3>Worked example: changing the friction force</h3><p>d = energy ÷ friction force. With 60 J: 15 N of friction gives 4.0 m, while 30 N (twice the force) gives 2.0 m (half the distance).</p>",
+    brake:"<h3>Model explanation</h3><p>Friction in the brakes and tires pushes opposite the motion, so it does negative work on the car. That work turns the car's kinetic energy into thermal energy (and some sound). The energy is not destroyed.</p>",
+    chain:"<h3>Worked example: an energy chain</h3><p>400 J/s of light hits a solar panel (20%) that runs an LED (40%).</p><p>400 × 0.20 = 80 J/s electrical, then 80 × 0.40 = <b>32 J/s</b> of light.</p>",
+    chainEff:"<h3>Worked example: efficiency of a whole system</h3><p>32 J/s of useful light comes out of 400 J/s in. Efficiency = 32 ÷ 400 × 100% = <b>8%</b>. Same answer: 0.20 × 0.40 = 0.08.</p>",
+    swap:"<h3>Swapping a device</h3><p>Energy in does not change when you swap the device. A less efficient device gives less useful output and more thermal waste, but useful + thermal still adds up to the energy in.</p>",
+    food:"<h3>Worked example: Calories to joules</h3><p>1 food Calorie = 4,184 J. An apple has 95 Cal: 95 × 4,184 = <b>397,480 J</b>.</p>",
+    conserve:"<h3>Model explanation</h3><p>The energy is not destroyed. By the law of conservation of energy it only changes form. The \"waste\" becomes thermal energy in muscles, wires and motors and spreads into the surrounding air. Useful out + thermal always equals energy in.</p>"
+  };
+  var SHEET=["push","fric","sign","dist","pe","keAt","speed","trade","total","rampKE","stop","thermal","fdouble","brake","chain","chainEff","swap","food","conserve"];
+
+  var SIGN=["Positive","Negative","Zero"];
+  function build(id){
+    var r=rngFrom(hash(ASSIGNMENT+"|"+norm(id)));
+    // Work
+    var F1=pick(r,[80,90,120,150,160,200]),d1=pick(r,[3,4,5,6,8]),W1=F1*d1;
+    var F2=pick(r,[40,60,70,80,90,120]),d2=pick(r,[2,3,4,5,6]),W2=-F2*d2;
+    var dc=pick(r,[6,7,8,9]);
+    // Track
+    var m=pick(r,[2,3,4,5]),H=pick(r,[4,5,6]),h2=pick(r,[1,2,3]),PEtop=m*10*H,KEh=m*10*(H-h2),vb=Math.sqrt(20*H);
+    // Friction
+    var fm=pick(r,[1,2,3,4,5]),fH=pick(r,[2,3,4,5]),fF=pick(r,[10,20,25,40,50]),fKE=fm*10*fH,fd=fKE/fF;
+    // Efficiency
+    var dev=pick(r,[["led","LED bulb",0.4,"light"],["fan","fan",0.7,"mechanical (moving air)"]]),Ech=400*0.25*0.8*dev[2],Eeff=Ech/400*100;
+    var dev2=pick(r,[["fan","fan",0.7,"mechanical (moving air)"],["inc","incandescent bulb",0.05,"light"]]),Esun=400*0.2*dev2[2];
+    var food=pick(r,[["banana",105],["slice of pizza",285],["can of soda",140],["PB&J sandwich",380],["granola bar",190]]),EJ=food[1]*4184;
+    var sw=function(v){return function(){window.__sim&&window.__sim.go(v);};};
+    return [
+      {id:"W1",sec:"work",tag:"Work · question 1",topic:"Work by a push",type:"num",unit:"J",answer:W1,given:"F="+F1+" N; d="+d1+" m",
+       ask:"A student pushes a crate with <b>"+F1+" N</b> of force for <b>"+d1+".0 m</b>. How much work does the push do?",
+       setup:function(){setMode("push");$("w-f").value=F1;$("w-d").value=d1;wUI();},
+       hint:"Work = force × distance. The push points the same way the crate moves.",
+       wrong:function(x){return near(x,-W1)?"The push points the same way the crate moves, so the work is positive.":near(x,F1/d1)?"Work is force times distance, not divided.":"";},
+       explain:"W = Fd = "+F1+" N × "+d1+".0 m = <b>"+nm(W1)+" J</b>.",tut:"push"},
+      {id:"W2",sec:"work",tag:"Work · question 2",topic:"Work by friction",type:"num",unit:"J",answer:W2,given:"Ff="+F2+" N; d="+d2+" m",
+       ask:"The sliding crate moves <b>"+d2+".0 m</b> while friction pushes back on it with <b>"+F2+" N</b>. How much work does friction do? Include the sign.",
+       setup:function(){setMode("fric");$("w-f").value=F2;$("w-d").value=d2;wUI();},
+       hint:"Multiply the friction force by the distance, then decide the sign: friction points opposite the motion.",
+       wrong:function(x){return near(x,-W2)?"Right size, wrong sign. Friction acts opposite the motion, so its work is negative.":"";},
+       explain:"W = −F<sub>f</sub>d = −("+F2+" N × "+d2+".0 m) = <b>"+nm(W2)+" J</b>.",tut:"fric"},
+      {id:"W3",sec:"work",tag:"Work · question 3",topic:"Zero work",type:"mc",choices:SIGN,answer:"Zero",given:"carry; d="+dc+" m",
+       ask:"Set the sim to <b>Carry</b> and press play. A student carries a box <b>"+dc+" m</b> across the room at constant speed. Is the work done by her upward holding force positive, negative or zero?",
+       setup:function(){setMode("carry");$("w-f").value=100;$("w-d").value=dc;wUI();},
+       hint:"Compare the direction of the holding force (up) with the direction the box moves (sideways).",
+       explain:"The holding force points <b>up</b>, but the box moves <b>sideways</b>. A force at a right angle to the motion does <b>zero</b> work.",tut:"sign"},
+      {id:"W4",sec:"work",tag:"Work · question 4",topic:"Work and distance",type:"mc",choices:["Cut in half","The same","Doubled","4 times larger"],answer:"Doubled",given:"distance doubled",
+       ask:"You keep the push force the same but push the crate <b>twice as far</b>. What happens to the work?",
+       setup:function(){setMode("push");$("w-f").value=100;$("w-d").value=4;wUI();},
+       hint:"W = Fd. What happens to a product when one factor doubles?",
+       explain:"W = Fd, so work is proportional to distance. Twice the distance means <b>twice the work</b>.",tut:"dist"},
+      {id:"T1",sec:"track",tag:"Energy Track · question 1",topic:"Gravitational PE",type:"num",unit:"J",answer:PEtop,given:"m="+m+" kg; h="+H+" m",
+       ask:"A <b>"+m+" kg</b> ball is released from rest <b>"+H+".0 m</b> above the bottom of the half-pipe. What is its PE at the start? (h = 0 at the bottom.)",
+       setup:function(){$("t-m").value=m;$("t-h").value=H;tUI();},
+       hint:"PE = m × g × h, with g = 10 N/kg.",
+       wrong:function(x){return near(x,m*H)?"You left out g. PE = m × g × h, with g = 10 N/kg.":"";},
+       explain:"PE = mgh = "+m+" kg × 10 N/kg × "+H+".0 m = <b>"+nm(PEtop)+" J</b>.",tut:"pe"},
+      {id:"T2",sec:"track",tag:"Energy Track · question 2",topic:"KE partway down",type:"num",unit:"J",answer:KEh,given:"m="+m+" kg; H="+H+" m; h="+h2+" m",
+       ask:"Same ball. What is its KE when it is <b>"+h2+".0 m</b> above the bottom?",
+       setup:function(){$("t-m").value=m;$("t-h").value=H;tUI();},
+       hint:"Total energy = PE at the top. Find the PE at "+h2+".0 m, then KE = total − PE.",
+       wrong:function(x){return near(x,m*10*h2)?"That is the PE at that height. KE is what is left: total minus PE.":near(x,PEtop)?"That is the total. Some of it is still PE at that height.":"";},
+       explain:"Total = "+nm(PEtop)+" J. PE at "+h2+".0 m = "+m+" × 10 × "+h2+" = "+nm(m*10*h2)+" J. KE = "+nm(PEtop)+" − "+nm(m*10*h2)+" = <b>"+nm(KEh)+" J</b>.",tut:"keAt"},
+      {id:"T3",sec:"track",tag:"Energy Track · question 3",topic:"Speed at the bottom",type:"num",unit:"m/s",answer:vb,given:"m="+m+" kg; H="+H+" m",
+       ask:"How fast is the ball moving at the very bottom of the half-pipe?",
+       setup:function(){$("t-m").value=m;$("t-h").value=H;tUI();},
+       hint:"At the bottom all the PE has become KE. Use v = √(2·KE ÷ m).",
+       wrong:function(x){return near(x,20*H)?"That is v². Take the square root.":near(x,Math.sqrt(10*H))?"Remember the 2: v = √(2·KE ÷ m).":near(x,PEtop)?"That is the KE in joules. Use it to find the speed.":"";},
+       explain:"KE at the bottom = "+nm(PEtop)+" J. v = √(2 × "+nm(PEtop)+" ÷ "+m+") = √"+(20*H)+" = <b>"+nm(vb)+" m/s</b>.",tut:"speed"},
+      {id:"T4",sec:"track",tag:"Energy Track · question 4",topic:"PE and KE trade",type:"mc",choices:["PE goes up, KE goes down","PE goes down, KE goes up","Both go down","Both stay the same"],answer:"PE goes down, KE goes up",given:"rolling down",
+       ask:"Press play and watch the bars as the ball rolls <b>down</b> toward the bottom. What happens to its PE and KE?",
+       setup:function(){$("t-m").value=3;$("t-h").value=5;tUI();},
+       hint:"As the ball goes down, what happens to its height? What happens to its speed?",
+       explain:"As the ball loses height, its <b>PE decreases</b>. That energy becomes motion, so its <b>KE increases</b>. The Total bar stays the same.",tut:"trade"},
+      {id:"T5",sec:"track",tag:"Energy Track · question 5",topic:"Total mechanical energy",type:"mc",choices:["It grows as the ball speeds up","It shrinks as the ball rises","It stays the same the whole time","It is zero at the bottom"],answer:"It stays the same the whole time",given:"no friction",
+       ask:"Which statement about the <b>Total</b> bar is true as the ball rolls back and forth with no friction?",
+       hint:"Watch the purple Total bar while the ball moves. Does it ever change?",
+       explain:"With no friction, mechanical energy is <b>conserved</b>: PE turns into KE and back, but PE + KE stays the same.",tut:"total"},
+      {id:"F1",sec:"fric",tag:"Friction & Heat · question 1",topic:"KE at the bottom of a ramp",type:"num",unit:"J",answer:fKE,given:"m="+fm+" kg; h="+fH+" m",
+       ask:"A <b>"+fm+" kg</b> block starts from rest at the top of a <b>"+fH+".0 m</b> ramp (no friction on the ramp). How much KE does it have at the bottom of the ramp?",
+       setup:function(){$("f-m").value=fm;$("f-h").value=fH;$("f-ff").value=fF;fUI();},
+       hint:"On a frictionless ramp, all of the PE at the top becomes KE at the bottom.",
+       wrong:function(x){return near(x,fm*fH)?"You left out g. PE = m × g × h.":"";},
+       explain:"KE at the bottom = PE at the top = mgh = "+fm+" × 10 × "+fH+".0 = <b>"+nm(fKE)+" J</b>.",tut:"rampKE"},
+      {id:"F2",sec:"fric",tag:"Friction & Heat · question 2",topic:"Stopping distance",type:"num",unit:"m",answer:fd,given:"KE="+fKE+" J; Ff="+fF+" N",
+       ask:"The floor exerts a <b>"+fF+" N</b> friction force on the block. How far does it slide across the floor before it stops?",
+       setup:function(){$("f-m").value=fm;$("f-h").value=fH;$("f-ff").value=fF;fUI();},
+       hint:"Friction has to remove all the block's KE. Work by friction = F × d, so d = KE ÷ F.",
+       wrong:function(x){return near(x,fKE*fF)?"Divide the energy by the friction force: d = KE ÷ F.":near(x,fF/fKE)?"Flip it: d = energy ÷ force.":"";},
+       explain:"d = KE ÷ F<sub>f</sub> = "+nm(fKE)+" J ÷ "+fF+" N = <b>"+nm(fd)+" m</b>. Press play to check.",tut:"stop"},
+      {id:"F3",sec:"fric",tag:"Friction & Heat · question 3",topic:"Energy after stopping",type:"mc",choices:["All of it is still KE","All of it became thermal energy","It was destroyed","Half is PE and half is KE"],answer:"All of it became thermal energy",given:"block stopped",
+       ask:"After the block stops, what happened to the energy it had at the top of the ramp?",
+       setup:function(){$("f-m").value=fm;$("f-h").value=fH;$("f-ff").value=fF;fUI();},
+       hint:"Press play and look at the bars after the block stops. Which bar holds the energy now?",
+       explain:"The stopped block has no KE and, on the floor, no PE. The total is unchanged; all of it is now <b>thermal energy</b> in the block and floor.",tut:"thermal"},
+      {id:"F4",sec:"fric",tag:"Friction & Heat · question 4",topic:"Friction and distance",type:"mc",choices:["It doubles","It is cut in half","It stays the same","It becomes zero"],answer:"It is cut in half",given:"friction doubled",
+       ask:"You double the friction force on the floor. What happens to the stopping distance?",
+       setup:function(){$("f-m").value=2;$("f-h").value=4;$("f-ff").value=40;fUI();},
+       hint:"d = KE ÷ friction force. The KE stays the same.",
+       explain:"d = KE ÷ F<sub>f</sub>, so twice the friction force means <b>half the distance</b>.",tut:"fdouble"},
+      {id:"F5",sec:"fric",tag:"Friction & Heat · question 5",topic:"Explain: braking car",type:"open",given:"open response",
+       ask:"A car on a level road brakes to a stop. Use what you saw in the sim to explain where its kinetic energy went and what force did the work.",
+       keys:[{w:["thermal","heat","warm","hot"],idea:"the KE became thermal energy"},{w:["friction","brake"],idea:"friction (brakes, tires) did the work"},{w:["negative","opposite","against"],idea:"friction does negative work because it acts opposite the motion"}],
+       hint:"Name the force, say which way it points compared with the motion, and say what form the energy turned into.",
+       explain:"Friction in the brakes and tires pushed opposite the car's motion, so it did negative work. That turned the car's KE into thermal energy (and some sound). The energy was not destroyed.",tut:"brake"},
+      {id:"E1",sec:"eff",tag:"Efficiency · question 1",topic:"Energy chain output",type:"num",unit:"J",answer:Ech,given:"cyclist→generator→"+dev[0],
+       ask:"Build <b>Cyclist → Generator wheel → "+dev[1].replace(/^./,function(c){return c.toUpperCase();})+"</b>. How many joules of useful "+dev[3]+" energy come out every second?",
+       setup:function(){setSeg("e-src","cyc");setSeg("e-conv","gen");setSeg("e-dev",dev[0]);draw();},
+       hint:"Start with 400 J and multiply by each efficiency in order: the cyclist's body (25%), the generator (80%), then the "+dev[1]+" ("+Math.round(dev[2]*100)+"%).",
+       wrong:function(x){return near(x,400*0.8*dev[2])?"Don't skip the cyclist's body: only 25% of the food energy becomes motion.":near(x,400*0.25*0.8)?"That is the electrical energy. Include the "+dev[1]+"'s efficiency too.":"";},
+       explain:"400 × 0.25 = 100 J → × 0.80 = 80 J → × "+dev[2]+" = <b>"+nm(Ech)+" J</b> each second.",tut:"chain"},
+      {id:"E2",sec:"eff",tag:"Efficiency · question 2",topic:"System efficiency",type:"num",unit:"%",answer:Eeff,given:"cyclist→generator→"+dev[0],
+       ask:"What is the efficiency of that whole system?",
+       setup:function(){setSeg("e-src","cyc");setSeg("e-conv","gen");setSeg("e-dev",dev[0]);draw();},
+       hint:"Efficiency = useful out ÷ total in × 100%. The total in is 400 J.",
+       wrong:function(x){return near(x,400/Ech*100)?"Your ratio is flipped. Divide useful out by total in.":near(x,Eeff/100)?"Multiply by 100 to get a percent.":"";},
+       explain:"Efficiency = "+nm(Ech)+" ÷ 400 × 100% = <b>"+nm(Eeff)+"%</b>.",tut:"chainEff"},
+      {id:"E3",sec:"eff",tag:"Efficiency · question 3",topic:"Swapping a device",type:"mc",choices:["Energy in drops","Useful light drops and thermal rises; energy in stays 400 J","Nothing changes","Useful light rises"],answer:"Useful light drops and thermal rises; energy in stays 400 J",given:"LED→incandescent",
+       ask:"Build <b>Cyclist → Generator → LED bulb</b>, then swap the LED for the <b>incandescent</b> bulb. Which numbers change?",
+       setup:function(){setSeg("e-src","cyc");setSeg("e-conv","gen");setSeg("e-dev","inc");draw();},
+       hint:"Does the cyclist put in a different amount of energy? Which bulb is less efficient?",
+       explain:"Energy in stays 400 J. The incandescent bulb is only 5% efficient, so light drops to 4 J and thermal rises to 396 J. Useful + thermal still adds to 400 J.",tut:"swap"},
+      {id:"E4",sec:"eff",tag:"Efficiency · question 4",topic:"Solar chain output",type:"num",unit:"J",answer:Esun,given:"sun→solar→"+dev2[0],
+       ask:"Build <b>Sun → Solar panel → "+dev2[1].replace(/^./,function(c){return c.toUpperCase();})+"</b>. How many joules of useful "+dev2[3]+" energy come out every second?",
+       setup:function(){setSeg("e-src","sun");setSeg("e-conv","solar");setSeg("e-dev",dev2[0]);draw();},
+       hint:"Start with 400 J of light. Multiply by the solar panel (20%), then by the "+dev2[1]+" ("+Math.round(dev2[2]*100)+"%).",
+       wrong:function(x){return near(x,400*dev2[2])?"Include the solar panel: only 20% of the light becomes electrical energy.":near(x,80)?"That is the electrical energy. Include the "+dev2[1]+" too.":"";},
+       explain:"400 × 0.20 = 80 J → × "+dev2[2]+" = <b>"+nm(Esun)+" J</b> each second.",tut:"chain"},
+      {id:"E5",sec:"eff",tag:"Efficiency · question 5",topic:"Calories to joules",type:"num",unit:"J",answer:EJ,given:food[0]+" "+food[1]+" Cal",
+       ask:"A <b>"+food[0]+"</b> has <b>"+food[1]+" Calories</b>. How many joules of chemical energy is that? (1 Cal = 4,184 J)",
+       hint:"To go from Calories to joules, multiply by 4,184.",
+       wrong:function(x){return near(x,food[1]/4184)?"Multiply by 4,184; joules are smaller, so the number gets bigger.":near(x,food[1]*4.184)?"1 food Calorie is 4,184 J, not 4.184 J.":"";},
+       explain:food[1]+" Cal × 4,184 J/Cal = <b>"+nm(EJ)+" J</b>.",tut:"food"},
+      {id:"E6",sec:"eff",tag:"Efficiency · question 6",topic:"Explain: thermal waste",type:"open",given:"open response",
+       ask:"In every system you built, useful out + thermal = energy in. A classmate says the thermal waste was \"destroyed.\" Explain what really happened to it.",
+       keys:[{w:["thermal","heat","warm"],idea:"it became thermal energy"},{w:["conserv","not destroyed","cannot be destroyed","can't be destroyed","never destroyed","transform","changes form","changed form"],idea:"energy is conserved: it changes form, it isn't destroyed"},{w:["surround","air","environment","spread"],idea:"it spreads into the surroundings"}],
+       hint:"Use the law of conservation of energy, name the form the waste became, and say where it goes.",
+       explain:"The energy was not destroyed; it changed form. The waste became thermal energy in muscles, wires and motors and spread into the surrounding air. Useful + thermal still equals energy in.",tut:"conserve"}
+    ];
+  }
+  var SECS={work:"1 · Work",track:"2 · Energy Track",fric:"3 · Friction & Heat",eff:"4 · Efficiency"};
+
+  /* Accept 250, 250 J, -37.5, −37.5, 1,200, 1.2e3, 1.2 x 10^3. Returns NaN if there is no number. */
+  function parseNum(raw){
+    var s=String(raw).trim().replace(/[−–—]/g,"-").replace(/,(?=\d{3}(\D|$))/g,"").replace(/\s*[x×*]\s*10\s*\^?\s*\(?\s*(-?\d+)\)?/i,"e$1");
+    var mm=s.match(/^[-+]?\s*(\d+\.?\d*|\.\d+)(e[-+]?\d+)?/i);
+    return mm?parseFloat(mm[0].replace(/\s+/g,"")):NaN;
+  }
+
+  /* ---------- state ---------- */
+  var S=null,Q=[];
+  var ui={msg:{},tut:{},draft:{},cur:{work:0,track:0,fric:0,eff:0}};
+  var blankQ=function(){return{attempts:0,correct:false,firstTry:false,last:"",hint:false,help:false,sec:0,wrong:[]};};
+  function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
+  function restore(){try{var d=JSON.parse(localStorage.getItem(KEY)||"null");if(d&&d.id&&d.name&&d.q&&d.assignment===ASSIGNMENT)return d;}catch(e){}return null;}
+  function begin(id,name,block){
+    S={assignment:ASSIGNMENT,id:id,name:name,period:block,startedAt:Date.now(),finishedAt:null,totalSec:0,q:{}};
+    Q=build(id);Q.forEach(function(q){S.q[q.id]=blankQ();});save();refresh();touch();
+  }
+  var secQ=function(sec){return Q.filter(function(q){return q.sec===sec;});};
+  var doneCount=function(){return Q.filter(function(q){return S.q[q.id].correct;}).length;};
+
+  /* ---------- views ---------- */
+  function refresh(){
+    var on=!!S;$("pStart").hidden=on;$("pWho").hidden=!on;
+    if(on){$("pName").textContent=S.name+" · ID "+S.id+(S.period?" · Block "+S.period:"");$("pTime").textContent=clock(S.totalSec);}
+    ["work","track","fric","eff"].forEach(renderCard);renderNav();if(window.__cur==="results")renderReport();
+  }
+  function renderNav(){
+    $("resbtn").textContent=S?"My report "+doneCount()+"/"+Q.length:"My report";
+    Object.keys(SECS).forEach(function(sec){var dot=$("d-"+sec),t=$("t-"+sec);
+      if(!S){dot.className="dot";t.textContent="";return;}
+      var qs=secQ(sec),d=qs.filter(function(q){return S.q[q.id].correct;}).length;
+      dot.className="dot"+(d===qs.length?" done":(d>0?" part":""));t.textContent=d+" of "+qs.length+" correct";});
+  }
+  function renderCard(sec,focus){
+    var box=$("q-"+sec);
+    if(!S){box.innerHTML='<h4>Questions</h4><p class="fb">Sign in on the Home screen to get your own numbers and start the questions. You can explore the sim without signing in.</p><div class="row"><button class="btn primary" type="button" data-home="1">Go to sign-in</button></div>';return;}
+    var qs=secQ(sec),i=Math.min(ui.cur[sec],qs.length-1),q=qs[i],st=S.q[q.id],msg=ui.msg[q.id]||"";
+    var h='<div class="qhead"><h4>Questions</h4><ol class="dots">'+qs.map(function(qq,k){var s2=S.q[qq.id],cls=s2.correct?"ok":s2.attempts?"miss":"";
+      return '<li><button type="button" data-qi="'+k+'" class="'+cls+'" aria-current="'+(k===i)+'" aria-label="Question '+(k+1)+(s2.correct?", correct":s2.attempts?", not correct yet":"")+'">'+(k+1)+(s2.correct?(s2.firstTry?" ★":" ✓"):"")+'</button></li>';}).join("")+'</ol></div>';
+    h+='<div class="q-meta"><span>'+q.tag+' · '+esc(q.topic)+'</span><span>'+st.attempts+' '+(st.attempts===1?"try":"tries")+'</span></div>';
+    h+='<p class="q-ask" id="ask-'+sec+'">'+q.ask+'</p>';
+    if(q.setup)h+='<div class="row" style="margin:0 0 10px"><button class="btn ghost" type="button" data-setup="1">⚙ Set up the sim for me</button></div>';
+    if(q.type==="mc"){
+      h+='<div class="choices" role="group" aria-labelledby="ask-'+sec+'">'+q.choices.map(function(c){var right=st.correct&&c===q.answer,wrong=st.wrong.indexOf(c)>=0;
+        return '<button type="button" data-choice="'+esc(c)+'" class="'+(right?"right":wrong?"wrong":"")+'" '+(st.correct||wrong?"disabled":"")+'>'+esc(c)+(right?" ✓":"")+'</button>';}).join("")+'</div>';
+    }else if(q.type==="num"){
+      h+='<form class="ans" data-form="1" autocomplete="off"><label class="sr" for="in-'+sec+'">Your answer in '+q.unit+'</label><input id="in-'+sec+'" type="text" inputmode="decimal" value="'+esc(st.correct?st.last:(ui.draft[q.id]||""))+'" '+(st.correct?"disabled":"")+'><span class="unit">'+q.unit+'</span>'+(st.correct?"":'<button class="btn primary" type="submit">Check</button>')+'</form>';
+    }else{
+      h+='<form data-form="1" autocomplete="off"><label class="sr" for="in-'+sec+'">Your answer</label><textarea id="in-'+sec+'" '+(st.correct?"disabled":"")+' placeholder="Answer in complete sentences.">'+esc(st.correct?st.last:(ui.draft[q.id]||st.last||""))+'</textarea>'+(st.correct?"":'<div class="row"><button class="btn primary" type="submit">Check</button></div>')+'</form>';
+    }
+    h+='<p class="fb '+(st.correct?"good":msg?"bad":"")+'" role="status" aria-live="polite">'+(st.correct?(st.firstTry?"Correct on the first try.":"Correct."):msg)+'</p>';
+    if(st.correct)h+='<div class="explain">'+q.explain+'</div>';else if(st.hint)h+='<div class="hintbox"><b>Hint:</b> '+esc(q.hint)+'</div>';
+    if(ui.tut[q.id])h+='<div class="tut">'+TUT[q.tut]+'</div>';
+    h+='<div class="q-nav"><div class="grp"><button class="btn" type="button" data-help="1" aria-expanded="'+!!ui.tut[q.id]+'">'+(ui.tut[q.id]?"Hide the worked example":"Show a worked example")+'</button></div><div class="grp"><button class="btn" type="button" data-prev="1" '+(i===0?"disabled":"")+'>Back</button><button class="btn '+(st.correct?"primary":"")+'" type="button" data-next="1">'+(i<qs.length-1?(st.correct?"Next question":"Skip for now"):(st.correct?"Next screen":"Skip for now"))+'</button></div></div>';
+    box.innerHTML=h;
+    if(focus==="input"&&$("in-"+sec)){$("in-"+sec).focus();}
+    if(focus==="next"){var nb=box.querySelector("[data-next]");if(nb)nb.focus();}
+  }
+  function check(sec,raw){
+    var qs=secQ(sec),q=qs[ui.cur[sec]],st=S.q[q.id];if(st.correct)return;
+    var ok,msg="";
+    if(q.type==="mc"){ok=raw===q.answer;st.last=raw;if(!ok){st.wrong.push(raw);msg="Not quite. Try another choice.";}}
+    else if(q.type==="num"){
+      var x=parseNum(raw);ui.draft[q.id]=raw;
+      if(isNaN(x)){ui.msg[q.id]="Type a number, like 250 or −37.5.";renderCard(sec,"input");return;}
+      ok=near(x,q.answer);st.last=String(Number(x.toPrecision(6)));
+      if(!ok)msg=(q.wrong&&q.wrong(x))||"Not quite. Check your setup and try again.";
+    }else{
+      var t=String(raw||"").trim();ui.draft[q.id]=raw;
+      if(!t){ui.msg[q.id]="Write your answer first.";renderCard(sec,"input");return;}
+      st.last=t.slice(0,300);var low=t.toLowerCase();
+      var hits=q.keys.map(function(k){return k.w.some(function(w){return low.indexOf(w)>=0;});});
+      ok=hits.filter(Boolean).length>=2;
+      if(!ok){var miss=q.keys.filter(function(_,j){return !hits[j];}).map(function(k){return k.idea;});msg="Add more physics. Your answer should also say: "+miss.join("; ")+".";}
+    }
+    st.attempts++;
+    if(ok){st.correct=true;st.firstTry=st.attempts===1;msg="";if(doneCount()===Q.length&&!S.finishedAt)S.finishedAt=Date.now();}
+    else{if(st.attempts>=HINT_AFTER)st.hint=true;if(st.attempts>=EXAMPLE_AFTER&&!ui.tut[q.id]){ui.tut[q.id]=true;st.help=true;msg+=" A worked example is open below.";}}
+    ui.msg[q.id]=msg;save();touch();renderNav();renderCard(sec,ok?"next":"input");
+  }
+
+  /* ---------- report rows (same shape the class sheet expects) ---------- */
+  function rowsFor(rec){
+    return rec.Q.map(function(q,i){var st=rec.q[q.id];
+      return{student_id:rec.id,student:rec.name,block:rec.period,assignment:ASSIGNMENT,question:i+1,topic:q.topic,given:q.given,
+        correct_answer:q.type==="mc"?q.answer:q.type==="open"?"(explanation)":r2(q.answer),last_answer:st.last,result:st.correct?"correct":st.attempts?"incorrect":"not attempted",
+        first_try:st.firstTry?"yes":"no",attempts:st.attempts,hint_shown:st.hint?"yes":"no",worked_example_opened:st.help?"yes":"no",seconds:st.sec};});
+  }
+  function summaryFor(rec){
+    var st=rec.Q.map(function(q){return rec.q[q.id];}),ok=st.filter(function(s){return s.correct;}).length,tried=st.filter(function(s){return s.attempts;}).length;
+    return{student_id:rec.id,student:rec.name,block:rec.period,assignment:ASSIGNMENT,status:ok===rec.Q.length?"Complete":tried?"In progress":"Not started",
+      correct:ok,first_try_correct:st.filter(function(s){return s.firstTry;}).length,questions:rec.Q.length,total_attempts:st.reduce(function(a,s){return a+s.attempts;},0),
+      hints_shown:st.filter(function(s){return s.hint;}).length,worked_examples_opened:st.filter(function(s){return s.help;}).length,
+      active_minutes:Math.round(rec.totalSec/6)/10,started:rec.started,finished:rec.finished};
+  }
+  var liveRec=function(){return S?{id:S.id,name:S.name,period:S.period,Q:Q,q:S.q,totalSec:S.totalSec,started:stamp(S.startedAt),finished:S.finishedAt?stamp(S.finishedAt):""}:null;};
+  function toCsv(rows){
+    if(!rows.length)return"";var cols=Object.keys(rows[0]),cell=function(v){var s=String(v==null?"":v);return/[",\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s;};
+    return[cols.join(",")].concat(rows.map(function(r){return cols.map(function(c){return cell(r[c]);}).join(",");})).join("\r\n");
+  }
+  function renderReport(){
+    var box=$("res-body");
+    if(!S){box.innerHTML='<p class="fb">Sign in on the Home screen first. Your report appears here as you answer questions.</p>';return;}
+    var rec=liveRec(),sum=summaryFor(rec),rows=rowsFor(rec),all=sum.correct===Q.length;
+    var h='<div class="sum"><div><b>'+sum.correct+' of '+Q.length+'</b><span>correct</span></div><div><b>'+sum.first_try_correct+' of '+Q.length+'</b><span>correct on the first try</span></div><div><b>'+sum.total_attempts+'</b><span>total tries</span></div><div><b id="rTime">'+clock(S.totalSec)+'</b><span>active time</span></div></div>';
+    h+='<div class="tbl"><table class="res"><tr><th>#</th><th>Screen</th><th>Topic</th><th>Your last answer</th><th>Result</th><th>Tries</th><th>Time</th></tr>'+rows.map(function(r,i){var q=Q[i];
+      var la=r.last_answer===""?"":esc(String(r.last_answer).replace("-","−")).slice(0,60)+(q.unit?" "+q.unit:"");
+      return'<tr><td>'+r.question+'</td><td>'+SECS[q.sec]+'</td><td>'+esc(r.topic)+'</td><td>'+la+'</td><td><span class="pill '+(r.result==="correct"?"done":r.result==="incorrect"?"part":"tag")+'">'+r.result+'</span></td><td>'+r.attempts+'</td><td>'+clock(r.seconds)+'</td></tr>';}).join("")+'</table></div>';
+    h+='<p class="fb">'+(all?"You finished every question. Nice work.":"You still have "+(Q.length-sum.correct)+" to finish. Go back to any screen to keep going.")+'</p>';
+    h+='<div class="row"><button class="btn primary" type="button" id="rDown">Download my report (CSV)</button><span class="small" id="rNote" role="status" aria-live="polite"></span></div><p class="fb" id="rSync">'+esc(syncText)+'</p><textarea class="csvbox" id="rBox" readonly hidden></textarea>';
+    box.innerHTML=h;
+  }
+  function saveFile(filename,text){
+    try{var url=URL.createObjectURL(new Blob(["﻿"+text],{type:"text/csv"})),a=document.createElement("a");a.href=url;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(url);},2000);$("rNote").textContent="Saved "+filename+".";}
+    catch(e){$("rNote").textContent="The download didn't go through. The text is below, so you can copy it.";$("rBox").value=text;$("rBox").hidden=false;}
+  }
+  var fileName=function(s){return s.replace(/[^a-z0-9]+/gi,"-").replace(/^-|-$/g,"").toLowerCase();};
+
+  /* ---------- send results to the class Google Sheet ----------
+     The whole record is sent each time and the sheet replaces that student's rows, so a repeat or a retry never makes duplicates. */
+  var dirty=false,sending=false,sendTimer=0;
+  var syncText=!REPORT_URL?"Not connected to a class sheet yet. Use Download to save your report.":"";
+  function setSync(t){syncText=t;$("pSync").textContent=t;if($("rSync"))$("rSync").textContent=t;}
+  function payload(){var rec=liveRec();return JSON.stringify({v:1,summary:summaryFor(rec),detail:rowsFor(rec)});}
+  function touch(){if(!REPORT_URL||!S)return;dirty=true;clearTimeout(sendTimer);sendTimer=setTimeout(sync,1500);}
+  function sync(){
+    if(!REPORT_URL||!S||sending||!dirty)return;
+    sending=true;dirty=false;
+    fetch(REPORT_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:payload()})
+      .then(function(res){return res.json();})
+      .then(function(j){if(!j||!j.ok)throw new Error((j&&j.error)||"refused");setSync("Sent to your teacher at "+stamp(Date.now()).slice(11)+".");})
+      .catch(function(){dirty=true;setSync("Not sent yet. It will try again while this page is open.");})
+      .then(function(){sending=false;});
+  }
+  setInterval(function(){if(dirty)sync();},20000);
+  document.addEventListener("visibilitychange",function(){
+    if(document.hidden&&dirty&&REPORT_URL&&S&&navigator.sendBeacon){try{navigator.sendBeacon(REPORT_URL,new Blob([payload()],{type:"text/plain;charset=utf-8"}));}catch(e){}}
+  });
+
+  /* ---------- events ---------- */
+  $("pStart").addEventListener("submit",function(e){
+    e.preventDefault();
+    var id=$("pInId").value.replace(/\s+/g,""),n=$("pInName").value.replace(/\s+/g," ").trim(),b=$("pInPeriod").value;
+    if(!ID_RULE.test(id)){$("pErr").textContent="Enter your school ID number. It's the number at the start of your school email.";$("pInId").focus();return;}
+    if(!n){$("pErr").textContent="Enter your name.";$("pInName").focus();return;}
+    if(!b){$("pErr").textContent="Choose your block.";$("pInPeriod").focus();return;}
+    $("pErr").textContent="";begin(id,n,b);
+  });
+  var switchArmed=0;
+  $("pSwitch").addEventListener("click",function(){
+    var b=$("pSwitch");
+    if(!switchArmed){b.textContent="Erase this work and switch?";switchArmed=setTimeout(function(){switchArmed=0;b.textContent="Switch student";},4000);return;}
+    clearTimeout(switchArmed);switchArmed=0;b.textContent="Switch student";
+    try{localStorage.removeItem(KEY);}catch(e){}
+    S=null;Q=[];ui.msg={};ui.tut={};ui.draft={};ui.cur={work:0,track:0,fric:0,eff:0};$("pInId").value="";$("pInName").value="";$("pInPeriod").value="";refresh();
+  });
+  ["work","track","fric","eff"].forEach(function(sec){
+    var box=$("q-"+sec);
+    box.addEventListener("submit",function(e){e.preventDefault();check(sec,$("in-"+sec).value);});
+    box.addEventListener("input",function(e){if(e.target.id==="in-"+sec&&S)ui.draft[secQ(sec)[ui.cur[sec]].id]=e.target.value;});
+    box.addEventListener("click",function(e){
+      var t=e.target.closest("button");if(!t)return;
+      if(t.dataset.home){window.__show("home");$("pInId").focus();return;}
+      var qs=secQ(sec),q=qs[ui.cur[sec]];
+      if(t.dataset.qi!==undefined){ui.cur[sec]=+t.dataset.qi;renderCard(sec);}
+      else if(t.dataset.choice)check(sec,t.dataset.choice);
+      else if(t.dataset.setup){q.setup();var st=document.querySelector("#s-"+sec+" .stage");if(st)st.scrollIntoView({behavior:"smooth",block:"start"});}
+      else if(t.dataset.help){ui.tut[q.id]=!ui.tut[q.id];if(ui.tut[q.id]){S.q[q.id].help=true;save();touch();}renderCard(sec);}
+      else if(t.dataset.prev){ui.cur[sec]=Math.max(0,ui.cur[sec]-1);renderCard(sec);}
+      else if(t.dataset.next){if(ui.cur[sec]<qs.length-1){ui.cur[sec]++;renderCard(sec);}else{var order=["work","track","fric","eff","results"];window.__show(order[order.indexOf(sec)+1]);}}
+    });
+  });
+  $("res-body").addEventListener("click",function(e){if(e.target.id==="rDown"&&S)saveFile(fileName(ASSIGNMENT+" "+S.id)+".csv",toCsv(rowsFor(liveRec())));});
+
+  /* ---------- active-time clock: runs only while the tab is visible and the student is doing something ---------- */
+  var lastAct=Date.now(),ticks=0;
+  ["pointerdown","keydown","input","wheel","touchstart"].forEach(function(ev){document.addEventListener(ev,function(){lastAct=Date.now();},{passive:true});});
+  setInterval(function(){
+    if(!S||S.finishedAt||document.hidden||Date.now()-lastAct>IDLE_SEC*1000)return;
+    S.totalSec++;
+    var sec=window.__cur;if(SECS[sec]){var q=secQ(sec)[ui.cur[sec]];if(q&&!S.q[q.id].correct)S.q[q.id].sec++;}
+    $("pTime").textContent=clock(S.totalSec);if($("rTime"))$("rTime").textContent=clock(S.totalSec);
+    if(++ticks%5===0)save();
+    if(ticks%60===0)touch();
+  },1000);
+
+  /* ---------- start ---------- */
+  $("pSheetIn").innerHTML=SHEET.map(function(k){return'<div class="tut">'+TUT[k]+'</div>';}).join("");
+  var old=restore();
+  if(old){S=old;Q=build(S.id);Q.forEach(function(q){S.q[q.id]=Object.assign(blankQ(),S.q[q.id]);});}
+  refresh();setSync(syncText);if(S)touch();
+  return{renderReport:renderReport,refresh:refresh,_test:{payload:payload,build:build,S:function(){return S;},sync:sync}};
+})();
+
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>
