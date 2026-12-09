@@ -1,0 +1,692 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Unit 3 Review Practice · Work, Energy &amp; Efficiency</title>
+<style>
+:root{--navy:#1d2b4f;--bg:#eef2f7;--card:#fff;--line:#d8dee9;--ink:#1c2333;--muted:#5d6678;--accent:#e8a33d;--accent2:#fbefd9;
+--ke:#2e9e5b;--pe:#2f6fd6;--th:#e0603a;--ok:#1f8a4c;--okbg:#e5f5ec;--bad:#c0392b;--badbg:#fdecea}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+nav{background:var(--navy);color:#fff;display:flex;align-items:center;gap:4px;padding:8px 12px;position:sticky;top:0;z-index:5;flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:10px;margin-right:8px}
+.logo .ic{width:32px;height:32px;border-radius:8px;background:var(--accent);display:grid;place-items:center;font-weight:800;color:var(--navy)}
+.logo b{display:block;font-size:15px;line-height:1.1}.logo small{opacity:.7;font-size:11px}
+.tab{background:none;border:0;color:#cfd7ea;font:inherit;font-size:14px;font-weight:600;padding:5px 9px;border-radius:8px;cursor:pointer;display:flex;gap:6px;align-items:center}
+.tab .dot{width:7px;height:7px;border-radius:50%;background:#5c6a8f}.tab .dot.part{background:var(--accent)}.tab .dot.done{background:#4cc27d}
+.tab.on{background:#fff;color:var(--navy)}
+.resbtn{margin-left:auto;border:1px solid var(--accent);color:#fff;background:none;border-radius:8px;padding:5px 12px;font:inherit;font-weight:700;cursor:pointer}
+.resbtn.on{background:var(--accent);color:var(--navy)}
+main{max-width:1100px;margin:0 auto;padding:18px 14px 40px}
+.kicker{color:#b5771b;font-weight:800;font-size:12px;letter-spacing:.12em;text-transform:uppercase}
+h1{font-size:30px;margin:2px 0 6px;color:var(--navy)}
+h2{font-size:23px;margin:0 0 4px;color:var(--navy)}
+.sub{color:var(--muted);margin:2px 0 14px}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 290px;gap:16px;align-items:start}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px}
+.card h4{margin:0 0 8px;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--navy)}
+.btn{border:1px solid var(--line);background:#fff;border-radius:8px;padding:7px 12px;font:inherit;font-weight:600;cursor:pointer;color:var(--ink)}
+.btn:hover{border-color:var(--navy)}.btn:disabled{opacity:.45;cursor:default}
+.btn.primary{background:var(--navy);color:#fff;border-color:var(--navy)}
+.btn.warn{border-color:var(--accent);background:var(--accent2)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}
+label.f{display:block;font-weight:600;font-size:14px;margin:8px 0 3px}
+input[type=text],select,textarea{font:inherit;border:1px solid #b9c2d3;border-radius:8px;padding:7px 10px;width:100%;background:#fff;color:var(--ink)}
+textarea{min-height:90px}
+.err{color:var(--bad);font-weight:600;min-height:1.4em;margin:6px 0 0}
+.who{display:flex;flex-wrap:wrap;gap:10px;align-items:center;background:var(--accent2);border:1px solid var(--accent);border-radius:10px;padding:8px 12px;margin-bottom:12px}
+.who b{color:var(--navy)}.who .small{font-size:13px;color:var(--muted)}
+.small{font-size:13px;color:var(--muted)}
+.qhead{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+ol.dots{list-style:none;display:flex;flex-wrap:wrap;gap:5px;margin:0;padding:0}
+ol.dots button{min-width:34px;height:30px;border-radius:7px;border:1px solid var(--line);background:#fff;font:inherit;font-size:13px;font-weight:700;cursor:pointer;color:var(--ink)}
+ol.dots button.ok{background:var(--okbg);border-color:#9fd3b4;color:var(--ok)}
+ol.dots button.miss{background:var(--badbg);border-color:#f0b5ae;color:var(--bad)}
+ol.dots button[aria-current=true]{outline:2px solid var(--navy);outline-offset:1px}
+.q-meta{display:flex;justify-content:space-between;color:var(--muted);font-size:13px;margin:12px 0 4px;gap:8px;flex-wrap:wrap}
+.q-ask{font-size:17px;margin:4px 0 12px}
+.choices{display:grid;gap:8px}
+.choices button{text-align:left;border:1px solid #c4ccdb;background:#fff;border-radius:9px;padding:9px 12px;font:inherit;cursor:pointer;color:var(--ink)}
+.choices button:hover:not(:disabled){border-color:var(--navy);background:#f6f8fc}
+.choices button.right{background:var(--okbg);border-color:var(--ok);color:var(--ok);font-weight:700}
+.choices button.wrong{background:var(--badbg);border-color:#f0b5ae;color:#8b2a20;text-decoration:line-through}
+.choices button:disabled{cursor:default}
+form.ans{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+form.ans input{max-width:200px}
+.unit{font-weight:700;color:var(--muted)}
+.fb{margin:10px 0 0;min-height:1.3em}
+.fb.good{color:var(--ok);font-weight:700}.fb.bad{color:var(--bad);font-weight:600}
+.explain{background:var(--okbg);border-left:4px solid var(--ok);border-radius:6px;padding:8px 12px;margin-top:10px}
+.hintbox{background:var(--accent2);border-left:4px solid var(--accent);border-radius:6px;padding:8px 12px;margin-top:10px}
+.tut{background:#f3f6fb;border:1px dashed #9fb0cf;border-radius:8px;padding:10px 12px;margin-top:10px}
+.tut b.t{display:block;color:var(--navy);margin-bottom:3px}
+.tut ol{margin:4px 0;padding-left:20px}
+.q-nav{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:14px;border-top:1px solid var(--line);padding-top:12px}
+.q-nav .grp{display:flex;gap:8px;flex-wrap:wrap}
+.eqs{display:grid;gap:4px;font-size:14px}
+.eqs div{background:#f6f8fc;border-radius:6px;padding:4px 8px}
+table.given{border-collapse:collapse;margin:4px 0 10px}
+table.given th,table.given td{border:1px solid var(--line);padding:4px 10px;text-align:center}
+table.given th{background:#eef2f9}
+/* bar charts */
+.bars{display:flex;gap:18px;flex-wrap:wrap;margin:4px 0 6px}
+.chart{border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:#fbfcfe}
+.chart h5{margin:0 0 6px;font-size:13px;text-align:center;color:var(--navy)}
+.cols{display:flex;gap:10px;align-items:flex-end;height:190px;border-bottom:2px solid var(--ink);padding:0 4px;
+ background:repeating-linear-gradient(to top,transparent 0 17px,#e3e8f1 17px 18px)}
+.col{width:40px;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%}
+.col .b{width:100%;border-radius:3px 3px 0 0;transition:height .15s}
+.col .v{font-size:12px;font-weight:700}
+.labs{display:flex;gap:10px;padding:2px 4px 0}
+.labs span{width:40px;text-align:center;font-size:12px;font-weight:700}
+.steps{display:flex;gap:10px;padding:4px 4px 0}
+.steps div{width:40px;display:flex;flex-direction:column;gap:3px}
+.steps button{border:1px solid #b9c2d3;background:#fff;border-radius:6px;font:inherit;font-weight:800;padding:0;height:26px;cursor:pointer}
+.steps button:disabled{opacity:.4;cursor:default}
+.ke{background:var(--ke)}.pe{background:var(--pe)}.th{background:var(--th)}
+/* report */
+.sum{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-bottom:12px}
+.sum div{background:#f6f8fc;border:1px solid var(--line);border-radius:10px;padding:10px;text-align:center}
+.sum b{display:block;font-size:22px;color:var(--navy)}.sum span{font-size:13px;color:var(--muted)}
+.tbl{overflow-x:auto}
+table.res{border-collapse:collapse;width:100%;font-size:14px}
+table.res th,table.res td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+table.res th{background:#eef2f9;position:sticky;top:0}
+.pill{display:inline-block;border-radius:20px;padding:1px 9px;font-size:12px;font-weight:700}
+.pill.done{background:var(--okbg);color:var(--ok)}.pill.part{background:var(--badbg);color:var(--bad)}.pill.tag{background:#eef0f4;color:var(--muted)}
+.csvbox{width:100%;min-height:120px;font-family:ui-monospace,Menlo,monospace;font-size:12px}
+.secgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-top:10px}
+.secgrid button{text-align:left;border:1px solid var(--line);background:#fff;border-radius:10px;padding:10px 12px;font:inherit;cursor:pointer}
+.secgrid button:hover{border-color:var(--navy)}
+.secgrid b{display:block;color:var(--navy)}
+details.sheet summary{cursor:pointer;font-weight:700;color:var(--navy)}
+.teacher{margin-top:22px;font-size:13px;color:var(--muted);border-top:1px solid var(--line);padding-top:10px}
+.teacher a{color:var(--navy);font-weight:700}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+[hidden]{display:none!important}
+@media (max-width:860px){.grid{grid-template-columns:1fr}.logo small{display:none}}
+@media (max-width:480px){h1{font-size:24px}.q-ask{font-size:16px}.col,.labs span,.steps div{width:34px}.bars{gap:10px}}
+</style>
+</head>
+<body>
+<nav aria-label="Sections">
+  <div class="logo"><div class="ic">U3</div><div><b>Review Practice</b><small>Work, Energy &amp; Efficiency</small></div></div>
+  <button class="tab on" data-go="home" type="button">Home</button>
+  <button class="tab" data-go="voc" type="button"><span class="dot" id="d-voc"></span>1 Vocab</button>
+  <button class="tab" data-go="con" type="button"><span class="dot" id="d-con"></span>2 Concepts</button>
+  <button class="tab" data-go="bar" type="button"><span class="dot" id="d-bar"></span>3 Bar Charts</button>
+  <button class="tab" data-go="wkp" type="button"><span class="dot" id="d-wkp"></span>4 Work · KE · PE</button>
+  <button class="tab" data-go="cons" type="button"><span class="dot" id="d-cons"></span>5 Conservation</button>
+  <button class="tab" data-go="eff" type="button"><span class="dot" id="d-eff"></span>6 Efficiency</button>
+  <button class="tab" data-go="car" type="button"><span class="dot" id="d-car"></span>7 Gravity Car</button>
+  <button class="resbtn" id="resbtn" data-go="results" type="button">My report</button>
+</nav>
+<main>
+  <div class="who" id="pWho" hidden>
+    <span><b id="pName"></b></span>
+    <span class="small" id="pRound"></span>
+    <span class="small">Active time <b id="pTime">0:00</b></span>
+    <span class="small" id="pSync" role="status" aria-live="polite"></span>
+    <span style="margin-left:auto;display:flex;gap:6px;flex-wrap:wrap">
+      <button class="btn warn" id="pNew" type="button">Start a new round</button>
+      <button class="btn" id="pSwitch" type="button">Switch student</button>
+    </span>
+  </div>
+
+  <section id="s-home">
+    <div class="kicker">Unit 3 · Test review</div>
+    <h1>Unit 3 Review Practice</h1>
+    <p class="sub">The same skills as the Unit 3 Review Guide: vocabulary, concepts, bar charts, work, KE and PE, conservation of energy, efficiency, food energy and the gravity car lab. Every question tells you right away whether you got it and why. Use g = 10 N/kg.</p>
+    <div class="grid">
+      <div>
+        <form class="card" id="pStart" novalidate>
+          <h4>Sign in to start</h4>
+          <label class="f" for="pInId">School ID number</label>
+          <input type="text" id="pInId" inputmode="numeric" autocomplete="off" placeholder="the number at the start of your school email">
+          <label class="f" for="pInName">Your name</label>
+          <input type="text" id="pInName" autocomplete="name">
+          <label class="f" for="pInPeriod">Block</label>
+          <select id="pInPeriod"><option value="">Choose…</option><option value="A">A Block</option><option value="B">B Block</option></select>
+          <p class="err" id="pErr" role="alert"></p>
+          <div class="row"><button class="btn primary" type="submit">Start practicing</button></div>
+          <p class="small">Your answers, tries and active time are sent to your teacher.</p>
+        </form>
+        <div class="card" id="pHomeIn" hidden>
+          <h4>Pick a section</h4>
+          <p style="margin:0">Work through the sections in any order. When you finish, press <b>Start a new round</b> to practice again with new numbers. Your best round is what your teacher sees.</p>
+          <div class="secgrid" id="secgrid"></div>
+          <div id="roundList"></div>
+        </div>
+        <div class="card" style="margin-top:14px">
+          <h4>How it works</h4>
+          <ul style="margin:0;padding-left:20px">
+            <li>Type numbers only; the unit is shown. Answers within 2% count, so don't worry about rounding.</li>
+            <li>After 2 misses you get a hint. After 3 misses a worked example with different numbers opens.</li>
+            <li>You can open a worked example any time, or use the help sheet below.</li>
+            <li>Every round has new numbers, so you can practice as many times as you like.</li>
+          </ul>
+        </div>
+        <details class="card sheet" style="margin-top:14px"><summary>Help sheet: every worked example</summary><div id="pSheetIn"></div></details>
+      </div>
+      <aside class="card">
+        <h4>Equations</h4>
+        <div class="eqs">
+          <div>W = F d</div><div>F<sub>g</sub> = m g &nbsp; (g = 10 N/kg)</div><div>KE = ½ m v²</div><div>v = √(2 KE ÷ m)</div>
+          <div>PE = m g h</div><div>TME = PE + KE</div><div>Eff = useful out ÷ total in × 100%</div>
+          <div>energy in = useful out + thermal</div><div>1 Cal = 4,184 J</div><div>1 J = 1 N·m</div>
+        </div>
+      </aside>
+    </div>
+    <p class="teacher">Teacher: <a href="https://docs.google.com/spreadsheets/d/1xs6knwTzUyFactEZddThfVz5PnxDUiBLD9pQygmPBuQ/edit" target="_blank" rel="noopener">open the class reports (Sims Reports sheet)</a> · assignment name “Unit 3 Review Practice”. Students can't open this link.</p>
+  </section>
+
+  <section id="s-results" hidden>
+    <div class="kicker">My report</div>
+    <h2>How you're doing</h2>
+    <div class="card" id="res-body"></div>
+  </section>
+  <div id="secs"></div>
+</main>
+
+<script>
+var $=function(id){return document.getElementById(id);};
+var ENG=(function(){
+  "use strict";
+  /* ---------- settings ---------- */
+  var ASSIGNMENT="Unit 3 Review Practice";
+  var TOL=0.02, HINT_AFTER=2, EXAMPLE_AFTER=3, IDLE_SEC=60;
+  var KEY="unit3ReviewPractice.v1";
+  var ID_RULE=/^\d{5,10}$/;
+  var REPORT_URL="https://script.google.com/macros/s/AKfycbzdmTC1KKC1ozIOxuRas_ZuYNra6fHQxOHeehxPedPQa2nddXRzDYwGOThDQCJE9vw/exec";
+  var SECS={voc:"1 · Vocabulary",con:"2 · Concept Check",bar:"3 · Energy Bar Charts",wkp:"4 · Work, KE and PE",cons:"5 · Conservation of Energy",eff:"6 · Efficiency and Food Energy",car:"7 · Gravity Car Lab"};
+  var SUBS={voc:"Match each description to its term.",con:"Multiple choice. Every wrong choice tells you why.",bar:"The start bars are drawn. Set the end bars with + and −. Each square is one unit of energy.",
+    wkp:"Equation → numbers with units → answer. Type the number; the unit is shown.",cons:"No friction in this section. Total energy stays the same.",eff:"Efficiency, thermal energy and food Calories.",car:"Same steps as the lab. Change grams to kg and cm to m first."};
+  var ORDER=Object.keys(SECS);
+
+  var esc=function(s){return String(s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});};
+  var nm=function(n,d){return Number(n).toLocaleString("en-US",{maximumFractionDigits:d==null?2:d}).replace("-","−");};
+  var fx=function(n,d){return Number(n).toLocaleString("en-US",{minimumFractionDigits:d,maximumFractionDigits:d});};
+  var clock=function(s){return Math.floor(s/60)+":"+String(s%60).padStart(2,"0");};
+  var pad=function(n){return String(n).padStart(2,"0");};
+  var stamp=function(ms){var d=new Date(ms);return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())+" "+pad(d.getHours())+":"+pad(d.getMinutes());};
+  var near=function(x,a){return Math.abs(x-a)<=Math.max(TOL*Math.abs(a),1e-9);};
+
+  function hash(str){var h=2166136261>>>0;for(var i=0;i<str.length;i++){h^=str.charCodeAt(i);h=Math.imul(h,16777619);}return h>>>0;}
+  function rngFrom(seed){var a=seed>>>0;return function(){a=(a+0x6D2B79F5)|0;var t=Math.imul(a^(a>>>15),1|a);t=(t+Math.imul(t^(t>>>7),61|t))^t;return((t^(t>>>14))>>>0)/4294967296;};}
+  var pick=function(r,a){return a[Math.floor(r()*a.length)];};
+  var shuffle=function(r,a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(r()*(i+1)),t=a[i];a[i]=a[j];a[j]=t;}return a;};
+
+  /* ---------- worked examples (different numbers from the questions) ---------- */
+  var TUT={
+    voc:'<b class="t">Word bank</b><b>work</b>: a force moving an object through a distance · <b>joule</b>: the unit of work and of energy · <b>kinetic energy</b>: energy of motion · <b>gravitational PE</b>: energy stored because of height · <b>efficiency</b>: useful energy out ÷ total energy in × 100% · <b>conservation of energy</b>: energy changes form but the total never changes · <b>thermal energy</b>: where the “missing” energy almost always ends up.',
+    cwork:'<b class="t">Key idea: when is work done?</b>Work is done only when a force moves an object <i>along the direction of the force</i>. Carrying a box across a level floor: your force is up, the motion is sideways, so your upward force does no work.',
+    cke:'<b class="t">Key idea: KE = ½mv²</b>KE goes up in step with mass (2× mass → 2× KE) but with the <i>square</i> of speed (2× speed → 4× KE, 3× speed → 9× KE).',
+    ccons:'<b class="t">Worked example</b>A 1.0 kg ball is dropped from 8.0 m. Total energy = mgh = (1.0)(10)(8.0) = 80 J. At 2.0 m: PE = (1.0)(10)(2.0) = 20 J, so KE = 80 − 20 = 60 J.',
+    cfric:'<b class="t">Key idea: friction</b>With friction, some energy turns into thermal energy. The useful energy at the end is always <i>less</i> than at the start.',
+    ceff:'<b class="t">Key idea: efficiency</b>Efficiency is a ratio of two energies (J ÷ J), so the units cancel. It is written as a percent with no unit.',
+    cchain:'<b class="t">Worked example</b>1,000 J goes into a 60% device, then a 50% device: 1,000 × 0.60 × 0.50 = 300 J. Swap the order: 1,000 × 0.50 × 0.60 = 300 J. Multiplication order doesn\'t matter.',
+    cpe:'<b class="t">Key idea: PE = mgh</b>PE depends only on mass, g and height. How fast or slow you lift it, or which path you take, doesn\'t change the PE at the top.',
+    ccar:'<b class="t">Key idea: gravity car</b>Same mass, same drop height → same PE at release. Less friction means less thermal energy, so more of the PE becomes KE: a higher top speed and a higher efficiency (always below 100%).',
+    cmist:'<b class="t">Checklist for PE in the gravity car</b><ol><li>Use the <b>hanging mass</b> only (it is the part that falls).</li><li>Grams → kg: divide by 1,000.</li><li>cm → m: divide by 100.</li><li>PE = mgh with g = 10 N/kg.</li></ol>Example: 80 g falling 40 cm → (0.080)(10)(0.40) = 0.32 J.',
+    bars:'<b class="t">How to draw bar charts</b><ol><li>Add up the start bars. With no outside push or friction, the end bars add to the same total.</li><li>Height 0 → PE 0. Stopped → KE 0.</li><li>Friction moves energy into the thermal bar.</li><li>An outside push (work done on the object) adds energy; friction work takes it out of KE/PE.</li></ol>Example: a ball at the top of a hill with KE 0, PE 6 rolls (no friction) to half the height: PE 3, KE 3.',
+    brake:'<b class="t">Example answer</b>“The bike\'s kinetic energy turned into thermal energy in the brake pads and tire. The friction force from the brakes did negative work on the bike.” A good answer names the energy (thermal/heat), the force (friction) and where it happened (brakes, tires, road).',
+    push:'<b class="t">Worked example</b>A 30 kg cart is pushed with 50 N for 6.0 m. W = Fd = (50 N)(6.0 m) = <b>300 J</b>. The 30 kg isn\'t needed.',
+    lift:'<b class="t">Worked example</b>Lift a 5.0 kg box 2.0 m at constant speed. The lifting force equals the weight: F = mg = (5.0)(10) = 50 N. W = Fd = (50 N)(2.0 m) = <b>100 J</b>.',
+    fric:'<b class="t">Worked example</b>Friction of 40 N acts on a sled that slides 5.0 m. W = −(40 N)(5.0 m) = <b>−200 J</b>. Negative, because friction points opposite the motion.',
+    height:'<b class="t">Worked example</b>1,200 J of work lifts a 30 kg crate. Weight = mg = 300 N. d = W ÷ F = 1,200 ÷ 300 = <b>4.0 m</b>.',
+    ke:'<b class="t">Worked example</b>A 0.20 kg ball moves at 10 m/s. KE = ½(0.20)(10)² = ½(0.20)(100) = <b>10 J</b>. Square the speed first.',
+    speed:'<b class="t">Worked example</b>A 20 kg dog has 1,000 J of KE. v = √(2 × 1,000 ÷ 20) = √100 = <b>10 m/s</b>. Don\'t forget the square root.',
+    scale:'<b class="t">Worked example</b>A cart has 100 J of KE. Triple the mass, same speed → 3 × 100 = 300 J. Same mass, double the speed → 2² × 100 = 400 J. Half the mass and double the speed → ½ × 4 × 100 = 200 J.',
+    pe:'<b class="t">Worked example</b>A 2.0 kg pot sits 3.0 m above the ground. PE = mgh = (2.0)(10)(3.0) = <b>60 J</b>.',
+    hang:'<b class="t">Worked example</b>A hook is 3.0 m above the floor and a lamp hangs 0.50 m below it. Height above the floor h = 3.0 − 0.50 = 2.5 m. For a 2.0 kg lamp, PE = (2.0)(10)(2.5) = <b>50 J</b>.',
+    ramp:'<b class="t">Worked example</b>A 300 N push moves a 20 kg box up a ramp to a 1.5 m ledge. PE gain = mgh = (20)(10)(1.5) = <b>300 J</b>. The push and ramp length aren\'t needed for PE.',
+    slide:'<b class="t">Worked example</b>A 50 kg rider starts from rest at 20 m. Total = (50)(10)(20) = 10,000 J. At 5.0 m: PE = 2,500 J, KE = 10,000 − 2,500 = 7,500 J, v = √(2 × 7,500 ÷ 50) = 17.3 m/s. At the bottom: KE = 10,000 J, v = √(2 × 10,000 ÷ 50) = 20 m/s.',
+    stairs:'<b class="t">Worked example</b>4 equal steps; the ball on step 4 has 40 J, so each step is worth 10 J. On step 2: PE = 20 J. If it rolls off step 4 with 3 J of KE, the total is 43 J. Passing the level of step 1 (PE 10 J): KE = 43 − 10 = 33 J. At the floor: KE = 43 J.',
+    chain:'<b class="t">Worked example</b>600 J of sunlight → a 25% panel → a 50% motor. Out of the panel: 600 × 0.25 = 150 J. Out of the motor: 150 × 0.50 = 75 J. System efficiency = 75 ÷ 600 × 100% = 12.5% (= 0.25 × 0.50). The rest, 525 J, becomes thermal energy.',
+    eff:'<b class="t">Worked example</b>A blender uses 500 J and puts out 300 J of useful mechanical energy. Eff = 300 ÷ 500 × 100% = <b>60%</b>. Thermal = 500 − 300 = <b>200 J</b>.',
+    food:'<b class="t">Worked example</b>A 200 Cal snack: 200 × 4,184 = 836,800 J. Charges of a 50,000 J phone: 836,800 ÷ 50,000 ≈ 16.7. Going the other way, 2,092,000 J ÷ 4,184 = 500 Cal.',
+    car:'<b class="t">Worked example</b>Car 200 g, hanging mass 100 g, drop 40 cm, top speed 1.0 m/s. m = 0.100 kg, M = 0.300 kg, h = 0.40 m.<ol><li>PE = (0.100)(10)(0.40) = 0.40 J</li><li>KE = ½(0.300)(1.0)² = 0.15 J (everything moves: car + hanging mass)</li><li>Eff = 0.15 ÷ 0.40 × 100% = 37.5%</li><li>Lost = 0.40 − 0.15 = 0.25 J</li><li>No friction: v = √(2 × 0.40 ÷ 0.300) = 1.63 m/s</li></ol>',
+    carfix:'<b class="t">Example answer</b>“The axles rub inside the straws, so friction turns some energy into thermal energy. Use smoother axles or straighter straws, then rerun from the same height and compare the efficiency.” Name the part, the energy loss, and a fix.'
+  };
+  var SHEET=["voc","bars","brake","push","lift","fric","height","ke","speed","scale","pe","hang","ramp","slide","stairs","chain","eff","food","car","carfix","cmist"];
+
+  /* ---------- questions: new numbers for every student and every round ---------- */
+  var VOC=[["work","a force moving an object through a distance"],["joule","the unit of work and of energy"],["kinetic energy","energy an object has because it is moving"],
+    ["gravitational PE","energy stored because of an object's height"],["efficiency","useful energy out ÷ total energy in × 100%"],["conservation of energy","energy changes form but the total never changes"],
+    ["thermal energy","where the “missing” energy almost always ends up"]];
+  function mc(r,o){o.type="mc";o.choices=shuffle(r,o.opts.map(function(x){return x[0];}));o.why={};o.opts.forEach(function(x){if(x[0]!==o.answer)o.why[x[0]]=x[1];});o.given=o.given||"";return o;}
+  function num(o){o.type="num";return o;}
+
+  function build(id,round){
+    var r=rngFrom(hash(ASSIGNMENT+"|"+id+"|"+round)),Q=[];
+    var add=function(sec,q){q.sec=sec;Q.push(q);};
+    /* 1 vocabulary */
+    shuffle(r,VOC).slice(0,4).forEach(function(v){
+      add("voc",mc(r,{topic:"Vocabulary: "+v[0],ask:"Which term matches this description?<br><b>“"+esc(v[1])+"”</b>",answer:v[0],given:v[1],
+        opts:VOC.map(function(w){return[w[0],"No. <b>"+esc(w[0])+"</b> means "+esc(w[1])+"."];}),hint:"Open the word bank below and look for the term that fits the description.",
+        explain:"<b>"+esc(v[0])+"</b>: "+esc(v[1])+".",tut:"voc"}));});
+    /* 2 concept check */
+    add("con",mc(r,{topic:"When is no work done",ask:"In which case is <b>no</b> work done on the object?",answer:"A student walks across a level hallway carrying a backpack at constant velocity (the work by her upward force on the backpack).",
+      opts:[["A student walks across a level hallway carrying a backpack at constant velocity (the work by her upward force on the backpack).",""],["A student lifts a box onto a desk.","Lifting: the force is up and the box moves up, so work is done."],
+        ["A student pushes a cart across the floor.","The push and the motion point the same way, so the push does work."],["Friction slows down a sliding sled.","Friction does negative work. Negative work is still work."]],
+      hint:"Work needs the force to point along the motion.",explain:"Her force on the backpack is up, but the backpack moves sideways. The force is perpendicular to the motion, so it does <b>no work</b>.",tut:"cwork"}));
+    var kk=pick(r,[2,3]),byMass=r()<0.5,kAns=byMass?kk:kk*kk;
+    var kOpt=function(n){return n===1?"the same":n+" times larger";};
+    add("con",mc(r,{topic:"KE scaling",given:byMass?"mass ×"+kk:"speed ×"+kk,ask:"A truck's "+(byMass?"<b>mass</b> is "+(kk===2?"doubled":"tripled")+", but its speed stays the same":"<b>speed</b> is "+(kk===2?"doubled":"tripled")+", but its mass stays the same")+". Its kinetic energy is",answer:kOpt(kAns),
+      opts:[[kOpt(kk),"KE goes with the square of speed, so "+kk+"× the speed gives "+kk*kk+"× the KE."],[kOpt(kk*kk),"KE goes up in step with mass, not mass squared: "+kk+"× the mass gives "+kk+"× the KE."],["the same","KE = ½mv² changes when m or v changes."],["half as large","KE grows when mass or speed grows."]].filter(function(x){return x[0]!==kOpt(kAns);}).concat([[kOpt(kAns),""]]),
+      hint:"KE = ½mv². Mass is not squared; speed is.",explain:byMass?"KE is proportional to mass: "+kk+"× the mass → <b>"+kk+"× the KE</b>.":"KE is proportional to v²: "+kk+"× the speed → "+kk+"² = <b>"+kk*kk+"× the KE</b>.",tut:"cke"}));
+    var bm=pick(r,[2,3,4,5]),bH=pick(r,[10,20]),bT=bm*10*bH,bh=bT/2;
+    add("con",mc(r,{topic:"Dropped ball PE and KE",given:"m="+bm+" kg; H="+bH+" m",ask:"A "+bm+".0 kg ball is dropped from rest "+bH+".0 m above the ground. Ignore air resistance. What are its PE and KE when it is "+(bH/2)+".0 m above the ground?",
+      answer:"PE = "+nm(bh)+" J, KE = "+nm(bh)+" J",
+      opts:[["PE = "+nm(bh)+" J, KE = "+nm(bh)+" J",""],["PE = "+nm(bh)+" J, KE = 0 J","The ball has been falling, so it is moving and has KE. Total stays "+nm(bT)+" J."],
+        ["PE = "+nm(bT)+" J, KE = "+nm(bh)+" J",nm(bT)+" J is the PE at the top. Halfway down, the height is half."],["PE = 0 J, KE = "+nm(bT)+" J","That is just before it hits the ground, not halfway."]],
+      hint:"Find the total energy at the top first (mgh). Halfway down, half of it is still PE.",explain:"Total = mgh = ("+bm+")(10)("+bH+") = "+nm(bT)+" J. At "+(bH/2)+" m, PE = "+nm(bh)+" J, so KE = "+nm(bT)+" − "+nm(bh)+" = <b>"+nm(bh)+" J</b>.",tut:"ccons"}));
+    add("con",mc(r,{topic:"Hill with friction",ask:"A ball starts from rest and rolls down a hill <b>with friction</b>. Its KE at the bottom is ____ its PE at the top.",answer:"less than",
+      opts:[["less than",""],["equal to","Equal would be true with no friction. Friction turns some energy into thermal energy."],["more than","Energy can't appear from nowhere. Nothing added energy."],["twice","Nothing doubles the energy. With friction you end up with less."]],
+      hint:"Where does friction send some of the energy?",explain:"Friction turns some of the energy into thermal energy, so KE at the bottom is <b>less than</b> PE at the top.",tut:"cfric"}));
+    add("con",mc(r,{topic:"Unit of efficiency",ask:"What is the unit of efficiency?",answer:"none; it is a percent",
+      opts:[["none; it is a percent",""],["joules","Efficiency is J ÷ J, so the joules cancel."],["newtons","Newtons measure force, not efficiency."],["J/s","J/s is a rate (power), not efficiency."]],
+      hint:"Efficiency = useful energy out ÷ total energy in. What happens to the units?",explain:"J ÷ J cancels, so efficiency has <b>no unit</b>; we write it as a percent.",tut:"ceff"}));
+    var e1=pick(r,[80,75,60]),e2=pick(r,[50,40,25]),Ein=pick(r,[1000,2000]);
+    add("con",mc(r,{topic:"Order of two efficiencies",given:e1+"% then "+e2+"%",ask:"Two systems each take in "+nm(Ein)+" J. System 1 is a "+e1+"% converter followed by a "+e2+"% device. System 2 is a "+e2+"% converter followed by a "+e1+"% device. Which delivers more useful energy?",
+      answer:"Both deliver the same useful energy",
+      opts:[["Both deliver the same useful energy",""],["System 1, because the more efficient part comes first","Work it out: "+nm(Ein)+" × "+e1/100+" × "+e2/100+" = "+nm(Ein*e1*e2/1e4)+" J both ways."],
+        ["System 2, because the more efficient part comes last","Multiply both: the order of multiplication doesn't change the answer."],["You can't tell without knowing what the devices are","You can: multiply the efficiencies."]],
+      hint:"Multiply the input by both efficiencies, in each order.",explain:nm(Ein)+" × "+(e1/100)+" × "+(e2/100)+" = "+nm(Ein*e1*e2/1e4)+" J either way, so <b>both are the same</b>.",tut:"cchain"}));
+    add("con",mc(r,{topic:"PE and lifting speed",ask:"Two students lift identical boxes onto the same shelf. One lifts quickly and one lifts slowly, both at constant speed. Which box gains more PE?",answer:"they gain the same PE",
+      opts:[["they gain the same PE",""],["the one lifted quickly","Speed of lifting isn't in PE = mgh."],["the one lifted slowly","Time isn't in PE = mgh."],["neither gains PE","Both boxes end up higher, so both gain PE."]],
+      hint:"Look at PE = mgh. Is speed or time in it?",explain:"PE = mgh depends only on mass, g and height, so they <b>gain the same PE</b>.",tut:"cpe"}));
+    add("con",mc(r,{topic:"Gravity car: smoother axles",ask:"A group puts smoother axles on their gravity car and runs it again from the <b>same</b> drop height with the <b>same</b> hanging mass. What should happen?",answer:"The top speed and efficiency increase.",
+      opts:[["The top speed and efficiency increase.",""],["The PE at release increases.","Same mass and same height → same PE."],["The efficiency goes above 100%.","Efficiency can never pass 100%."],["More energy is lost to friction.","Smoother axles mean less friction, not more."]],
+      hint:"What changes: the PE at the start, or how much is lost to friction?",explain:"Same PE at release, but less is lost to friction, so more becomes KE: the <b>top speed and efficiency increase</b>.",tut:"ccar"}));
+    /* 3 bar charts */
+    var BS=[
+      function(){var a=pick(r,[1,2]),b=pick(r,[3,4,5]);return{name:"coaster",ask:"A roller coaster creeps over the top of a hill and rolls (no friction) to the bottom of the hill.",st:[a,b,0],en:[a+b,0,0],why:"At the bottom the height is 0, so PE is 0. All "+(a+b)+" units are now KE."};},
+      function(){var k=pick(r,[3,4,5,6]);return{name:"toss",ask:"A ball is thrown straight up from your hand. End: the ball at its highest point (ignore air resistance).",st:[k,0,0],en:[0,k,0],why:"At the highest point the ball stops for an instant, so KE is 0. All "+k+" units are PE."};},
+      function(){var k=pick(r,[3,4,5,6]);return{name:"brake",ask:"A car on a level road brakes to a stop.",st:[k,0,0],en:[0,0,k],th:true,why:"The car stops (KE 0) and stays at the same height (PE 0). Friction in the brakes turned all "+k+" units into thermal energy."};},
+      function(){var w=pick(r,[2,3,4]);return{name:"ramp",ask:"A box is pushed up a ramp at constant speed. The push does "+w+" units of work on the box. Ignore friction. End: the box at the top.",st:[1,0,0],en:[1,w,0],push:w,why:"Constant speed → KE stays 1. The push added "+w+" units of energy, which became PE."};},
+      function(){var p=pick(r,[4,5,6]),f=pick(r,[1,2]);return{name:"sled",ask:"A sled starts at rest at the top of a hill and slides to the bottom. Friction turns "+f+" unit"+(f>1?"s":"")+" of energy into thermal energy.",st:[0,p,0],en:[p-f,0,f],th:true,why:"Total stays "+p+": PE is 0 at the bottom, "+f+" unit"+(f>1?"s":"")+" became thermal, so KE = "+p+" − "+f+" = "+(p-f)+"."};},
+      function(){var n=pick(r,[2,3,4]);return{name:"drop",ask:"A ball is dropped from rest. End: the ball halfway to the ground (ignore air resistance).",st:[0,2*n,0],en:[n,n,0],why:"Halfway down, half the PE ("+n+" units) is left and the other half became KE."};}
+    ];
+    shuffle(r,BS).slice(0,3).forEach(function(f){var s=f();
+      add("bar",{type:"bars",topic:"Bar chart: "+s.name,given:"start KE "+s.st[0]+", PE "+s.st[1],ask:s.ask,start:s.st,answer:s.en,sc:s,unit:"",
+        hint:s.push?"The push is an outside force that does work on the box, so the total energy grows.":s.th?"Friction moves energy into the thermal bar. The total still matches the start.":"No friction and no push: the end bars add up to the same total as the start bars.",
+        explain:s.why+" End: KE "+s.en[0]+", PE "+s.en[1]+", thermal "+s.en[2]+".",tut:"bars"});});
+    add("bar",{type:"open",topic:"Where did the braking KE go",ask:"A bike on a level road brakes to a stop. Where did its kinetic energy go, and what force did the work? Answer in 1–2 sentences.",
+      keys:[{idea:"the energy became thermal energy (heat)",w:["thermal","heat","hot","warm"]},{idea:"friction did the work",w:["friction"]},{idea:"where: brakes, tires or road",w:["brake","tire","tyre","pad","road","wheel","rim"]}],
+      hint:"Name the energy, the force, and where it happened.",explain:"The KE became <b>thermal energy</b> in the brakes and tires. <b>Friction</b> did negative work on the bike.",tut:"brake",given:""});
+    /* 4 work, KE, PE */
+    var F=pick(r,[60,75,85,90,120]),dm=pick(r,[20,25,30]),dd=pick(r,[8.0,10.0,12.0,15.0]);
+    add("wkp",num({topic:"Work by a push",unit:"J",answer:F*dd,given:"F="+F+" N; d="+dd+" m; m="+dm+" kg",ask:"A student pushes a "+dm+" kg cart with <b>"+F+" N</b> of force for <b>"+fx(dd,1)+" m</b>. Find the work done on the cart.",
+      wrong:function(x){return near(x,dm*10*dd)?"You used the cart's weight. The push is "+F+" N; the mass isn't needed.":near(x,F/dd)||near(x,dd/F)?"Work is force <i>times</i> distance.":near(x,-F*dd)?"The push points the way the cart moves, so the work is positive.":"";},
+      hint:"W = Fd. Which numbers are force and distance?",explain:"W = Fd = ("+F+" N)("+fx(dd,1)+" m) = <b>"+nm(F*dd)+" J</b>. The "+dm+" kg isn't needed.",tut:"push"}));
+    var lm=pick(r,[4.0,6.0,8.0,12.0]),lh=pick(r,[1.25,1.50,0.80,2.00]);
+    add("wkp",num({topic:"Work to lift",unit:"J",answer:lm*10*lh,given:"m="+lm+" kg; h="+lh+" m",ask:"A student lifts a <b>"+fx(lm,1)+" kg</b> backpack <b>"+fx(lh,2)+" m</b> at constant speed. Find the work done.",
+      wrong:function(x){return near(x,lm*lh)?"Mass isn't a force. The lifting force equals the weight: F = mg = "+nm(lm*10)+" N.":near(x,lm*10)?"That's the force (the weight). Now multiply by the distance.":"";},
+      hint:"Lifting at constant speed: the force equals the weight, mg.",explain:"F = mg = ("+fx(lm,1)+")(10) = "+nm(lm*10)+" N. W = Fd = ("+nm(lm*10)+" N)("+fx(lh,2)+" m) = <b>"+nm(lm*10*lh)+" J</b>.",tut:"lift"}));
+    var ff=pick(r,[80,120,150]),fdd=pick(r,[6.5,8.5,10.0]),fm=pick(r,[40,60,75]);
+    add("wkp",num({topic:"Work by friction (sign)",unit:"J",answer:-ff*fdd,given:"f="+ff+" N; d="+fdd+" m",ask:"A "+fm+" kg sled slides <b>"+fx(fdd,1)+" m</b> across snow. Friction on it is <b>"+ff+" N</b>. Find the work done by friction, with its sign.",
+      wrong:function(x){return near(x,ff*fdd)?"Right size, wrong sign. Friction points opposite the motion, so its work is negative. Type a minus sign.":near(-x,fm*10*fdd)||near(x,fm*10*fdd)?"Use the friction force ("+ff+" N), not the sled's weight.":"";},
+      hint:"Multiply friction by distance, then decide the sign.",explain:"W = −fd = −("+ff+" N)("+fx(fdd,1)+" m) = <b>"+nm(-ff*fdd)+" J</b>. Negative because friction opposes the motion.",tut:"fric"}));
+    var hm=pick(r,[40,50,60]),hh=pick(r,[4,5,6,8]),hW=hm*10*hh;
+    add("wkp",num({topic:"Height from work",unit:"m",answer:hh,given:"W="+hW+" J; m="+hm+" kg",ask:"A worker does <b>"+nm(hW)+" J</b> of work lifting a <b>"+fx(hm,1)+" kg</b> crate at constant speed. How high did she lift it?",
+      wrong:function(x){return near(x,hW/hm)?"Divide by the weight (mg = "+nm(hm*10)+" N), not the mass.":near(x,hW*hm*10)||near(x,hm*10/hW)?"Rearrange W = Fd to d = W ÷ F.":"";},
+      hint:"d = W ÷ F, and the lifting force is the weight mg.",explain:"F = mg = "+nm(hm*10)+" N. d = W ÷ F = "+nm(hW)+" ÷ "+nm(hm*10)+" = <b>"+nm(hh)+" m</b>.",tut:"height"}));
+    var ball=pick(r,[["tennis ball",0.0570,"0.0570"],["baseball",0.145,"0.145"],["soccer ball",0.430,"0.430"]]),bv=pick(r,[30.0,40.0,45.0]),bKE=0.5*ball[1]*bv*bv;
+    add("wkp",num({topic:"KE from m and v",unit:"J",answer:bKE,given:"m="+ball[2]+" kg; v="+bv+" m/s",ask:"Find the KE of a <b>"+ball[2]+" kg</b> "+ball[0]+" moving at <b>"+fx(bv,1)+" m/s</b>.",
+      wrong:function(x){return near(x,ball[1]*bv*bv)?"Don't forget the ½.":near(x,0.5*ball[1]*bv)?"Square the speed.":near(x,ball[1]*bv)?"KE = ½mv²: square the speed and take half.":"";},
+      hint:"KE = ½mv². Square the speed first.",explain:"KE = ½("+ball[2]+")("+fx(bv,1)+")² = <b>"+nm(bKE,1)+" J</b>.",tut:"ke"}));
+    var rm=pick(r,[50.0,60.0,70.0,80.0]),rv=pick(r,[6.0,8.0,9.5]),rKE=0.5*rm*rv*rv;
+    add("wkp",num({topic:"Speed from KE",unit:"m/s",answer:rv,given:"KE="+rKE+" J; m="+rm+" kg",ask:"A <b>"+fx(rm,1)+" kg</b> runner has <b>"+nm(rKE)+" J</b> of kinetic energy. How fast is she running?",
+      wrong:function(x){return near(x,2*rKE/rm)?"Almost: take the square root of that.":near(x,Math.sqrt(rKE/rm))?"Don't forget the 2: v = √(2KE ÷ m).":near(x,rKE/rm)?"Use v = √(2KE ÷ m).":"";},
+      hint:"v = √(2 KE ÷ m).",explain:"v = √(2 × "+nm(rKE)+" ÷ "+fx(rm,1)+") = √"+nm(rv*rv)+" = <b>"+nm(rv)+" m/s</b>.",tut:"speed"}));
+    var base=pick(r,[120,150,200,240]),CASES=[["3 times the mass, same speed",3],["the same mass, half the speed",0.25],["half the mass, 3 times the speed",4.5],["the same mass, double the speed",4],["double the mass, half the speed",0.5]];
+    shuffle(r,CASES).slice(0,2).forEach(function(c){
+      add("wkp",num({topic:"KE scaling: "+c[0],unit:"J",answer:base*c[1],given:"KE="+base+" J; "+c[0],ask:"A bicycle has <b>"+base+" J</b> of kinetic energy. What is its new KE if it has <b>"+c[0]+"</b>?",
+        wrong:function(x){var lin=c[0].indexOf("speed")>=0?{"3 times the mass, same speed":3,"the same mass, half the speed":0.5,"half the mass, 3 times the speed":1.5,"the same mass, double the speed":2,"double the mass, half the speed":1}[c[0]]:null;
+          return lin!==null&&near(x,base*lin)&&!near(lin,c[1])?"Speed is squared in KE = ½mv². Square the speed factor.":"";},
+        hint:"Multiply by the mass factor and by the speed factor squared.",explain:"New KE = "+base+" J × "+nm(c[1])+" = <b>"+nm(base*c[1])+" J</b>.",tut:"scale"}));});
+    var pm=pick(r,[0.50,0.75,1.20]),ph=pick(r,[3.20,6.40,8.00]);
+    add("wkp",num({topic:"PE from height",unit:"J",answer:pm*10*ph,given:"m="+pm+" kg; h="+ph+" m",ask:"A <b>"+fx(pm,2)+" kg</b> flowerpot sits on a balcony <b>"+fx(ph,2)+" m</b> above the sidewalk. Find its PE relative to the sidewalk.",
+      wrong:function(x){return near(x,pm*ph)?"Multiply by g = 10 N/kg too.":"";},hint:"PE = mgh.",explain:"PE = ("+fx(pm,2)+")(10)("+fx(ph,2)+") = <b>"+nm(pm*10*ph)+" J</b>.",tut:"pe"}));
+    var gm=pick(r,[2.0,3.0,4.0]),gH=pick(r,[2.50,3.00]),gd=pick(r,[0.50,0.80]),gh=gH-gd;
+    add("wkp",num({topic:"PE: height below a hook",unit:"J",answer:gm*10*gh,given:"m="+gm+" kg; hook "+gH+" m; below "+gd+" m",ask:"A <b>"+fx(gm,1)+" kg</b> bag hangs <b>"+fx(gd,2)+" m</b> below a hook that is <b>"+fx(gH,2)+" m</b> above the floor. Find the bag's PE relative to the floor.",
+      wrong:function(x){return near(x,gm*10*gH)?"That's the hook's height. The bag is "+fx(gd,2)+" m lower.":near(x,gm*10*gd)?"The bag is "+fx(gd,2)+" m below the hook, not "+fx(gd,2)+" m above the floor.":"";},
+      hint:"Find the bag's height above the floor first.",explain:"h = "+fx(gH,2)+" − "+fx(gd,2)+" = "+nm(gh)+" m. PE = ("+fx(gm,1)+")(10)("+nm(gh)+") = <b>"+nm(gm*10*gh)+" J</b>.",tut:"hang"}));
+    var aF=pick(r,[180,210,250]),am=pick(r,[12,15,20]),ah=pick(r,[1.5,2.0,2.5]);
+    add("wkp",num({topic:"PE gain on a ramp",unit:"J",answer:am*10*ah,given:"F="+aF+" N; m="+am+" kg; h="+ah+" m",ask:"A <b>"+aF+" N</b> force pushes a <b>"+am+" kg</b> box up a ramp at constant speed to a platform <b>"+fx(ah,1)+" m</b> high. By how much does the box's PE increase?",
+      wrong:function(x){return near(x,aF*ah)?"PE depends on the box's weight and height, not on the push.":"";},hint:"Which numbers are in PE = mgh? You won't need all of them.",
+      explain:"PE = mgh = ("+am+")(10)("+fx(ah,1)+") = <b>"+nm(am*10*ah)+" J</b>. The "+aF+" N isn't needed.",tut:"ramp"}));
+    /* 5 conservation */
+    var sm=pick(r,[40.0,45.0,50.0,60.0]),sH=pick(r,[20.0,25.0,30.0]),sB=pick(r,[8.0,10.0,12.0]),sT=sm*10*sH,sKB=sm*10*(sH-sB);
+    var slide='<b>Water slide.</b> A <b>'+fx(sm,1)+' kg</b> rider starts from rest at the top of a <b>'+fx(sH,1)+' m</b> slide (point A). Point B is <b>'+fx(sB,1)+' m</b> high and point C is at the bottom. No friction.<br>';
+    var sg="m="+sm+" kg; A="+sH+" m; B="+sB+" m";
+    add("cons",num({topic:"Slide: total energy at A",unit:"J",answer:sT,given:sg,ask:slide+"What is the rider's PE at A? (This is the total energy for the whole ride.)",wrong:function(x){return near(x,sm*sH)?"Multiply by g = 10 N/kg too.":"";},
+      hint:"PE = mgh at the top.",explain:"PE at A = ("+fx(sm,1)+")(10)("+fx(sH,1)+") = <b>"+nm(sT)+" J</b>. KE at A is 0.",tut:"slide"}));
+    add("cons",num({topic:"Slide: KE at B",unit:"J",answer:sKB,given:sg,ask:slide+"What is the rider's KE at B?",wrong:function(x){return near(x,sm*10*sB)?"That's the PE at B. KE at B = total − PE at B.":near(x,sT)?"That's the total. Part of it is still PE at B.":"";},
+      hint:"KE at B = total energy − PE at B.",explain:"PE at B = ("+fx(sm,1)+")(10)("+fx(sB,1)+") = "+nm(sm*10*sB)+" J. KE = "+nm(sT)+" − "+nm(sm*10*sB)+" = <b>"+nm(sKB)+" J</b>.",tut:"slide"}));
+    var vC=Math.sqrt(2*sT/sm),vB=Math.sqrt(2*sKB/sm);
+    add("cons",num({topic:"Slide: speed at C",unit:"m/s",answer:vC,given:sg,ask:slide+"How fast is the rider moving at C?",wrong:function(x){return near(x,2*sT/sm)?"Take the square root.":near(x,Math.sqrt(sT/sm))?"Don't forget the 2: v = √(2KE ÷ m).":near(x,vB)?"That's the speed at B. At C all the energy is KE.":"";},
+      hint:"At C all "+nm(sT)+" J is KE. v = √(2KE ÷ m).",explain:"v = √(2 × "+nm(sT)+" ÷ "+fx(sm,1)+") = <b>"+nm(vC,1)+" m/s</b>.",tut:"slide"}));
+    add("cons",num({topic:"Slide: speed at B",unit:"m/s",answer:vB,given:sg,ask:slide+"How fast is the rider moving at B?",wrong:function(x){return near(x,2*sKB/sm)?"Take the square root.":near(x,vC)?"That's the speed at the bottom. At B some energy is still PE.":near(x,Math.sqrt(2*sm*10*sB/sm))?"You used the PE at B. Use the KE at B.":"";},
+      hint:"Use the KE at B: v = √(2KE ÷ m).",explain:"v = √(2 × "+nm(sKB)+" ÷ "+fx(sm,1)+") = <b>"+nm(vB,1)+" m/s</b>.",tut:"slide"}));
+    var tP=pick(r,[50,60,75,100]),tp=tP/5,tk=pick(r,[2,3,4]),tK0=pick(r,[5,8,10]);
+    var stairs='<b>Staircase.</b> A 5-step staircase has equal steps (step 5 is the top). A ball on step 5 has <b>'+fx(tP,1)+' J</b> of PE relative to the floor.<br>',tg="top PE="+tP+" J; KE0="+tK0+" J";
+    add("cons",num({topic:"Stairs: PE on a lower step",unit:"J",answer:tk*tp,given:tg+"; step "+tk,ask:stairs+"What is the ball's PE on step "+tk+"?",wrong:function(x){return near(x,tP/tk)?"Each step is worth "+tP+" ÷ 5 = "+nm(tp)+" J. Multiply by the step number.":near(x,tP-tk*tp)?"That's how much PE it lost. Step "+tk+" has "+tk+" steps' worth of PE.":"";},
+      hint:"Each step is worth the same PE: top PE ÷ 5.",explain:"Each step = "+tP+" ÷ 5 = "+nm(tp)+" J. Step "+tk+": "+tk+" × "+nm(tp)+" = <b>"+nm(tk*tp)+" J</b>.",tut:"stairs"}));
+    add("cons",num({topic:"Stairs: KE at step-1 level",unit:"J",answer:tP+tK0-tp,given:tg,ask:stairs+"The ball rolls off step 5 with <b>"+fx(tK0,1)+" J</b> of KE. What is its KE when it falls past the level of step 1?",
+      wrong:function(x){return near(x,tP-tp)?"Include the "+tK0+" J of KE it already had. Total = "+nm(tP+tK0)+" J.":near(x,tP+tK0)?"At the level of step 1 it still has "+nm(tp)+" J of PE.":near(x,tp)?"That's its PE at step 1. Find KE = total − PE.":"";},
+      hint:"Total = PE at top + starting KE. Then subtract the PE at step 1.",explain:"Total = "+nm(tP)+" + "+nm(tK0)+" = "+nm(tP+tK0)+" J. PE at step 1 = "+nm(tp)+" J. KE = "+nm(tP+tK0)+" − "+nm(tp)+" = <b>"+nm(tP+tK0-tp)+" J</b>.",tut:"stairs"}));
+    add("cons",num({topic:"Stairs: KE at the floor",unit:"J",answer:tP+tK0,given:tg,ask:stairs+"It rolls off step 5 with <b>"+fx(tK0,1)+" J</b> of KE. What is its KE just before it hits the floor?",wrong:function(x){return near(x,tP)?"Add the "+tK0+" J of KE it started with.":"";},
+      hint:"At the floor PE is 0, so all the energy is KE.",explain:"KE = "+nm(tP)+" + "+nm(tK0)+" = <b>"+nm(tP+tK0)+" J</b>.",tut:"stairs"}));
+    /* 6 efficiency and food */
+    var Lin=pick(r,[400,500,600]),Lp=pick(r,[0.20,0.25]),Ld=pick(r,[["LED bulb",0.40,"light"],["fan",0.70,"moving air"],["small motor",0.50,"motion"]]),Lout=Lin*Lp*Ld[1];
+    var lab='In the Energy Transformation Lab, sunlight delivers <b>'+Lin+' J</b> every second to a solar panel (<b>'+Lp*100+'% efficient</b>) that runs a '+Ld[0]+' (<b>'+Ld[1]*100+'% efficient</b>).<br>',lg=Lin+" J; panel "+Lp*100+"%; "+Ld[0]+" "+Ld[1]*100+"%";
+    add("eff",num({topic:"Two-step energy chain",unit:"J",answer:Lout,given:lg,ask:lab+"How many joules of useful "+Ld[2]+" does the "+Ld[0]+" give off each second?",
+      wrong:function(x){return near(x,Lin*Lp)?"That's what comes out of the panel. The "+Ld[0]+" keeps only "+Ld[1]*100+"% of it.":near(x,Lin*Ld[1])?"The panel comes first: only "+Lp*100+"% of the sunlight becomes electricity.":"";},
+      hint:"Multiply the input by each efficiency, as decimals.",explain:Lin+" × "+Lp+" = "+nm(Lin*Lp)+" J of electricity; × "+Ld[1]+" = <b>"+nm(Lout)+" J</b>.",tut:"chain"}));
+    add("eff",num({topic:"Whole-system efficiency",unit:"%",answer:Lp*Ld[1]*100,given:lg,ask:lab+"What is the efficiency of the whole system?",
+      wrong:function(x){return near(x,(Lp+Ld[1])*100)||near(x,(Lp+Ld[1])*50)?"Don't add or average efficiencies. Useful out ÷ total in, or multiply them.":near(x,Lp*Ld[1])?"Write it as a percent: multiply by 100.":"";},
+      hint:"Useful out ÷ total in × 100%.",explain:nm(Lout)+" ÷ "+Lin+" × 100% = <b>"+nm(Lp*Ld[1]*100)+"%</b>. The other "+nm(Lin-Lout)+" J becomes thermal energy.",tut:"chain"}));
+    var Fin=pick(r,[200,250,400]),Fe=pick(r,[0.60,0.70,0.75]),Fout=Fin*Fe,fan='An electric fan uses <b>'+Fin+' J</b> of electrical energy every second and puts out <b>'+nm(Fout)+' J</b> of mechanical energy (moving air) every second.<br>';
+    add("eff",num({topic:"Fan efficiency",unit:"%",answer:Fe*100,given:"in "+Fin+" J; out "+Fout+" J",ask:fan+"What is the fan's efficiency?",
+      wrong:function(x){return near(x,Fe)?"Write it as a percent: multiply by 100.":near(x,Fin/Fout*100)?"Flip it: useful out ÷ total in.":"";},hint:"Eff = useful out ÷ total in × 100%.",
+      explain:nm(Fout)+" ÷ "+Fin+" × 100% = <b>"+nm(Fe*100)+"%</b>.",tut:"eff"}));
+    add("eff",num({topic:"Fan thermal energy",unit:"J",answer:Fin-Fout,given:"in "+Fin+" J; out "+Fout+" J",ask:fan+"How much energy becomes thermal energy every second?",
+      wrong:function(x){return near(x,Fout)?"That's the useful energy. Thermal = in − useful out.":"";},hint:"Energy in = useful out + thermal.",explain:Fin+" − "+nm(Fout)+" = <b>"+nm(Fin-Fout)+" J</b>.",tut:"eff"}));
+    var food=pick(r,[["banana",105],["can of soda",140],["granola bar",190],["slice of pizza",285],["PB&J sandwich",380]]),fJ=food[1]*4184;
+    add("eff",num({topic:"Calories to joules",unit:"J",answer:fJ,given:food[0]+" "+food[1]+" Cal",ask:"A "+food[0]+" has <b>"+food[1]+" Calories</b>. How many joules is that?",wrong:function(x){return near(x,food[1]/4184)?"Going from Calories to joules, multiply by 4,184.":"";},
+      hint:"1 Cal = 4,184 J.",explain:food[1]+" × 4,184 = <b>"+nm(fJ)+" J</b>.",tut:"food"}));
+    add("eff",num({topic:"Food energy: phone charges",unit:"charges",answer:fJ/50000,given:food[0]+" "+food[1]+" Cal; phone 50,000 J",ask:"A "+food[0]+" has <b>"+food[1]+" Calories</b>. A phone battery holds about <b>50,000 J</b>. How many full phone charges is one "+food[0]+"? (Decimals are fine.)",
+      wrong:function(x){return near(x,food[1]/50000*1)||near(x,50000/fJ)?"Change Calories to joules first (× 4,184), then divide by 50,000 J.":"";},hint:"Calories → joules, then ÷ 50,000 J.",
+      explain:nm(fJ)+" J ÷ 50,000 J ≈ <b>"+nm(fJ/50000,1)+" charges</b>.",tut:"food"}));
+    var dJ=pick(r,[8400000,10000000,6300000,12000000]);
+    add("eff",num({topic:"Joules to Calories",unit:"Cal",answer:dJ/4184,given:dJ+" J",ask:"The sim says a teenager eats about <b>"+nm(dJ)+" J</b> of food a day. How many Calories is that?",wrong:function(x){return near(x,dJ*4184)?"Going from joules to Calories, divide by 4,184.":"";},
+      hint:"Divide joules by 4,184.",explain:nm(dJ)+" ÷ 4,184 ≈ <b>"+nm(dJ/4184,0)+" Cal</b>.",tut:"food"}));
+    /* 7 gravity car */
+    var cM=pick(r,[150,180,200]),cm=pick(r,[100,120,150]),cH=pick(r,[40,50,60]),ce=pick(r,[0.30,0.35,0.40,0.45]);
+    var m_=cm/1000,M_=(cM+cm)/1000,h_=cH/100,PE=m_*10*h_,cv=Math.round(Math.sqrt(2*ce*PE/M_)*100)/100,KE=0.5*M_*cv*cv;
+    var table='<table class="given"><tr><th>Car mass</th><th>Hanging mass</th><th>Drop height</th><th>Top speed</th></tr><tr><td>'+cM+' g</td><td>'+cm+' g</td><td>'+fx(cH,1)+' cm</td><td>'+fx(cv,2)+' m/s</td></tr></table>',cg="car "+cM+" g; hang "+cm+" g; h "+cH+" cm; v "+cv+" m/s";
+    var gc="A group's gravity car has these measurements:"+table;
+    add("car",num({topic:"Car: PE at release",unit:"J",answer:PE,given:cg,ask:gc+"Find the PE of the hanging mass at release.",
+      wrong:function(x){return near(x,cm*10*cH)?"Change grams to kg (÷1,000) and cm to m (÷100) first.":near(x,m_*10*cH)?"Change cm to m first (÷100).":near(x,cm*10*h_)?"Change grams to kg first (÷1,000).":near(x,M_*10*h_)?"Only the hanging mass falls. Use "+cm+" g, not the total.":"";},
+      hint:"Use the hanging mass in kg and the height in m.",explain:"PE = ("+fx(m_,3)+" kg)(10)("+fx(h_,3)+" m) = <b>"+nm(PE,3)+" J</b>.",tut:"car"}));
+    add("car",num({topic:"Car: KE at top speed",unit:"J",answer:KE,given:cg,ask:gc+"Find the KE at top speed.",
+      wrong:function(x){return near(x,0.5*cM/1000*cv*cv)||near(x,0.5*m_*cv*cv)?"Everything moves: use the car + hanging mass, "+fx(M_,3)+" kg.":near(x,M_*cv*cv)?"Don't forget the ½.":near(x,0.5*(cM+cm)*cv*cv)?"Change grams to kg first.":"";},
+      hint:"KE = ½Mv² with M = car + hanging mass, in kg.",explain:"KE = ½("+fx(M_,3)+")("+fx(cv,2)+")² = <b>"+nm(KE,3)+" J</b>.",tut:"car"}));
+    add("car",num({topic:"Car: efficiency",unit:"%",answer:KE/PE*100,given:cg,ask:gc+"Find the car's efficiency. Use your KE and PE.",
+      wrong:function(x){return near(x,PE/KE*100)?"Flip it: useful out (KE) ÷ total in (PE).":near(x,KE/PE)?"Write it as a percent: multiply by 100.":"";},hint:"Eff = KE ÷ PE × 100%.",
+      explain:nm(KE,3)+" ÷ "+nm(PE,3)+" × 100% = <b>"+nm(KE/PE*100,1)+"%</b>.",tut:"car"}));
+    add("car",num({topic:"Car: energy lost",unit:"J",answer:PE-KE,given:cg,ask:gc+"How much energy was lost to friction (became thermal energy)?",wrong:function(x){return near(x,KE)?"That's the KE. Lost = PE − KE.":"";},
+      hint:"Lost = PE − KE.",explain:nm(PE,3)+" − "+nm(KE,3)+" = <b>"+nm(PE-KE,3)+" J</b>.",tut:"car"}));
+    var vI=Math.sqrt(2*PE/M_);
+    add("car",num({topic:"Car: predicted speed, no friction",unit:"m/s",answer:vI,given:cg,ask:gc+"Predict the top speed if there were no friction.",
+      wrong:function(x){return near(x,Math.sqrt(2*PE/m_))?"All of the mass moves: divide by "+fx(M_,3)+" kg.":near(x,2*PE/M_)?"Take the square root.":near(x,cv)?"That's the measured speed. With no friction all the PE becomes KE.":"";},
+      hint:"With no friction, KE = PE. v = √(2PE ÷ M).",explain:"v = √(2 × "+nm(PE,3)+" ÷ "+fx(M_,3)+") = <b>"+nm(vI)+" m/s</b>.",tut:"car"}));
+    add("car",{type:"open",topic:"Car: one energy waster and a fix",given:"",ask:"Name one part of the gravity car that wastes energy, and one way to fix it.",
+      keys:[{idea:"name a part (axles, wheels, string, pulley, straws)",w:["axle","wheel","string","pulley","straw","bearing","track","floor","car body"]},{idea:"say how it wastes energy (friction, thermal, air)",w:["friction","thermal","heat","air","rub","drag"]},
+        {idea:"give a fix",w:["smooth","oil","lubric","straight","tape","lighter","replace","fix","tight","loose","align","graphite","bigger","smaller","clean","wax","use "]}],
+      hint:"Name the part, how it wastes energy, and what you would change.",explain:"Example: the axles rub in the straws (friction → thermal). Use smoother axles, then rerun from the same height and compare efficiency.",tut:"carfix"});
+    var tot=(cM+cm);
+    add("car",mc(r,{topic:"Car: find the mistake",given:"",ask:"A student wrote: “PE = ("+tot+" g)(10)("+cH+") = "+nm(tot*10*cH)+" J.” Which list names <b>every</b> mistake?",answer:"Used the total mass instead of the hanging mass; didn't change g to kg; didn't change cm to m",
+      opts:[["Used the total mass instead of the hanging mass; didn't change g to kg; didn't change cm to m",""],["Only didn't change cm to m","The mass is also wrong: it's the total, in grams."],
+        ["Didn't change g to kg and cm to m, but the mass is right","Only the hanging mass falls, so "+tot+" g is the wrong mass."],["Should have used g = 9.8 N/kg","We use g = 10 N/kg. The real mistakes are the mass and the units."]],
+      hint:"Check three things: which mass, mass units, height units.",explain:"Three mistakes. Correct: PE = ("+fx(m_,3)+")(10)("+fx(h_,3)+") = <b>"+nm(PE,3)+" J</b>.",tut:"cmist"}));
+    Q.forEach(function(q,i){q.id="q"+(i+1);});
+    return Q;
+  }
+
+  function parseNum(raw){
+    var s=String(raw).trim().replace(/[−–—]/g,"-").replace(/,(?=\d{3}(\D|$))/g,"").replace(/\s*[x×*]\s*10\s*\^?\s*\(?\s*(-?\d+)\)?/i,"e$1");
+    var mm=s.match(/^[-+]?\s*(\d+\.?\d*|\.\d+)(e[-+]?\d+)?/i);
+    return mm?parseFloat(mm[0].replace(/\s+/g,"")):NaN;
+  }
+
+  /* ---------- state: one record per student, one entry per round ---------- */
+  var S=null,Q=[];
+  var ui={msg:{},tut:{},draft:{},bars:{},cur:{}};
+  var blankQ=function(){return{attempts:0,correct:false,firstTry:false,last:"",hint:false,help:false,sec:0,wrong:[]};};
+  function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
+  function restore(){try{var d=JSON.parse(localStorage.getItem(KEY)||"null");if(d&&d.id&&d.name&&d.rounds&&d.assignment===ASSIGNMENT)return d;}catch(e){}return null;}
+  var R=function(){return S.rounds[S.round-1];};
+  function resetUi(){ui={msg:{},tut:{},draft:{},bars:{},cur:{}};ORDER.forEach(function(s){ui.cur[s]=0;});}
+  function newRound(){
+    S.round=S.rounds.length+1;S.rounds.push({round:S.round,startedAt:Date.now(),finishedAt:null,q:{}});
+    Q=build(S.id,S.round);Q.forEach(function(q){R().q[q.id]=blankQ();});resetUi();save();
+  }
+  function begin(id,name,block){
+    S={assignment:ASSIGNMENT,id:id,name:name,period:block,totalSec:0,round:0,rounds:[]};newRound();refresh();touch();
+  }
+  var secQ=function(sec){return Q.filter(function(q){return q.sec===sec;});};
+  var doneIn=function(rd){return Object.keys(rd.q).filter(function(k){return rd.q[k].correct;}).length;};
+
+  /* ---------- views ---------- */
+  var built=false;
+  function buildScreens(){
+    if(built)return;built=true;
+    $("secs").innerHTML=ORDER.map(function(sec){
+      return '<section id="s-'+sec+'" hidden><div class="kicker">Section '+SECS[sec].split(" · ")[0]+'</div><h2>'+SECS[sec].split(" · ")[1]+'</h2><p class="sub">'+SUBS[sec]+'</p>'+
+        '<div class="grid"><div class="card" id="q-'+sec+'"></div><aside class="card"><h4>Equations</h4><div class="eqs"><div>W = F d</div><div>F<sub>g</sub> = m g (g = 10 N/kg)</div><div>KE = ½ m v²</div><div>v = √(2 KE ÷ m)</div><div>PE = m g h</div><div>TME = PE + KE</div><div>Eff = out ÷ in × 100%</div><div>in = useful out + thermal</div><div>1 Cal = 4,184 J</div></div></aside></div></section>';}).join("");
+    ORDER.forEach(wire);
+  }
+  function refresh(){
+    var on=!!S;$("pStart").hidden=on;$("pWho").hidden=!on;$("pHomeIn").hidden=!on;
+    if(on){
+      $("pName").textContent=S.name+" · ID "+S.id+" · Block "+S.period;$("pTime").textContent=clock(S.totalSec);
+      var b=bestRound();$("pRound").textContent="Round "+S.round+" · "+doneIn(R())+" of "+Q.length+" correct"+(S.rounds.length>1?" · best round: "+doneIn(b)+" of "+Q.length:"");
+      $("secgrid").innerHTML=ORDER.map(function(sec){var qs=secQ(sec),d=qs.filter(function(q){return R().q[q.id].correct;}).length;
+        return '<button type="button" data-go="'+sec+'"><b>'+SECS[sec]+'</b><span class="small">'+d+' of '+qs.length+' correct</span></button>';}).join("");
+      $("roundList").innerHTML=S.rounds.length>1?'<p class="small" style="margin-top:12px">Your rounds: '+S.rounds.map(function(rd){return"Round "+rd.round+": "+doneIn(rd)+"/"+Q.length;}).join(" · ")+'</p>':"";
+    }
+    ORDER.forEach(function(s){renderCard(s);});renderNav();if(window.__cur==="results")renderReport();
+  }
+  function renderNav(){
+    $("resbtn").textContent=S?"My report "+doneIn(R())+"/"+Q.length:"My report";
+    ORDER.forEach(function(sec){var dot=$("d-"+sec);if(!S){dot.className="dot";return;}
+      var qs=secQ(sec),d=qs.filter(function(q){return R().q[q.id].correct;}).length;dot.className="dot"+(d===qs.length?" done":(d>0?" part":""));});
+  }
+  function barChart(title,vals,edit){
+    var cols=[["KE","ke"],["PE","pe"],["Th","th"]];
+    var h='<div class="chart"><h5>'+title+'</h5><div class="cols">'+cols.map(function(c,i){return'<div class="col"><span class="v">'+vals[i]+'</span><div class="b '+c[1]+'" style="height:'+vals[i]*18+'px"></div></div>';}).join("")+'</div>'+
+      '<div class="labs">'+cols.map(function(c){return'<span>'+c[0]+'</span>';}).join("")+'</div>';
+    if(edit)h+='<div class="steps">'+cols.map(function(c,i){return'<div><button type="button" data-bar="'+i+'" data-d="1" aria-label="Add one unit of '+c[0]+'" '+(vals[i]>=9||edit==="lock"?"disabled":"")+'>+</button><button type="button" data-bar="'+i+'" data-d="-1" aria-label="Remove one unit of '+c[0]+'" '+(vals[i]<=0||edit==="lock"?"disabled":"")+'>−</button></div>';}).join("")+'</div>';
+    return h+'</div>';
+  }
+  function renderCard(sec,focus){
+    var box=$("q-"+sec);if(!box)return;
+    if(!S){box.innerHTML='<h4>Questions</h4><p class="fb">Sign in on the Home screen to get your own numbers and start.</p><div class="row"><button class="btn primary" type="button" data-home="1">Go to sign-in</button></div>';return;}
+    var qs=secQ(sec),i=Math.min(ui.cur[sec],qs.length-1),q=qs[i],st=R().q[q.id],msg=ui.msg[q.id]||"";
+    var h='<div class="qhead"><h4>Questions · Round '+S.round+'</h4><ol class="dots">'+qs.map(function(qq,k){var s2=R().q[qq.id],cls=s2.correct?"ok":s2.attempts?"miss":"";
+      return '<li><button type="button" data-qi="'+k+'" class="'+cls+'" aria-current="'+(k===i)+'" aria-label="Question '+(k+1)+(s2.correct?", correct":s2.attempts?", not correct yet":"")+'">'+(k+1)+(s2.correct?(s2.firstTry?" ★":" ✓"):"")+'</button></li>';}).join("")+'</ol></div>';
+    h+='<div class="q-meta"><span>Question '+(i+1)+' of '+qs.length+' · '+esc(q.topic)+'</span><span>'+st.attempts+' '+(st.attempts===1?"try":"tries")+'</span></div>';
+    h+='<p class="q-ask" id="ask-'+sec+'">'+q.ask+'</p>';
+    if(q.type==="mc"){
+      h+='<div class="choices" role="group" aria-labelledby="ask-'+sec+'">'+q.choices.map(function(c){var right=st.correct&&c===q.answer,wrong=st.wrong.indexOf(c)>=0;
+        return '<button type="button" data-choice="'+esc(c)+'" class="'+(right?"right":wrong?"wrong":"")+'" '+(st.correct||wrong?"disabled":"")+'>'+esc(c)+(right?" ✓":"")+'</button>';}).join("")+'</div>';
+    }else if(q.type==="num"){
+      h+='<form class="ans" data-form="1" autocomplete="off"><label class="sr" for="in-'+sec+'">Your answer in '+q.unit+'</label><input id="in-'+sec+'" type="text" inputmode="decimal" value="'+esc(st.correct?st.last:(ui.draft[q.id]||""))+'" '+(st.correct?"disabled":"")+'><span class="unit">'+q.unit+'</span>'+(st.correct?"":'<button class="btn primary" type="submit">Check</button>')+'</form>';
+    }else if(q.type==="bars"){
+      var v=st.correct?q.answer:(ui.bars[q.id]||(ui.bars[q.id]=[0,0,0]));
+      h+='<div class="bars">'+barChart("Start",q.start,false)+barChart("End (yours)",v,st.correct?"lock":true)+'</div><p class="small">KE = kinetic · PE = gravitational potential · Th = thermal. Start total: '+(q.start[0]+q.start[1]+q.start[2])+' units. Your end total: '+(v[0]+v[1]+v[2])+'.</p>';
+      if(!st.correct)h+='<div class="row"><button class="btn primary" type="button" data-checkbars="1">Check my bars</button></div>';
+    }else{
+      h+='<form data-form="1" autocomplete="off"><label class="sr" for="in-'+sec+'">Your answer</label><textarea id="in-'+sec+'" '+(st.correct?"disabled":"")+' placeholder="Answer in complete sentences.">'+esc(st.correct?st.last:(ui.draft[q.id]||st.last||""))+'</textarea>'+(st.correct?"":'<div class="row"><button class="btn primary" type="submit">Check</button></div>')+'</form>';
+    }
+    h+='<p class="fb '+(st.correct?"good":msg?"bad":"")+'" role="status" aria-live="polite">'+(st.correct?(st.firstTry?"Correct on the first try.":"Correct."):msg)+'</p>';
+    if(st.correct)h+='<div class="explain">'+q.explain+'</div>';else if(st.hint)h+='<div class="hintbox"><b>Hint:</b> '+esc(q.hint)+'</div>';
+    if(ui.tut[q.id])h+='<div class="tut">'+TUT[q.tut]+'</div>';
+    var last=i===qs.length-1,nextSec=ORDER[ORDER.indexOf(sec)+1];
+    h+='<div class="q-nav"><div class="grp"><button class="btn" type="button" data-help="1" aria-expanded="'+!!ui.tut[q.id]+'">'+(ui.tut[q.id]?"Hide the worked example":(q.type==="mc"&&q.sec!=="voc"?"Show the key idea":q.sec==="voc"?"Show the word bank":"Show a worked example"))+'</button></div><div class="grp"><button class="btn" type="button" data-prev="1" '+(i===0?"disabled":"")+'>Back</button><button class="btn '+(st.correct?"primary":"")+'" type="button" data-next="1">'+(!last?(st.correct?"Next question":"Skip for now"):(st.correct?(nextSec?"Next section":"See my report"):"Skip for now"))+'</button></div></div>';
+    box.innerHTML=h;
+    if(focus==="input"&&$("in-"+sec))$("in-"+sec).focus();
+    if(focus==="next"){var nb=box.querySelector("[data-next]");if(nb)nb.focus();}
+  }
+  function barMsg(q,v){
+    var s=q.sc,st=q.start,T0=st[0]+st[1]+st[2],T1=v[0]+v[1]+v[2],e=q.answer;
+    if(s.push&&T1===T0)return"The push does "+s.push+" units of work on the box, so the total energy grows by "+s.push+".";
+    if(!s.push&&T1!==T0)return"Energy is conserved: the start adds to "+T0+" units, but your end bars add to "+T1+".";
+    if(s.push&&T1!==T0+s.push)return"Start total "+T0+" + "+s.push+" units of work from the push = "+(T0+s.push)+" units at the end. Yours add to "+T1+".";
+    if(e[1]===0&&v[1]!==0)return s.name==="brake"?"The road is level, so the height and the PE don't change: PE stays 0.":"At the bottom the height is 0, so PE is 0.";
+    if(s.name==="toss"&&v[0]!==0)return"At the highest point the ball stops for an instant, so KE is 0.";
+    if(s.th&&v[2]===0)return"Friction turns energy into thermal energy. Show it in the Th bar.";
+    if(!s.th&&v[2]!==0)return"There's no friction here, so no energy becomes thermal.";
+    if(s.name==="ramp"&&v[0]!==e[0])return"Constant speed means KE doesn't change.";
+    if(s.name==="drop")return"Halfway down, half of the starting PE is left.";
+    return"Close. Check each bar: what happened to the height (PE) and the speed (KE)?";
+  }
+  function check(sec,raw){
+    var qs=secQ(sec),q=qs[ui.cur[sec]],st=R().q[q.id];if(st.correct)return;
+    var ok,msg="";
+    if(q.type==="mc"){ok=raw===q.answer;st.last=raw;if(!ok){st.wrong.push(raw);msg=(q.why[raw]||"Not quite.")+" Try another choice.";}}
+    else if(q.type==="num"){
+      var x=parseNum(raw);ui.draft[q.id]=raw;
+      if(isNaN(x)){ui.msg[q.id]="Type a number, like 250 or −37.5.";renderCard(sec,"input");return;}
+      ok=near(x,q.answer);st.last=String(Number(x.toPrecision(6)));
+      if(!ok)msg=(q.wrong&&q.wrong(x))||(near(Math.abs(x),Math.abs(q.answer))?"Check the sign.":"Not quite. Check your equation and your numbers, then try again.");
+    }else if(q.type==="bars"){
+      var v=ui.bars[q.id]||[0,0,0];st.last="KE "+v[0]+", PE "+v[1]+", Th "+v[2];
+      ok=v[0]===q.answer[0]&&v[1]===q.answer[1]&&v[2]===q.answer[2];if(!ok)msg=barMsg(q,v);
+    }else{
+      var t=String(raw||"").trim();ui.draft[q.id]=raw;
+      if(!t){ui.msg[q.id]="Write your answer first.";renderCard(sec,"input");return;}
+      st.last=t.slice(0,300);var low=t.toLowerCase();
+      var hits=q.keys.map(function(k){return k.w.some(function(w){return low.indexOf(w)>=0;});});
+      ok=hits.filter(Boolean).length>=2;
+      if(!ok){var miss=q.keys.filter(function(_,j){return !hits[j];}).map(function(k){return k.idea;});msg="Add more physics. Your answer is missing: "+miss.join("; ")+".";}
+    }
+    st.attempts++;
+    if(ok){st.correct=true;st.firstTry=st.attempts===1;msg="";if(doneIn(R())===Q.length&&!R().finishedAt)R().finishedAt=Date.now();}
+    else{if(st.attempts>=HINT_AFTER)st.hint=true;if(st.attempts>=EXAMPLE_AFTER&&!ui.tut[q.id]){ui.tut[q.id]=true;st.help=true;msg+=" A worked example is open below.";}}
+    ui.msg[q.id]=msg;save();touch();refresh();renderCard(sec,ok?"next":"input");
+  }
+
+  /* ---------- report: the sheet gets the student's best round (ties go to the later round) ---------- */
+  function bestRound(){var b=S.rounds[0];S.rounds.forEach(function(rd){if(doneIn(rd)>=doneIn(b))b=rd;});return b;}
+  function recFor(rd){return{rd:rd,Q:rd.round===S.round?Q:build(S.id,rd.round)};}
+  function rowsFor(rec){
+    return rec.Q.map(function(q,i){var st=rec.rd.q[q.id]||blankQ();
+      return{student_id:S.id,student:S.name,block:S.period,assignment:ASSIGNMENT,question:i+1,topic:q.topic,given:"Round "+rec.rd.round+(q.given?"; "+q.given:""),
+        correct_answer:q.type==="mc"?q.answer:q.type==="open"?"(explanation)":q.type==="bars"?"KE "+q.answer[0]+", PE "+q.answer[1]+", Th "+q.answer[2]:Number(q.answer.toPrecision(4)),last_answer:st.last,
+        result:st.correct?"correct":st.attempts?"incorrect":"not attempted",first_try:st.firstTry?"yes":"no",attempts:st.attempts,hint_shown:st.hint?"yes":"no",worked_example_opened:st.help?"yes":"no",seconds:st.sec};});
+  }
+  function summaryFor(rec){
+    var st=rec.Q.map(function(q){return rec.rd.q[q.id]||blankQ();}),ok=st.filter(function(s){return s.correct;}).length,tried=st.filter(function(s){return s.attempts;}).length;
+    return{student_id:S.id,student:S.name,block:S.period,assignment:ASSIGNMENT,status:ok===rec.Q.length?"Complete":tried?"In progress":"Not started",
+      correct:ok,first_try_correct:st.filter(function(s){return s.firstTry;}).length,questions:rec.Q.length,total_attempts:st.reduce(function(a,s){return a+s.attempts;},0),
+      hints_shown:st.filter(function(s){return s.hint;}).length,worked_examples_opened:st.filter(function(s){return s.help;}).length,
+      active_minutes:Math.round(S.totalSec/6)/10,started:stamp(S.rounds[0].startedAt),finished:rec.rd.finishedAt?stamp(rec.rd.finishedAt):""};
+  }
+  function toCsv(rows){
+    if(!rows.length)return"";var cols=Object.keys(rows[0]),cell=function(v){var s=String(v==null?"":v);return/[",\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s;};
+    return[cols.join(",")].concat(rows.map(function(r){return cols.map(function(c){return cell(r[c]);}).join(",");})).join("\r\n");
+  }
+  function renderReport(){
+    var box=$("res-body");
+    if(!S){box.innerHTML='<p class="fb">Sign in on the Home screen first. Your report appears here as you answer questions.</p>';return;}
+    var rec={rd:R(),Q:Q},sum=summaryFor(rec),rows=rowsFor(rec),all=sum.correct===Q.length,b=bestRound();
+    var h='<p style="margin-top:0"><b>Round '+S.round+'</b>'+(S.rounds.length>1?' · your best round so far is Round '+b.round+' with '+doneIn(b)+' of '+Q.length+' (this is the one your teacher sees).':'.')+'</p>';
+    h+='<div class="sum"><div><b>'+sum.correct+' of '+Q.length+'</b><span>correct</span></div><div><b>'+sum.first_try_correct+' of '+Q.length+'</b><span>first try</span></div><div><b>'+sum.total_attempts+'</b><span>tries this round</span></div><div><b id="rTime">'+clock(S.totalSec)+'</b><span>active time (all rounds)</span></div></div>';
+    h+='<div class="tbl"><table class="res"><tr><th>#</th><th>Section</th><th>Topic</th><th>Your last answer</th><th>Result</th><th>Tries</th></tr>'+rows.map(function(r,i){var q=Q[i];
+      var la=r.last_answer===""?"":esc(String(r.last_answer).replace(/^-/,"−")).slice(0,60)+(q.unit&&q.type==="num"?" "+q.unit:"");
+      return'<tr><td>'+r.question+'</td><td>'+SECS[q.sec].split(" · ")[0]+'</td><td>'+esc(r.topic)+'</td><td>'+la+'</td><td><span class="pill '+(r.result==="correct"?"done":r.result==="incorrect"?"part":"tag")+'">'+r.result+'</span></td><td>'+r.attempts+'</td></tr>';}).join("")+'</table></div>';
+    h+='<p class="fb">'+(all?"You finished every question this round. Start a new round to practice with new numbers.":"You have "+(Q.length-sum.correct)+" left this round.")+'</p>';
+    h+='<div class="row"><button class="btn primary" type="button" id="rDown">Download my report (CSV)</button><span class="small" id="rNote" role="status" aria-live="polite"></span></div><p class="fb" id="rSync">'+esc(syncText)+'</p><textarea class="csvbox" id="rBox" readonly hidden></textarea>';
+    box.innerHTML=h;
+  }
+  function saveFile(filename,text){
+    try{var url=URL.createObjectURL(new Blob(["﻿"+text],{type:"text/csv"})),a=document.createElement("a");a.href=url;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(url);},2000);$("rNote").textContent="Saved "+filename+".";}
+    catch(e){$("rNote").textContent="The download didn't go through. The text is below, so you can copy it.";$("rBox").value=text;$("rBox").hidden=false;}
+  }
+
+  /* ---------- send results to the class Google Sheet ---------- */
+  var dirty=false,sending=false,sendTimer=0;
+  var syncText="";
+  function setSync(t){syncText=t;$("pSync").textContent=t;if($("rSync"))$("rSync").textContent=t;}
+  function payload(){var rec=recFor(bestRound());return JSON.stringify({v:1,summary:summaryFor(rec),detail:rowsFor(rec)});}
+  function touch(){if(!REPORT_URL||!S)return;dirty=true;clearTimeout(sendTimer);sendTimer=setTimeout(sync,1500);}
+  function sync(){
+    if(!REPORT_URL||!S||sending||!dirty)return;
+    sending=true;dirty=false;
+    fetch(REPORT_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:payload()})
+      .then(function(res){return res.json();})
+      .then(function(j){if(!j||!j.ok)throw new Error((j&&j.error)||"refused");setSync("Sent to your teacher at "+stamp(Date.now()).slice(11)+".");})
+      .catch(function(){dirty=true;setSync("Not sent yet. It will try again while this page is open.");})
+      .then(function(){sending=false;});
+  }
+  setInterval(function(){if(dirty)sync();},20000);
+  document.addEventListener("visibilitychange",function(){
+    if(document.hidden&&dirty&&REPORT_URL&&S&&navigator.sendBeacon){try{navigator.sendBeacon(REPORT_URL,new Blob([payload()],{type:"text/plain;charset=utf-8"}));}catch(e){}}
+  });
+
+  /* ---------- events ---------- */
+  $("pStart").addEventListener("submit",function(e){
+    e.preventDefault();
+    var id=$("pInId").value.replace(/\s+/g,""),n=$("pInName").value.replace(/\s+/g," ").trim(),b=$("pInPeriod").value;
+    if(!ID_RULE.test(id)){$("pErr").textContent="Enter your school ID number. It's the number at the start of your school email.";$("pInId").focus();return;}
+    if(!n){$("pErr").textContent="Enter your name.";$("pInName").focus();return;}
+    if(!b){$("pErr").textContent="Choose your block.";$("pInPeriod").focus();return;}
+    $("pErr").textContent="";begin(id,n,b);
+  });
+  function armed(btn,label,ask,act){var t=0;btn.addEventListener("click",function(){
+    if(!t){btn.textContent=ask;t=setTimeout(function(){t=0;btn.textContent=label;},4000);return;}
+    clearTimeout(t);t=0;btn.textContent=label;act();});}
+  armed($("pSwitch"),"Switch student","Erase this work and switch?",function(){
+    try{localStorage.removeItem(KEY);}catch(e){}S=null;Q=[];resetUi();$("pInId").value="";$("pInName").value="";$("pInPeriod").value="";refresh();window.__show("home");});
+  armed($("pNew"),"Start a new round","New numbers? Click again",function(){newRound();touch();refresh();window.__show("home");});
+  function wire(sec){
+    var box=$("q-"+sec);
+    box.addEventListener("submit",function(e){e.preventDefault();check(sec,$("in-"+sec).value);});
+    box.addEventListener("input",function(e){if(e.target.id==="in-"+sec&&S)ui.draft[secQ(sec)[ui.cur[sec]].id]=e.target.value;});
+    box.addEventListener("click",function(e){
+      var t=e.target.closest("button");if(!t)return;
+      if(t.dataset.home){window.__show("home");$("pInId").focus();return;}
+      var qs=secQ(sec),q=qs[ui.cur[sec]];
+      if(t.dataset.qi!==undefined){ui.cur[sec]=+t.dataset.qi;renderCard(sec);}
+      else if(t.dataset.choice)check(sec,t.dataset.choice);
+      else if(t.dataset.bar!==undefined){var v=ui.bars[q.id];v[+t.dataset.bar]=Math.max(0,Math.min(9,v[+t.dataset.bar]+(+t.dataset.d)));renderCard(sec);var nb=box.querySelector('[data-bar="'+t.dataset.bar+'"][data-d="'+t.dataset.d+'"]');if(nb&&!nb.disabled)nb.focus();}
+      else if(t.dataset.checkbars)check(sec,"");
+      else if(t.dataset.help){ui.tut[q.id]=!ui.tut[q.id];if(ui.tut[q.id]){R().q[q.id].help=true;save();touch();}renderCard(sec);}
+      else if(t.dataset.prev){ui.cur[sec]=Math.max(0,ui.cur[sec]-1);renderCard(sec);}
+      else if(t.dataset.next){if(ui.cur[sec]<qs.length-1){ui.cur[sec]++;renderCard(sec);}else{window.__show(ORDER[ORDER.indexOf(sec)+1]||"results");}}
+    });
+  }
+  $("res-body").addEventListener("click",function(e){if(e.target.id==="rDown"&&S)saveFile(("unit-3-review-practice-"+S.id+"-round-"+S.round)+".csv",toCsv(rowsFor({rd:R(),Q:Q})));});
+
+  /* ---------- active-time clock ---------- */
+  var lastAct=Date.now(),ticks=0;
+  ["pointerdown","keydown","input","wheel","touchstart"].forEach(function(ev){document.addEventListener(ev,function(){lastAct=Date.now();},{passive:true});});
+  setInterval(function(){
+    if(!S||document.hidden||Date.now()-lastAct>IDLE_SEC*1000)return;
+    S.totalSec++;
+    var sec=window.__cur;if(SECS[sec]){var q=secQ(sec)[ui.cur[sec]];if(q&&!R().q[q.id].correct)R().q[q.id].sec++;}
+    $("pTime").textContent=clock(S.totalSec);if($("rTime"))$("rTime").textContent=clock(S.totalSec);
+    if(++ticks%5===0)save();
+    if(ticks%60===0)touch();
+  },1000);
+
+  /* ---------- start ---------- */
+  buildScreens();resetUi();
+  $("pSheetIn").innerHTML=SHEET.map(function(k){return'<div class="tut">'+TUT[k]+'</div>';}).join("");
+  var old=restore();
+  if(old){S=old;Q=build(S.id,S.round);Q.forEach(function(q){R().q[q.id]=Object.assign(blankQ(),R().q[q.id]);});}
+  refresh();if(S)touch();
+  return{renderReport:renderReport,refresh:refresh,_test:{payload:payload,build:build,S:function(){return S;},Q:function(){return Q;},sync:sync}};
+})();
+
+/* ---------- screen switching ---------- */
+(function(){
+  var screens=["home","voc","con","bar","wkp","cons","eff","car","results"];
+  window.__cur="home";
+  window.__show=function(name){
+    window.__cur=name;
+    screens.forEach(function(s){var el=$("s-"+s);if(el)el.hidden=s!==name;});
+    document.querySelectorAll("nav [data-go]").forEach(function(b){b.classList.toggle("on",b.dataset.go===name);});
+    if(name==="results")ENG.renderReport();
+    window.scrollTo(0,0);
+  };
+  document.addEventListener("click",function(e){var b=e.target.closest("[data-go]");if(b)window.__show(b.dataset.go);});
+})();
+</script>
+</body>
+</html>
