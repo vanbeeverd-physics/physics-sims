@@ -90,6 +90,21 @@ input[type=range] { width: 100%; accent-color: var(--ink); height: 26px; }
 .tbl td.ratio { font-weight: 800; }
 .tbl tr.hl td { background: #fff7e3; }
 .says { margin: 0; font-size: 15px; line-height: 1.5; max-width: 85ch; }
+.families { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.family { border-radius: 12px; padding: 12px 14px; border: 2px solid; }
+.fam-p { background: #f3eefb; border-color: #b9a2dc; }
+.fam-k { background: #e6f5ef; border-color: #93d1bb; }
+.family h3 { margin: 0 0 10px; font-size: 16px; font-weight: 800; display: flex; justify-content: space-between; gap: 8px; }
+.family h3 span { font-weight: 700; font-size: 14px; color: var(--ink-soft); }
+.tiles { display: flex; gap: 10px; flex-wrap: wrap; }
+.tile { flex: 1 1 110px; background: #fff; border-radius: 10px; padding: 10px 12px; display: flex; flex-direction: column; gap: 2px; }
+.tile b { font-size: 30px; font-weight: 800; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.fam-p .tile b { color: #5b3394; } .fam-k .tile b { color: #0d6b4f; }
+.tile span { font-size: 13.5px; font-weight: 700; color: var(--ink-soft); }
+.morecalc { background: #fff; border: 1px solid var(--panel-line); border-radius: 10px; padding: 8px 12px; }
+.morecalc summary { cursor: pointer; font-weight: 800; padding: 4px 0; }
+.morecalc .below { margin: 10px 0; }
+.morecalc .calc { border: 1px solid var(--panel-line); border-radius: 10px; }
 .bigidea { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 .bigidea div { background: #fff; border: 1px solid var(--panel-line); border-radius: 10px; padding: 10px 12px; font-size: 14.5px; line-height: 1.45; }
 .bigidea b.h { display: block; font-size: 15.5px; margin-bottom: 2px; }
@@ -125,7 +140,7 @@ input[type=range] { width: 100%; accent-color: var(--ink); height: 26px; }
 
 @media (max-width: 900px) {
   .layout { grid-template-columns: minmax(0, 1fr); }
-  .below, .bigidea { grid-template-columns: minmax(0, 1fr); }
+  .below, .bigidea, .families { grid-template-columns: minmax(0, 1fr); }
 }
 @media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto; } }
 
@@ -224,14 +239,14 @@ input[type=range] { width: 100%; accent-color: var(--ink); height: 26px; }
 
   <main class="layout" id="layout">
     <nav class="screens v-sim" aria-label="Sim screens">
-      <button type="button" data-go-screen="1">1 · The marble lab</button>
-      <button type="button" data-go-screen="2">2 · Momentum has a direction</button>
-      <button type="button" data-go-screen="3">3 · Mass and velocity</button>
+      <button type="button" data-go-screen="1">1 · Momentum has a direction</button>
+      <button type="button" data-go-screen="2">2 · Mass and velocity</button>
+      <button type="button" data-go-screen="3">3 · The marble lab</button>
       <button type="button" data-go-screen="4">4 · Momentum vs. kinetic energy</button>
     </nav>
 
-    <section class="panel scr v-sim" data-screen="2" aria-labelledby="s1t">
-      <div class="scr-head"><h2 id="s1t">Screen 2 · Momentum has a direction</h2><p>Momentum is <b>p = mv</b>. It points the same way the object moves. <b>East (right) is positive.</b></p></div>
+    <section class="panel scr v-sim" data-screen="1" aria-labelledby="s1t">
+      <div class="scr-head"><h2 id="s1t">Screen 1 · Momentum has a direction</h2><p>Momentum is <b>p = mv</b>. It points the same way the object moves. <b>East (right) is positive.</b></p></div>
       <div class="scr-body">
         <div class="cw"><canvas id="c1" aria-label="A cart on a track. An orange arrow shows its velocity and a purple arrow shows its momentum."></canvas></div>
         <div class="scr-side">
@@ -248,11 +263,11 @@ input[type=range] { width: 100%; accent-color: var(--ink); height: 26px; }
         <li>Drag the velocity from 1 m/s up to 6 m/s, then back down. When is the momentum increasing? When is it decreasing?</li>
         <li>Slowly move the cart west and make it speed up. Does its momentum get bigger or smaller in size?</li>
       </ol></div>
-      <div class="cta"><span>Next: how do mass and velocity change the momentum?</span><button type="button" class="primary" data-go-screen="3">Screen 3 →</button></div>
+      <div class="cta"><span>Next: how do mass and velocity change the momentum?</span><button type="button" class="primary" data-go-screen="2">Screen 2 →</button></div>
     </section>
 
-    <section class="panel scr v-sim" data-screen="3" aria-labelledby="s2t">
-      <div class="scr-head"><h2 id="s2t">Screen 3 · Mass and velocity</h2><p>Compare two objects. Momentum depends on <b>both</b> how much mass and how fast: p = m × v.</p></div>
+    <section class="panel scr v-sim" data-screen="2" aria-labelledby="s2t">
+      <div class="scr-head"><h2 id="s2t">Screen 2 · Mass and velocity</h2><p>Compare two objects. Momentum depends on <b>both</b> how much mass and how fast: p = m × v.</p></div>
       <div class="presets" role="group" aria-label="Try these">
         <button type="button" data-p2="mass">Double the mass</button>
         <button type="button" data-p2="speed">Double the speed</button>
@@ -282,7 +297,7 @@ input[type=range] { width: 100%; accent-color: var(--ink); height: 26px; }
         <li>Press <b>Heavy and slow vs. light and fast</b>. Which has more momentum? Can a slow object win?</li>
         <li>Make your own pair that has the <b>same momentum</b> but different masses.</li>
       </ol></div>
-      <div class="cta"><span>Next: how is momentum different from kinetic energy?</span><button type="button" class="primary" data-go-screen="4">Screen 4 →</button></div>
+      <div class="cta"><span>Next: the marble lab. Is momentum the same thing as kinetic energy?</span><button type="button" class="primary" data-go-screen="3">Screen 3 →</button></div>
     </section>
 
     <section class="panel scr v-sim" data-screen="4" aria-labelledby="s3t">
@@ -320,9 +335,9 @@ input[type=range] { width: 100%; accent-color: var(--ink); height: 26px; }
       <div class="cta"><span>Done exploring? Check what you know.</span><button type="button" class="primary" data-view="quiz">Take the self-check quiz →</button></div>
     </section>
 
-    <div class="scr-title v-sim" data-screen="1"><h2>Screen 1 · The marble lab</h2><p>Just like the lab: a marble’s PE turns into KE on the way down, then it hits a paper cup and pushes it along the table until the cup’s friction stops it. Story 1 uses the lab’s heights, 6 cm and 24 cm.</p></div>
+    <div class="scr-title v-sim" data-screen="3"><h2>Screen 3 · The marble lab</h2><p>Just like the lab: a marble’s PE turns into KE on the way down, then it hits a paper cup and pushes it along the table until the cup’s friction stops it. Story 1 uses release heights of 6 cm and 24 cm. In your lab you released from the 6 cm and 24 cm marks on a tilted ruler: same angle, so the same 4× ratio of heights.</p></div>
 
-    <section class="panel stage v-sim" data-screen="1" aria-label="Marble simulation">
+    <section class="panel stage v-sim" data-screen="3" aria-label="Marble simulation">
       <div class="stories" role="group" aria-label="Try these">
         <button type="button" data-story="height">1 · Four times the height</button>
         <button type="button" data-story="mass">2 · Steel vs. glass</button>
@@ -346,7 +361,7 @@ input[type=range] { width: 100%; accent-color: var(--ink); height: 26px; }
       </div>
     </section>
 
-    <aside class="panel controls v-sim" data-screen="1" aria-label="Marble controls">
+    <aside class="panel controls v-sim" data-screen="3" aria-label="Marble controls">
       <div class="lanebox" style="--c: var(--laneA)" data-lane="0">
         <h2><span class="dot"></span>Marble A</h2>
         <div class="seg" role="group" aria-label="Marble A type">
@@ -389,20 +404,29 @@ input[type=range] { width: 100%; accent-color: var(--ink); height: 26px; }
       <p class="ideal"><b>Ideal case:</b> no friction on the ramp, no energy lost to spinning, and a cup so light that only its friction slows the marble.</p>
     </aside>
 
-    <div class="below v-sim" data-screen="1" id="calcs">
-      <section class="panel calc" style="--c: var(--laneA)" aria-labelledby="cAt"><h2 id="cAt"><span class="dot"></span><span id="cAh">Marble A</span></h2><ol class="steps" id="cA"></ol></section>
-      <section class="panel calc" style="--c: var(--laneB)" aria-labelledby="cBt"><h2 id="cBt"><span class="dot"></span><span id="cBh">Marble B</span></h2><ol class="steps" id="cB"></ol></section>
-    </div>
-
-    <section class="panel compare v-sim" data-screen="1" aria-labelledby="cmpT">
-      <h2 id="cmpT">Compare: how many times as big is B than A?</h2>
-      <div class="tbl"><table id="cmp"></table></div>
-      <p class="says" id="says"></p>
-      <div class="bigidea">
-        <div><b class="h">Momentum sets how <u>long</u> it takes to stop</b>p = mv: twice the speed gives twice the momentum. The cup’s friction removes the same amount of momentum every second, so the stopping time is <b>t = p ÷ F</b>. Twice the momentum, twice the time. (Next lesson: this is called impulse.)</div>
-        <div><b class="h">Kinetic energy sets how <u>far</u> it slides</b>KE = ½mv²: twice the speed gives four times the kinetic energy. The cup’s friction removes the same amount of energy every meter (work = F × d), so the stopping distance is <b>d = KE ÷ F</b>. Four times the energy, four times the distance.</div>
+    <section class="panel compare v-sim" data-screen="3" aria-labelledby="cmpT">
+      <h2 id="cmpT">Marble B compared with marble A</h2>
+      <p class="sub" id="ratioLead"></p>
+      <div class="families">
+        <div class="family fam-p">
+          <h3>Momentum family <span>p = mv</span></h3>
+          <div class="tiles" id="tilesP"></div>
+        </div>
+        <div class="family fam-k">
+          <h3>Energy family <span>KE = ½mv²</span></h3>
+          <div class="tiles" id="tilesK"></div>
+        </div>
       </div>
-      <div class="cta"><span>Next: momentum has a direction.</span><button type="button" class="primary" data-go-screen="2">Screen 2 →</button></div>
+      <p class="says" id="says"></p>
+      <details class="morecalc">
+        <summary>Show the step-by-step calculations</summary>
+        <div class="below" id="calcs">
+          <section class="calc" style="--c: var(--laneA)" aria-labelledby="cAt"><h2 id="cAt"><span class="dot"></span><span id="cAh">Marble A</span></h2><ol class="steps" id="cA"></ol></section>
+          <section class="calc" style="--c: var(--laneB)" aria-labelledby="cBt"><h2 id="cBt"><span class="dot"></span><span id="cBh">Marble B</span></h2><ol class="steps" id="cB"></ol></section>
+        </div>
+        <div class="tbl"><table id="cmp"></table></div>
+      </details>
+      <div class="cta"><span>Next: momentum vs. kinetic energy with carts.</span><button type="button" class="primary" data-go-screen="4">Screen 4 →</button></div>
     </section>
 
     <section class="panel practice v-quiz" id="practice" aria-labelledby="pTitle" hidden>
@@ -786,13 +810,17 @@ input[type=range] { width: 100%; accent-color: var(--ink); height: 26px; }
     ];
     $("cmp").innerHTML = `<tr><th>Quantity</th><th>Marble A</th><th>Marble B</th><th>B ÷ A</th></tr>` +
       rows.map(r => `<tr class="${r[4] ? "hl" : ""}"><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td class="ratio">${ratioText(r[3])}</td></tr>`).join("");
-    const hr = B.h / A.h, mr = B.m / A.m, vr = B.v / A.v;
-    const tx = x => times(x);
-    let s = `B starts ${tx(hr)} as high as A, so it moves √${r2(hr)} = ${tx(vr)} as fast. `;
-    if (Math.abs(mr - 1) > 0.005) s += `B has ${tx(mr)} A's mass. `;
-    s += `Its momentum (mass × speed) is ${tx(B.p / A.p)} A's, but its kinetic energy (½ × mass × speed²) is ${tx(B.KE / A.KE)} A's. `;
-    s += `With the same friction force, B's cup takes ${tx(B.ts / A.ts)} as long to stop (like momentum) and slides ${tx(B.d / A.d)} as far (like kinetic energy).`;
-    $("says").textContent = s;
+    const hr = B.h / A.h, mr = B.m / A.m;
+    const tile = (label, x) => `<div class="tile"><b>${ratioText(x)}</b><span>${label}</span></div>`;
+    $("tilesP").innerHTML = tile("momentum", B.p / A.p) + tile("stopping time", B.ts / A.ts);
+    $("tilesK").innerHTML = tile("kinetic energy", B.KE / A.KE) + tile("stopping distance", B.d / A.d);
+    let lead = `B starts ${times(hr)} as high as A`;
+    if (Math.abs(mr - 1) > 0.005) lead += ` and has ${times(mr)} A's mass`;
+    $("ratioLead").textContent = lead + `, so it moves ${times(B.v / A.v)} as fast (speed goes with √height). How many times as big is each quantity for B?`;
+    const pr = B.p / A.p, kr = B.KE / A.KE;
+    $("says").innerHTML = Math.abs(pr - kr) < 0.01
+      ? "Here momentum and kinetic energy changed by the same amount. Try story 1 or 3 to see them split apart."
+      : `Same cup, same friction. The stopping time grew like momentum (${ratioText(pr)}), and the stopping distance grew like kinetic energy (${ratioText(kr)}). The cup’s friction takes away momentum every second and energy every meter. <b>Momentum and kinetic energy are different quantities.</b>`;
   }
   function renderPanels() {
     lanes.forEach((l, i) => {
@@ -956,7 +984,7 @@ input[type=range] { width: 100%; accent-color: var(--ink); height: 26px; }
       <p>A 5 g glass marble at 3 m/s: p = 0.015 kg·m/s, KE = ½ × 0.005 × 3² = 0.0225 J.</p>
       <p>Same momentum, but the <b>lighter, faster</b> marble has 3× the kinetic energy, because speed is squared in KE.</p>`
   };
-  const SHEET = ["change", "dir", "rank", "p", "grams", "neg", "solve", "vec", "kesign", "kecalc", "dbl", "twins", "h4", "stop", "sameP"];
+  const SHEET = ["vec", "kesign", "kecalc", "dbl", "twins", "h4", "stop", "sameP"];
 
   function build(id) {
     const r = rngFrom(hash(ASSIGNMENT + "|" + norm(id)));
@@ -1003,47 +1031,6 @@ input[type=range] { width: 100%; accent-color: var(--ink); height: 26px; }
     const m13 = pick(r, [2, 4, 5, 6, 8, 10]), u13 = pick(r, [2, 3, 4, 5, 6]), p13 = m13 * u13, k13 = 0.5 * m13 * u13 * u13;
     const m15 = pick(r, [2, 3, 4, 5]), u15 = pick(r, [2, 3, 4, 5]);
     return [
-      { id: "Q1", tag: "Is momentum changing? · 1 of 2", topic: "Momentum changing", type: "mc", choices: CH, answer: mo[0].a, given: `${v1} ${d1}, ${mo[0].k}`,
-        scn: `A ${v1} is moving <b>${d1}</b> and <b>${mo[0].k}</b>.`, ask: "The momentum of the " + v1 + " is…",
-        hint: "Momentum = mass × velocity. The mass stays the same. What is happening to the speed?", explain: mo[0].why + " The direction doesn't change the answer.", tut: "change" },
-      { id: "Q2", tag: "Is momentum changing? · 2 of 2", topic: "Momentum changing", type: "mc", choices: CH, answer: mo[1].a, given: `${v2} ${d2}, ${mo[1].k}`,
-        scn: `A ${v2} is moving <b>${d2}</b> and <b>${mo[1].k}</b>.`, ask: "The momentum of the " + v2 + " is…",
-        hint: "Momentum = mass × velocity. The mass stays the same. What is happening to the speed?", explain: mo[1].why, tut: "change" },
-      { id: "Q3", tag: "Direction of momentum · 1 of 2", topic: "Direction of momentum", type: "mc", choices: ["east", "west", "impossible to tell"], answer: d3, given: `${v3} moving ${d3}, ${mo3}`,
-        scn: `A ${v3} is moving <b>${d3}ward</b> and <b>${mo3}</b>.`, ask: `The direction of the ${v3}'s momentum vector is…`,
-        hint: "Momentum points the same way as the velocity. Which way is the " + v3 + " moving?", explain: `Momentum points the way the ${v3} moves: <b>${d3}</b>. ${mo3 === "moving at a constant speed" ? "" : "Speeding up or slowing down changes its size, not its direction."}`, tut: "dir" },
-      { id: "Q4", tag: "Direction of momentum · 2 of 2", topic: "Direction of momentum", type: "mc", choices: ["east", "west", "impossible to tell"], answer: "impossible to tell", given: `${v4} ${mo4}, no direction`,
-        scn: `A ${v4} is <b>${mo4}</b>.`, ask: `The direction of the ${v4}'s momentum vector is…`,
-        hint: "Momentum points the way the object moves. Does the question say which way it moves?", explain: "Momentum points the way the object moves, but the question never says which way that is. Speeding up or slowing down alone doesn't tell you a direction.", tut: "dir" },
-      { id: "Q5", tag: "Ranking · 1 of 2", topic: "Rank momentum (same speed)", type: "mc", choices: R5.opts, answer: R5.right, given: R5o.map(o => o.m + "kg@" + o.v).join(", "),
-        scn: `Three objects all move to the right:<br>${R5o.map(box).join("")}`, ask: "Rank them by momentum, from greatest to least.",
-        hint: "Find mass × velocity for each one. When the speeds are the same, what decides the momentum?", explain: `p = mv: ${R5o.map((o, i) => "ABC"[i] + " = " + R5.P[i]).join(", ")} kg·m/s. Same speed, so the most massive object has the most momentum: <b>${R5.right}</b>.`, tut: "rank" },
-      { id: "Q6", tag: "Ranking · 2 of 2", topic: "Rank momentum (mass and speed differ)", type: "mc", choices: R6.opts, answer: R6.right, given: R6o.map(o => o.m + "kg@" + o.v).join(", "),
-        scn: `Three objects all move to the right:<br>${R6o.map(box).join("")}`, ask: "Rank them by momentum, from greatest to least.",
-        hint: "Multiply mass × velocity for each object, then compare the three products. Don't rank by mass alone or speed alone.",
-        explain: `p = mv: ${R6o.map((o, i) => "ABC"[i] + " = " + o.m + " × " + o.v + " = " + R6.P[i]).join(", ")} kg·m/s. Greatest to least: <b>${R6.right}</b>.`, tut: "rank" },
-      { id: "Q7", tag: "Calculate · 1 of 4", topic: "Momentum p = mv", type: "num", unit: "kg·m/s", answer: p7, given: `m=${m7} kg; v=${u7} m/s`,
-        scn: `A <b>${m7.toLocaleString("en-US")} kg</b> car drives at <b>${u7} m/s</b>.`, ask: "What is the car's momentum?",
-        hint: "Momentum = mass × velocity.",
-        wrong: x => near(x, 0.5 * m7 * u7 * u7) ? "That is the kinetic energy (½mv²). Momentum is just m × v."
-          : near(x, m7 / u7) ? "That is m ÷ v. Momentum is m × v." : near(x, m7 * u7 * u7) ? "That uses v². Momentum uses v, not v²." : "",
-        explain: `p = mv = ${m7.toLocaleString("en-US")} kg × ${u7} m/s = <b>${p7.toLocaleString("en-US")} kg·m/s</b>.`, tut: "p" },
-      { id: "Q8", tag: "Calculate · 2 of 4", topic: "Momentum with mass in grams", type: "num", unit: "kg·m/s", answer: p8, given: `m=${m8} g; v=${u8} m/s`,
-        scn: `A <b>${m8} g</b> marble rolls across a table at <b>${u8} m/s</b>.`, ask: "What is the marble's momentum?",
-        hint: "Change grams to kilograms first (divide by 1000). Then p = mv.",
-        wrong: x => near(x, m8 * u8) ? "That uses the mass in grams. Change grams to kilograms first (÷ 1000)."
-          : near(x, 0.5 * m8 / 1000 * u8 * u8) ? "That is the kinetic energy (½mv²). Momentum is just m × v." : "",
-        explain: `m = ${m8} g = ${m8 / 1000} kg. p = mv = ${m8 / 1000} kg × ${u8} m/s = <b>${sig(p8)} kg·m/s</b>.`, tut: "grams" },
-      { id: "Q9", tag: "Calculate · 3 of 4", topic: "Negative momentum", type: "num", unit: "kg·m/s", answer: p9, given: `m=${m9} kg; v=${u9} m/s west`,
-        scn: `Take <b>east</b> as positive. A <b>${m9} kg</b> ${m9 === 60 ? "skater" : "cart"} moves <b>west</b> at <b>${u9} m/s</b>.`, ask: "What is its momentum? Include the sign.",
-        hint: "West is the negative direction, so the velocity is negative. Then use p = mv.",
-        wrong: x => near(x, -p9) ? "Right size. It moves west, the negative direction, so check the sign." : "",
-        explain: `v = −${u9} m/s, so p = ${m9} kg × (−${u9} m/s) = <b>${sig(p9)} kg·m/s</b>. The minus sign means it points west.`, tut: "neg" },
-      { id: "Q10", tag: "Calculate · 4 of 4", topic: "Velocity from momentum", type: "num", unit: "m/s", answer: u10, given: `m=${m10} kg; p=${p10} kg·m/s`,
-        scn: `A <b>${m10} kg</b> ball has a momentum of <b>${p10} kg·m/s</b>.`, ask: "How fast is it moving?",
-        hint: "p = mv. To find v, divide the momentum by the mass.",
-        wrong: x => near(x, p10 * m10) ? "That is p × m. Since p = mv, v = p ÷ m." : near(x, m10 / p10) ? "That is m ÷ p. Flip it: v = p ÷ m." : "",
-        explain: `v = p ÷ m = ${p10} ÷ ${m10} = <b>${u10} m/s</b>.`, tut: "solve" },
       { id: "Q11", tag: "Momentum vs. KE · 1 of 9", topic: "Vector vs. scalar", type: "mc", choices: ["Momentum only", "Kinetic energy only", "Both", "Neither"], answer: "Momentum only", given: "concept",
         scn: "A vector has a direction. A scalar does not.", ask: "Which is a vector: momentum, kinetic energy, both, or neither?",
         hint: "Can the quantity be negative when the object moves the other way? A vector can.",
@@ -1078,7 +1065,7 @@ input[type=range] { width: 100%; accent-color: var(--ink); height: 26px; }
       { id: "Q18", tag: "Momentum vs. KE · 7 of 9", topic: "4× height: stopping distance", type: "mc", choices: ["The same distance", "2 times as far", "4 times as far", "16 times as far"], answer: "4 times as far", given: "concept",
         scn: "In the marble lab, a marble released from 4 times the height hits the same paper cup.", ask: "About how far does the cup slide, compared with before?",
         hint: "How many times as much kinetic energy does the marble have? The cup’s friction removes the same energy every meter.",
-        explain: "4× the height gives 4× the PE (mgh), so 4× the kinetic energy (or: 2× the speed, and KE has v², so 2² = 4×). The same friction force removes energy per meter (work = F × d), so the cup slides 4 times as far. Try story 1 on Screen 1.", tut: "stop" },
+        explain: "4× the height gives 4× the PE (mgh), so 4× the kinetic energy (or: 2× the speed, and KE has v², so 2² = 4×). The same friction force removes energy per meter (work = F × d), so the cup slides 4 times as far. Try story 1 on Screen 3.", tut: "stop" },
       { id: "Q19", tag: "Momentum vs. KE · 8 of 9", topic: "4× height: stopping time", type: "mc", choices: ["The same time", "2 times as long", "4 times as long", "16 times as long"], answer: "2 times as long", given: "concept",
         scn: "The same marble lab: from 4 times the height, the marble hits the same paper cup.", ask: "About how long does the cup take to stop, compared with before?",
         hint: "How many times as much momentum does the marble have? The cup’s friction removes the same momentum every second.",
@@ -1087,7 +1074,7 @@ input[type=range] { width: 100%; accent-color: var(--ink); height: 26px; }
         choices: ["The glass marble", "The steel marble", "They have the same kinetic energy"], answer: "The glass marble", given: `steel ${mst} g, glass ${mg} g, same p`,
         scn: `A ${mst} g steel marble and a ${mg} g glass marble have the <b>same momentum</b>. So the glass marble is moving ${ratio} times as fast.`,
         ask: "Which marble has more kinetic energy?",
-        hint: "KE = ½mv². The glass marble has less mass, but its speed is squared. Try Screen 1, “3 · Same momentum”.",
+        hint: "KE = ½mv². The glass marble has less mass, but its speed is squared. Try Screen 3, “3 · Same momentum”.",
         explain: `The glass marble has 1/${ratio} the mass but ${ratio}× the speed. Momentum (m × v) comes out equal, but KE squares the speed: (1/${ratio}) × ${ratio}² = <b>${ratio}× the kinetic energy</b>.`, tut: "sameP" }
     ];
   }

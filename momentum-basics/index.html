@@ -1,0 +1,785 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Momentum Basics Self-Check</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito+Sans:opsz,wght@6..12,400;6..12,600;6..12,700;6..12,800&display=swap">
+<style>
+:root {
+  --sky-top: #e3f0fb;
+  --sky-bot: #f5f9fd;
+  --bg: #e6eef5;
+  --panel: #fffdf6;
+  --panel-line: #d9d2bd;
+  --ink: #1d2a3a;
+  --ink-soft: #4d5a6b;
+  --laneA: #2c66b8;
+  --laneB: #c4561a;
+  --pcol: #7a4bb5;
+  --kecol: #1f9a77;
+  --pecol: #c48a12;
+  --focus: #2c74b8;
+  --font: "Nunito Sans", "Segoe UI", Roboto, Arial, sans-serif;
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { overflow-x: hidden; }
+body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--font); font-size: 15px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 16px 28px; }
+.app { max-width: 1240px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; }
+.top { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 16px; }
+.top h1 { font-size: 26px; font-weight: 800; letter-spacing: -0.2px; margin: 0; }
+.top p { margin: 0; color: var(--ink-soft); flex: 1 1 320px; min-width: 0; }
+.chip { font-size: 12px; font-weight: 700; letter-spacing: 0.3px; background: var(--panel); border: 1px solid var(--panel-line); border-radius: 999px; padding: 3px 10px; color: var(--ink-soft); }
+.layout { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 14px; align-items: start; }
+.panel { background: var(--panel); border: 1px solid var(--panel-line); border-radius: 14px; min-width: 0; }
+.stage { overflow: hidden; scroll-margin-top: 12px; }
+.canvas-wrap { position: relative; background: linear-gradient(var(--sky-top), var(--sky-bot)); }
+canvas { display: block; width: 100%; }
+button { font: inherit; font-weight: 700; font-size: 14px; color: var(--ink); background: #fff; border: 1px solid #b9b19a; border-radius: 9px; padding: 7px 12px; cursor: pointer; min-height: 36px; }
+button:hover { background: #f4efe1; }
+button:focus-visible, input:focus-visible, summary:focus-visible, select:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+button.primary { background: var(--ink); color: #fff; border-color: var(--ink); min-width: 92px; }
+button.primary:hover { background: #2e3f54; }
+button[aria-pressed="true"] { background: var(--ink); color: #fff; border-color: var(--ink); }
+.playbar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; padding: 10px 14px; border-top: 1px solid var(--panel-line); }
+.btns { display: flex; gap: 8px; flex-wrap: wrap; }
+.speed { display: flex; gap: 6px; align-items: center; font-weight: 700; font-size: 13.5px; }
+.speed button { min-height: 32px; padding: 4px 10px; font-size: 13px; }
+.checks label { display: flex; gap: 8px; align-items: center; font-weight: 600; font-size: 14px; cursor: pointer; }
+.checks input { width: 18px; height: 18px; accent-color: var(--ink); }
+.stories { display: flex; flex-wrap: wrap; gap: 8px; padding: 12px 14px 0; }
+.stories button { font-size: 13.5px; }
+.story { margin: 10px 14px 12px; background: #fff; border: 1px solid var(--panel-line); border-radius: 10px; padding: 9px 12px; font-size: 14.5px; line-height: 1.45; }
+.story b { color: var(--ink); }
+
+.controls { padding: 14px; display: flex; flex-direction: column; gap: 14px; }
+.lanebox { border: 1px solid var(--panel-line); border-radius: 12px; padding: 10px 12px; background: #fff; display: flex; flex-direction: column; gap: 10px; }
+.lanebox h2 { margin: 0; font-size: 16px; font-weight: 800; display: flex; align-items: center; gap: 8px; }
+.lanebox h2 .dot { width: 12px; height: 12px; border-radius: 50%; background: var(--c); display: inline-block; }
+.ctrl { display: flex; flex-direction: column; gap: 4px; }
+.ctrl-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.ctrl-head label, .ctrl-head .lbl { font-weight: 800; font-size: 13.5px; }
+.val { font-variant-numeric: tabular-nums; font-weight: 800; font-size: 15px; }
+.sub { font-size: 12.5px; color: var(--ink-soft); }
+input[type=range] { width: 100%; accent-color: var(--ink); height: 26px; }
+.seg { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.seg button { padding: 5px 4px; font-size: 13px; line-height: 1.15; min-height: 34px; }
+.seg small { display: block; font-weight: 600; font-size: 11px; opacity: 0.85; }
+.row { display: flex; gap: 6px; }
+.row button { flex: 1 1 0; padding: 4px 6px; font-size: 13px; min-height: 32px; }
+
+.below { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.calc { padding: 12px 14px 14px; }
+.calc h2 { font-size: 17px; font-weight: 800; margin: 0 0 6px; display: flex; gap: 8px; align-items: center; }
+.calc h2 .dot { width: 12px; height: 12px; border-radius: 50%; background: var(--c); display: inline-block; }
+.steps { margin: 0; padding-left: 22px; display: flex; flex-direction: column; gap: 6px; font-size: 14.5px; line-height: 1.45; font-variant-numeric: tabular-nums; }
+.steps li::marker { font-weight: 800; color: var(--ink-soft); }
+.steps .what { font-weight: 800; }
+.steps .k { display: inline-block; font-size: 11.5px; font-weight: 800; letter-spacing: .4px; text-transform: uppercase; border-radius: 6px; padding: 0 6px; margin-right: 4px; }
+.k.pe { background: #fbefd3; color: #7a5300; } .k.ke { background: #dff3ec; color: #0d5c45; } .k.p { background: #ece4f7; color: #4b2a7a; } .k.v { background: #e3ecf8; color: #1d4a85; } .k.f { background: #f1ece0; color: #4d5a6b; }
+.compare { grid-column: 1 / -1; padding: 14px 16px 16px; display: flex; flex-direction: column; gap: 10px; }
+.compare h2 { font-size: 18px; font-weight: 800; margin: 0; }
+.tbl { overflow-x: auto; border: 1px solid var(--panel-line); border-radius: 10px; background: #fff; min-width: 0; }
+.tbl table { border-collapse: collapse; width: 100%; font-size: 14px; font-variant-numeric: tabular-nums; }
+.tbl th, .tbl td { text-align: left; padding: 7px 10px; border-bottom: 1px solid var(--panel-line); white-space: nowrap; }
+.tbl tr:last-child td { border-bottom: 0; }
+.tbl th { font-size: 12px; text-transform: uppercase; letter-spacing: 0.4px; color: var(--ink-soft); background: var(--panel); }
+.tbl td.ratio { font-weight: 800; }
+.tbl tr.hl td { background: #fff7e3; }
+.says { margin: 0; font-size: 15px; line-height: 1.5; max-width: 85ch; }
+.families { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.family { border-radius: 12px; padding: 12px 14px; border: 2px solid; }
+.fam-p { background: #f3eefb; border-color: #b9a2dc; }
+.fam-k { background: #e6f5ef; border-color: #93d1bb; }
+.family h3 { margin: 0 0 10px; font-size: 16px; font-weight: 800; display: flex; justify-content: space-between; gap: 8px; }
+.family h3 span { font-weight: 700; font-size: 14px; color: var(--ink-soft); }
+.tiles { display: flex; gap: 10px; flex-wrap: wrap; }
+.tile { flex: 1 1 110px; background: #fff; border-radius: 10px; padding: 10px 12px; display: flex; flex-direction: column; gap: 2px; }
+.tile b { font-size: 30px; font-weight: 800; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.fam-p .tile b { color: #5b3394; } .fam-k .tile b { color: #0d6b4f; }
+.tile span { font-size: 13.5px; font-weight: 700; color: var(--ink-soft); }
+.morecalc { background: #fff; border: 1px solid var(--panel-line); border-radius: 10px; padding: 8px 12px; }
+.morecalc summary { cursor: pointer; font-weight: 800; padding: 4px 0; }
+.morecalc .below { margin: 10px 0; }
+.morecalc .calc { border: 1px solid var(--panel-line); border-radius: 10px; }
+.bigidea { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.bigidea div { background: #fff; border: 1px solid var(--panel-line); border-radius: 10px; padding: 10px 12px; font-size: 14.5px; line-height: 1.45; }
+.bigidea b.h { display: block; font-size: 15.5px; margin-bottom: 2px; }
+.ideal { font-size: 13.5px; color: var(--ink-soft); margin: 0; }
+.screens { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 8px; }
+.screens button { font-size: 14px; border-radius: 999px; padding: 7px 14px; }
+.screens button[aria-current="true"] { background: var(--ink); color: #fff; border-color: var(--ink); }
+.scr { grid-column: 1 / -1; padding: 14px 16px 16px; display: flex; flex-direction: column; gap: 12px; }
+.scr-head h2, .scr-title h2 { margin: 0 0 2px; font-size: 20px; font-weight: 800; }
+.scr-head p, .scr-title p { margin: 0; color: var(--ink-soft); max-width: 80ch; line-height: 1.45; }
+.scr-title { grid-column: 1 / -1; }
+.scr-body { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 14px; align-items: start; }
+.scr-body > div:first-child { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.scr-side { display: flex; flex-direction: column; gap: 12px; }
+.cw { background: linear-gradient(var(--sky-top), var(--sky-bot)); border: 1px solid var(--panel-line); border-radius: 10px; overflow: hidden; }
+.cw.bars { background: #fff; }
+.eqbox { background: #fff; border: 1px solid var(--panel-line); border-radius: 10px; padding: 10px 12px; font-size: 14.5px; line-height: 1.5; font-variant-numeric: tabular-nums; }
+.eqbox b.big { font-size: 17px; }
+.tryit { background: #fff; border: 1px dashed #b9b19a; border-radius: 10px; padding: 10px 14px; font-size: 14.5px; line-height: 1.45; }
+.tryit ol { margin: 4px 0 0; padding-left: 22px; display: flex; flex-direction: column; gap: 4px; }
+.presets { display: flex; flex-wrap: wrap; gap: 8px; }
+.presets button { font-size: 13.5px; }
+.scr .story { margin: 0; }
+.chk { display: flex; gap: 8px; align-items: center; font-weight: 700; cursor: pointer; }
+.chk input { width: 18px; height: 18px; accent-color: var(--ink); }
+@media (max-width: 900px) { .scr-body { grid-template-columns: minmax(0, 1fr); } }
+.views { flex: 1 1 100%; display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
+.views button { font-size: 16px; padding: 10px 18px; min-height: 46px; border-radius: 12px; border-width: 2px; }
+.views button[aria-selected="true"] { background: var(--ink); color: #fff; border-color: var(--ink); }
+.views #jPractice[aria-selected="false"] { border-color: #2c66b8; color: #1d4a85; background: #e8f0fb; }
+.cta { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; background: #e8f0fb; border: 1px solid #9dbbe3; border-radius: 10px; padding: 10px 12px; font-weight: 700; }
+.v-quiz .back { align-self: flex-start; }
+
+@media (max-width: 900px) {
+  .layout { grid-template-columns: minmax(0, 1fr); }
+  .below, .bigidea, .families { grid-template-columns: minmax(0, 1fr); }
+}
+@media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto; } }
+
+/* ---------- practice + report (same as the Ramp Work Practice) ---------- */
+/* ---------- practice + report (added) ---------- */
+:root { --good: #1b6e45; --good-bg: #e3f3ea; --bad: #a8362c; --warn-bg: #fdf1d6; --warn-line: #c48a12; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; }
+.jump { display: flex; flex-wrap: wrap; gap: 8px; flex: 1 1 100%; }
+.jump button { min-height: 34px; padding: 5px 12px; font-size: 13.5px; border-radius: 999px; }
+.practice, .teacher { grid-column: 1 / -1; padding: 16px 18px 18px; display: flex; flex-direction: column; gap: 14px; scroll-margin-top: 12px; }
+.stage { scroll-margin-top: 12px; }
+.p-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 18px; align-items: flex-start; }
+.p-head > div { min-width: 0; }
+.p-head h2 { font-size: 20px; font-weight: 800; margin: 0 0 2px; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.p-head p { margin: 0; max-width: 68ch; color: var(--ink-soft); font-size: 14px; line-height: 1.45; }
+.who { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; font-size: 14px; font-weight: 700; }
+.who .time { font-variant-numeric: tabular-nums; background: var(--bg); border-radius: 999px; padding: 3px 10px; }
+.who button { min-height: 32px; padding: 4px 10px; font-size: 13px; }
+.p-start { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end; }
+.fld { display: flex; flex-direction: column; gap: 4px; font-weight: 700; font-size: 14px; }
+.fld input, .ans input { font: inherit; font-size: 16px; padding: 8px 10px; border: 1px solid #b9b19a; border-radius: 9px; background: #fff; color: var(--ink); min-height: 40px; }
+.fld input { width: 220px; max-width: 100%; }
+.fld.short input { width: 110px; }
+.dots { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.dots button { min-width: 40px; min-height: 36px; padding: 4px 10px; border-radius: 999px; font-variant-numeric: tabular-nums; }
+.dots button.ok { background: var(--good-bg); border-color: var(--good); color: var(--good); }
+.dots button.miss { background: var(--warn-bg); border-color: var(--warn-line); }
+.dots button[aria-current="true"] { outline: 3px solid var(--focus); outline-offset: 1px; }
+.qcard { border: 1px solid var(--panel-line); background: #fff; border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.q-meta { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 4px 12px; font-size: 13px; font-weight: 800; color: var(--ink); }
+.q-meta span:last-child { color: var(--ink-soft); font-weight: 700; font-variant-numeric: tabular-nums; }
+.q-scn { margin: 0; background: var(--bg); border-radius: 9px; padding: 10px 12px; max-width: 72ch; line-height: 1.5; }
+.q-ask { margin: 0; font-size: 17px; font-weight: 700; max-width: 65ch; line-height: 1.4; }
+.ans { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.ans input { width: 150px; font-variant-numeric: tabular-nums; }
+.ans .unit { font-weight: 800; }
+.choices { display: flex; flex-wrap: wrap; gap: 8px; }
+.choices button { min-width: 110px; min-height: 44px; font-size: 15px; }
+.choices button.wrong { opacity: 0.55; text-decoration: line-through; cursor: default; }
+.choices button.right { background: var(--good-bg); border-color: var(--good); color: var(--good); opacity: 1; cursor: default; }
+.fb { margin: 0; font-weight: 700; min-height: 22px; max-width: 70ch; line-height: 1.4; }
+.fb.good { color: var(--good); } .fb.bad { color: var(--bad); }
+.explain, .hintbox, .tut { border-radius: 9px; padding: 10px 12px; max-width: 72ch; line-height: 1.5; font-size: 14.5px; }
+.explain { background: var(--good-bg); }
+.hintbox { background: var(--warn-bg); }
+.tut { background: var(--bg); border: 1px dashed #b9b19a; }
+.tut h3 { margin: 0 0 4px; font-size: 14px; font-weight: 800; }
+.tut p { margin: 0 0 6px; } .tut p:last-child { margin: 0; }
+.tut table { border-collapse: collapse; font-size: 14px; margin: 4px 0; }
+.tut td, .tut th { text-align: left; padding: 3px 14px 3px 0; }
+.q-nav { display: flex; flex-wrap: wrap; gap: 8px; justify-content: space-between; align-items: center; }
+.q-nav .grp { display: flex; flex-wrap: wrap; gap: 8px; }
+.sum { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; }
+.sum div { background: var(--bg); border-radius: 9px; padding: 10px 12px; }
+.sum b { display: block; font-size: 22px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.sum span { font-size: 12.5px; color: var(--ink-soft); font-weight: 700; }
+.tbl { overflow-x: auto; border: 1px solid var(--panel-line); border-radius: 10px; background: #fff; min-width: 0; }
+.tbl table { border-collapse: collapse; width: 100%; font-size: 13.5px; font-variant-numeric: tabular-nums; }
+.tbl th, .tbl td { text-align: left; padding: 7px 10px; border-bottom: 1px solid var(--panel-line); white-space: nowrap; }
+.tbl tr:last-child td { border-bottom: 0; }
+.tbl th { font-size: 12px; text-transform: uppercase; letter-spacing: 0.4px; color: var(--ink-soft); background: var(--panel); }
+.pill { display: inline-block; padding: 1px 9px; border-radius: 999px; font-size: 12.5px; font-weight: 800; border: 1px solid; }
+.pill.done { background: var(--good-bg); color: var(--good); }
+.pill.part { background: var(--warn-bg); color: #7a5300; }
+.pill.none { background: #f3e4e1; color: var(--bad); }
+.pill.tag { background: var(--bg); color: var(--ink-soft); font-weight: 700; }
+.bar-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.bar-row .note { font-size: 13.5px; color: var(--ink-soft); font-weight: 700; }
+.csvbox { width: 100%; min-height: 130px; font: 12.5px ui-monospace, Menlo, Consolas, monospace; border: 1px solid #b9b19a; border-radius: 9px; padding: 8px; background: #fff; color: var(--ink); }
+.helpsheet summary { cursor: pointer; font-weight: 800; padding: 4px 0; }
+.helpsheet .inner { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 10px; padding-top: 8px; }
+.helpsheet .tut { max-width: none; }
+.who .sync { flex: 1 1 100%; font-size: 13px; font-weight: 700; color: var(--ink-soft); text-align: right; }
+.fld.short input { width: 130px; }
+.p-start .fb { flex: 1 1 100%; min-height: 0; }
+@media (max-width: 860px) { .who .sync { text-align: left; } }
+.setup { margin: 8px 0 10px; padding-left: 22px; max-width: 75ch; display: flex; flex-direction: column; gap: 6px; line-height: 1.45; font-size: 14.5px; }
+.csvbox.tall { min-height: 260px; margin-top: 8px; }
+.turnin { display: flex; flex-direction: column; gap: 8px; align-items: flex-start; border-top: 1px dashed var(--panel-line); padding-top: 12px; }
+
+
+.practice { grid-column: 1 / -1; }
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <h1>Momentum Basics Self-Check</h1>
+    <p>Practice from Day 1: what momentum is, which way it points, and p = mv calculations. Use your notes.</p>
+  </header>
+
+  <main class="layout" id="layout">
+    <section class="panel practice v-quiz" id="practice" aria-labelledby="pTitle">
+      <div class="p-head">
+        <div>
+          <h2 id="pTitle">Sign in to start</h2>
+          <p>Your school ID sets your numbers, so everyone gets different ones. An answer within 2% of the exact value counts as correct, so rounding and significant figures don't matter. Your results and time are sent to your teacher.</p>
+        </div>
+        <div class="who" id="pWho" hidden>
+          <span id="pName"></span>
+          <span class="time" title="Active time on this assignment">Time <span id="pTime">0:00</span></span>
+          <button type="button" id="pSwitch">Switch student</button>
+          <span class="sync" id="pSync" role="status" aria-live="polite"></span>
+        </div>
+      </div>
+      <form class="p-start" id="pStart" autocomplete="off">
+        <label class="fld short" for="pInId">School ID number
+          <input id="pInId" type="text" inputmode="numeric" maxlength="10" required spellcheck="false">
+        </label>
+        <label class="fld" for="pInName">Your name
+          <input id="pInName" type="text" maxlength="60" required>
+        </label>
+        <label class="fld short" for="pInPeriod">Block
+          <input id="pInPeriod" type="text" maxlength="12">
+        </label>
+        <button class="primary" type="submit">Start the quiz</button>
+        <p class="fb bad" id="pErr" role="alert"></p>
+      </form>
+      <div id="pBody" hidden>
+        <ol class="dots" id="pDots" aria-label="Questions"></ol>
+        <div class="qcard" id="pCard"></div>
+        <details class="helpsheet" id="pSheet">
+          <summary>Help sheet: all worked examples</summary>
+          <div class="inner" id="pSheetIn"></div>
+        </details>
+      </div>
+    </section>
+  </main>
+</div>
+
+
+
+
+
+<script>
+(() => {
+  "use strict";
+  /* ---------- settings a teacher would change ---------- */
+  const ASSIGNMENT = "Momentum Basics Self-Check";
+  const TOL = 0.02;            // an answer within 2% of the exact value is correct
+  const HINT_AFTER = 2;        // wrong tries before the hint appears
+  const EXAMPLE_AFTER = 3;     // wrong tries before the worked example opens by itself
+  const IDLE_SEC = 60;         // stop the clock after this long with no activity
+  const KEY = "momentumBasics.v1";
+  const ID_RULE = /^\d{5,10}$/;   // a school ID is the number in the student's school email
+  /* Web app URL of the Google Sheet script that collects results. Empty = nothing is sent. */
+  const REPORT_URL = "https://script.google.com/macros/s/AKfycbzdmTC1KKC1ozIOxuRas_ZuYNra6fHQxOHeehxPedPQa2nddXRzDYwGOThDQCJE9vw/exec";
+
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const sig = (x, n = 3) => x === 0 ? "0" : String(Number(x.toPrecision(n))).replace("-", "−");
+  const r2 = n => Number(n.toPrecision(4));
+  const norm = s => String(s || "").toLowerCase().replace(/\s+/g, " ").trim();
+  const clock = s => Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0");
+  const pad = n => String(n).padStart(2, "0");
+  const stamp = ms => { const d = new Date(ms); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`; };
+
+  /* ---------- each student's own numbers ---------- */
+  function hash(str) { let h = 2166136261 >>> 0; for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
+  function rngFrom(seed) { let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+  const pick = (r, arr) => arr[Math.floor(r() * arr.length)];
+  const shuffle = (r, arr) => { const a = arr.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  // Answers here can be small (like 0.012), so "within 2%" is purely relative.
+  const near = (v, t) => t === 0 ? Math.abs(v) < 1e-9 : Math.abs(v - t) <= TOL * Math.abs(t);
+
+  const TUT = {
+    change: `<h3>Is the momentum changing?</h3>
+      <p>Momentum p = mv. For an object with a fixed mass, the size of its momentum follows its speed.</p>
+      <table><tr><th>The object is…</th><th>Its momentum is…</th></tr>
+      <tr><td>speeding up</td><td>increasing</td></tr>
+      <tr><td>slowing down</td><td>decreasing</td></tr>
+      <tr><td>moving at a steady speed in a straight line</td><td>remaining constant</td></tr></table>
+      <p>The direction (east, west, north, south) doesn't change the answer.</p>`,
+    dir: `<h3>Which way does momentum point?</h3>
+      <p>Momentum is a vector that points the <b>same way the object is moving</b> (the way its velocity points).</p>
+      <p>Example: a truck moving west and slowing down has momentum pointing <b>west</b>. Slowing down changes the size, not the direction.</p>
+      <p>If you aren't told which way the object moves, you can't tell the direction of its momentum.</p>`,
+    rank: `<h3>Worked example: ranking momentum</h3>
+      <p>A: 2 kg at 6 m/s. &nbsp; B: 5 kg at 2 m/s. &nbsp; C: 3 kg at 3 m/s.</p>
+      <p>Multiply mass × velocity for each: A = 12, B = 10, C = 9 kg·m/s.</p>
+      <p>Greatest to least: <b>A > B > C</b>. The heaviest object (B) is not the winner, and neither is the slowest guess. You have to multiply.</p>`,
+    p: `<h3>Worked example: momentum</h3>
+      <p>A 1200 kg car drives at 15 m/s.</p>
+      <p>p = mv = 1200 kg × 15 m/s = <b>18,000 kg·m/s</b>.</p>`,
+    grams: `<h3>Worked example: a mass in grams</h3>
+      <p>A 12 g marble rolls at 1.5 m/s.</p>
+      <p>1. Change grams to kilograms: 12 g ÷ 1000 = 0.012 kg.</p>
+      <p>2. p = mv = 0.012 kg × 1.5 m/s = <b>0.018 kg·m/s</b>.</p>`,
+    neg: `<h3>Worked example: negative momentum</h3>
+      <p>East is positive. A 6 kg cart rolls <b>west</b> at 2 m/s.</p>
+      <p>West is the negative direction, so v = −2 m/s.</p>
+      <p>p = mv = 6 kg × (−2 m/s) = <b>−12 kg·m/s</b>. The minus sign means it points west.</p>`,
+    mass: `<h3>Worked example: finding the mass</h3>
+      <p>A cart moving at 3 m/s has a momentum of 7.5 kg·m/s.</p>
+      <p>p = mv, so m = p ÷ v = 7.5 ÷ 3 = <b>2.5 kg</b>.</p>`,
+    compare: `<h3>Worked example: light and fast vs. heavy and slow</h3>
+      <p>A 0.02 kg dart at 30 m/s: p = 0.02 × 30 = 0.6 kg·m/s.</p>
+      <p>A 4 kg cart at 0.5 m/s: p = 4 × 0.5 = 2 kg·m/s.</p>
+      <p>The slow cart has <b>more</b> momentum. You can't tell from speed or mass alone: multiply.</p>`,
+    solve: `<h3>Worked example: finding the velocity</h3>
+      <p>A 4 kg ball has a momentum of 18 kg·m/s.</p>
+      <p>p = mv, so v = p ÷ m = 18 ÷ 4 = <b>4.5 m/s</b>.</p>`,
+    vec: `<h3>Vectors and scalars</h3>
+      <table><tr><th>Quantity</th><th>Has a direction?</th><th>Can it be negative?</th></tr>
+      <tr><td>Momentum p = mv</td><td>Yes: a vector</td><td>Yes, when moving the negative way</td></tr>
+      <tr><td>Kinetic energy ½mv²</td><td>No: a scalar</td><td>No, v² is never negative</td></tr></table>`,
+    dbl: `<h3>What doubling the speed does</h3>
+      <p>Momentum p = mv has v to the first power: 2× the speed gives <b>2×</b> the momentum.</p>
+      <p>Kinetic energy ½mv² has v squared: 2× the speed gives 2² = <b>4×</b> the kinetic energy.</p>`,
+    h4: `<h3>Why 4× the height gives 2× the speed</h3>
+      <p>All the PE turns into KE: mgh = ½mv². The mass cancels, so v = √(2gh).</p>
+      <p>Speed depends on the <b>square root</b> of the height. Make h 4 times bigger and v becomes √4 = <b>2 times</b> bigger.</p>`,
+    kesign: `<h3>Kinetic energy has no direction</h3>
+      <p>East is positive. A 4 kg cart moves west at 3 m/s, so v = −3 m/s.</p>
+      <p>Momentum: p = 4 × (−3) = −12 kg·m/s (negative: it points west).</p>
+      <p>Kinetic energy: KE = ½ × 4 × (−3)² = ½ × 4 × 9 = <b>+18 J</b>. Squaring makes it positive, so KE is never negative.</p>`,
+    kecalc: `<h3>Worked example: momentum and kinetic energy</h3>
+      <p>A 6 kg cart moves at 2 m/s.</p>
+      <p>Momentum: p = mv = 6 × 2 = 12 kg·m/s.</p>
+      <p>Kinetic energy: KE = ½mv² = ½ × 6 × 2² = ½ × 6 × 4 = <b>12 J</b>. (Here the numbers happen to match; they usually don't.)</p>`,
+    twins: `<h3>Two carts moving opposite ways</h3>
+      <p>Cart 1: 3 kg at +4 m/s. Cart 2: 3 kg at −4 m/s.</p>
+      <p>Momentum: (+12) + (−12) = <b>0</b>. The directions cancel.</p>
+      <p>Kinetic energy: 24 J + 24 J = <b>48 J</b>. Energy has no direction, so nothing cancels.</p>`,
+    stop: `<h3>Same force: time follows momentum, distance follows KE</h3>
+      <p>From 4× the height a marble is 2× as fast, so it has 2× the momentum and 4× the kinetic energy.</p>
+      <p>The cup’s friction removes the same momentum every second, so it takes <b>2× as long</b> to stop.</p>
+      <p>It removes the same energy every meter (work = F × d), so the cup slides <b>4× as far</b>.</p>`,
+    sameP: `<h3>Same momentum, different kinetic energy</h3>
+      <p>A 15 g steel marble at 1 m/s: p = 0.015 kg·m/s, KE = ½ × 0.015 × 1² = 0.0075 J.</p>
+      <p>A 5 g glass marble at 3 m/s: p = 0.015 kg·m/s, KE = ½ × 0.005 × 3² = 0.0225 J.</p>
+      <p>Same momentum, but the <b>lighter, faster</b> marble has 3× the kinetic energy, because speed is squared in KE.</p>`
+  };
+  const SHEET = ["change", "dir", "rank", "p", "grams", "neg", "solve", "mass", "compare"];
+
+  function build(id) {
+    const r = rngFrom(hash(ASSIGNMENT + "|" + norm(id)));
+    const DIRS = ["eastward", "westward", "northward", "southward"];
+    const MOTION = [
+      { k: "speeding up", a: "increasing", why: "Speeding up means v gets bigger, so p = mv gets bigger." },
+      { k: "slowing down", a: "decreasing", why: "Slowing down means v gets smaller, so p = mv gets smaller." },
+      { k: "moving at a constant speed", a: "remaining constant", why: "A steady speed in a straight line means v doesn't change, so p = mv doesn't change." }
+    ];
+    const CH = ["increasing", "decreasing", "remaining constant"];
+    const veh = () => pick(r, ["car", "truck", "bus", "bicycle"]);
+    // 1-2: is momentum changing? (two different motions)
+    const mo = shuffle(r, MOTION).slice(0, 2), v1 = veh(), d1 = pick(r, DIRS), v2 = veh(), d2 = pick(r, DIRS);
+    // 3: direction of momentum
+    const d3 = pick(r, ["east", "west"]), mo3 = pick(r, ["speeding up", "slowing down", "moving at a constant speed"]), v3 = veh();
+    // 4: no direction given
+    const mo4 = pick(r, ["slowing down", "speeding up"]), v4 = veh();
+    // 5-6: ranking
+    function rankQ(objs) {
+      const L = ["A", "B", "C"], P = objs.map(o => o.m * o.v);
+      const order = key => [0, 1, 2].sort((a, b) => key(b) - key(a)).map(i => L[i]).join(" > ");
+      const right = order(i => P[i]), byM = order(i => objs[i].m), byV = order(i => objs[i].v), rev = right.split(" > ").reverse().join(" > ");
+      const all = ["A > B > C", "A > C > B", "B > A > C", "B > C > A", "C > A > B", "C > B > A"];
+      const opts = [right]; [byM, byV, rev].concat(shuffle(r, all)).forEach(o => { if (opts.length < 4 && !opts.includes(o)) opts.push(o); });
+      return { right, opts: shuffle(r, opts), P, byM, byV };
+    }
+    const vS = pick(r, [2, 3, 4]), ms = shuffle(r, [1, 2, 4]);
+    const R5o = ms.map(m => ({ m, v: vS })), R5 = rankQ(R5o);
+    const SETS = [[[5, 2], [4, 3], [3, 5]], [[6, 4], [4, 5], [3, 6]], [[2, 7], [5, 2], [3, 4]], [[4, 4], [7, 2], [2, 9]]];
+    const R6o = shuffle(r, pick(r, SETS)).map(([m, v]) => ({ m, v })), R6 = rankQ(R6o);
+    const box = (o, i) => `<span style="display:inline-block;border:2px solid #555;border-radius:8px;background:#fff;padding:6px 10px;margin:4px 10px 4px 0;font-weight:800">${"ABC"[i]}: ${o.m} kg <span style="color:#c4561a">→ ${o.v} m/s</span></span>`;
+    // 7: p = mv
+    const m7 = pick(r, [800, 1000, 1200, 1500, 2000]), u7 = pick(r, [5, 8, 12, 15, 20, 25]), p7 = m7 * u7;
+    // 8: grams
+    const m8 = pick(r, [5, 8, 10, 15, 16, 20, 25]), u8 = pick(r, [0.6, 0.8, 1.2, 1.5, 2.0, 2.5]), p8 = m8 / 1000 * u8;
+    // 9: negative
+    const m9 = pick(r, [2, 3, 4, 5, 8, 60]), u9 = pick(r, [1.5, 2, 3, 4, 6]), p9 = -m9 * u9;
+    // 10: solve for v
+    const m10 = pick(r, [2, 4, 5, 8, 10]), u10 = pick(r, [1.5, 2.5, 3, 4.5, 6]), p10 = m10 * u10;
+    // 13: same momentum, which has more KE
+    const ratio = pick(r, [2, 3, 4]), mg = 5, mst = mg * ratio;
+    // KE questions
+    const m12 = pick(r, [2, 3, 4, 5, 6]), u12 = pick(r, [2, 3, 4, 5]);
+    const m13 = pick(r, [2, 4, 5, 6, 8, 10]), u13 = pick(r, [2, 3, 4, 5, 6]), p13 = m13 * u13, k13 = 0.5 * m13 * u13 * u13;
+    const m15 = pick(r, [2, 3, 4, 5]), u15 = pick(r, [2, 3, 4, 5]);
+    // 11: solve for mass
+    const u11 = pick(r, [2, 4, 5, 8]), m11 = pick(r, [0.5, 1.5, 3, 6, 7]), p11 = r2(m11 * u11);
+    // 12: light and fast vs. heavy and slow
+    const PAIRS = [
+      [{ n: "baseball", m: 0.15, v: 40 }, { n: "person walking", m: 60, v: 1.5 }],
+      [{ n: "tennis ball", m: 0.06, v: 50 }, { n: "bowling ball", m: 7, v: 2 }],
+      [{ n: "bullet", m: 0.005, v: 400 }, { n: "toy cart", m: 2, v: 1 }],
+      [{ n: "golf ball", m: 0.045, v: 70 }, { n: "soccer ball", m: 0.43, v: 10 }],
+      [{ n: "car", m: 1500, v: 20 }, { n: "truck", m: 9000, v: 5 }]];
+    const pr = pick(r, PAIRS), C12 = { a: pr[0], b: pr[1], pa: r2(pr[0].m * pr[0].v), pb: r2(pr[1].m * pr[1].v) };
+    C12.ans = near(C12.pa, C12.pb) ? "They have the same momentum" : C12.pa > C12.pb ? "The " + C12.a.n : "The " + C12.b.n;
+    return [
+      { id: "Q1", tag: "Is momentum changing? · 1 of 2", topic: "Momentum changing", type: "mc", choices: CH, answer: mo[0].a, given: `${v1} ${d1}, ${mo[0].k}`,
+        scn: `A ${v1} is moving <b>${d1}</b> and <b>${mo[0].k}</b>.`, ask: "The momentum of the " + v1 + " is…",
+        hint: "Momentum = mass × velocity. The mass stays the same. What is happening to the speed?", explain: mo[0].why + " The direction doesn't change the answer.", tut: "change" },
+      { id: "Q2", tag: "Is momentum changing? · 2 of 2", topic: "Momentum changing", type: "mc", choices: CH, answer: mo[1].a, given: `${v2} ${d2}, ${mo[1].k}`,
+        scn: `A ${v2} is moving <b>${d2}</b> and <b>${mo[1].k}</b>.`, ask: "The momentum of the " + v2 + " is…",
+        hint: "Momentum = mass × velocity. The mass stays the same. What is happening to the speed?", explain: mo[1].why, tut: "change" },
+      { id: "Q3", tag: "Direction of momentum · 1 of 2", topic: "Direction of momentum", type: "mc", choices: ["east", "west", "impossible to tell"], answer: d3, given: `${v3} moving ${d3}, ${mo3}`,
+        scn: `A ${v3} is moving <b>${d3}ward</b> and <b>${mo3}</b>.`, ask: `The direction of the ${v3}'s momentum vector is…`,
+        hint: "Momentum points the same way as the velocity. Which way is the " + v3 + " moving?", explain: `Momentum points the way the ${v3} moves: <b>${d3}</b>. ${mo3 === "moving at a constant speed" ? "" : "Speeding up or slowing down changes its size, not its direction."}`, tut: "dir" },
+      { id: "Q4", tag: "Direction of momentum · 2 of 2", topic: "Direction of momentum", type: "mc", choices: ["east", "west", "impossible to tell"], answer: "impossible to tell", given: `${v4} ${mo4}, no direction`,
+        scn: `A ${v4} is <b>${mo4}</b>.`, ask: `The direction of the ${v4}'s momentum vector is…`,
+        hint: "Momentum points the way the object moves. Does the question say which way it moves?", explain: "Momentum points the way the object moves, but the question never says which way that is. Speeding up or slowing down alone doesn't tell you a direction.", tut: "dir" },
+      { id: "Q5", tag: "Ranking · 1 of 2", topic: "Rank momentum (same speed)", type: "mc", choices: R5.opts, answer: R5.right, given: R5o.map(o => o.m + "kg@" + o.v).join(", "),
+        scn: `Three objects all move to the right:<br>${R5o.map(box).join("")}`, ask: "Rank them by momentum, from greatest to least.",
+        hint: "Find mass × velocity for each one. When the speeds are the same, what decides the momentum?", explain: `p = mv: ${R5o.map((o, i) => "ABC"[i] + " = " + R5.P[i]).join(", ")} kg·m/s. Same speed, so the most massive object has the most momentum: <b>${R5.right}</b>.`, tut: "rank" },
+      { id: "Q6", tag: "Ranking · 2 of 2", topic: "Rank momentum (mass and speed differ)", type: "mc", choices: R6.opts, answer: R6.right, given: R6o.map(o => o.m + "kg@" + o.v).join(", "),
+        scn: `Three objects all move to the right:<br>${R6o.map(box).join("")}`, ask: "Rank them by momentum, from greatest to least.",
+        hint: "Multiply mass × velocity for each object, then compare the three products. Don't rank by mass alone or speed alone.",
+        explain: `p = mv: ${R6o.map((o, i) => "ABC"[i] + " = " + o.m + " × " + o.v + " = " + R6.P[i]).join(", ")} kg·m/s. Greatest to least: <b>${R6.right}</b>.`, tut: "rank" },
+      { id: "Q7", tag: "Calculate · 1 of 5", topic: "Momentum p = mv", type: "num", unit: "kg·m/s", answer: p7, given: `m=${m7} kg; v=${u7} m/s`,
+        scn: `${m7 === 800 ? "An" : "A"} <b>${m7.toLocaleString("en-US")} kg</b> car drives at <b>${u7} m/s</b>.`, ask: "What is the car's momentum?",
+        hint: "Momentum = mass × velocity.",
+        wrong: x => near(x, 0.5 * m7 * u7 * u7) ? "That is the kinetic energy (½mv²). Momentum is just m × v."
+          : near(x, m7 / u7) ? "That is m ÷ v. Momentum is m × v." : near(x, m7 * u7 * u7) ? "That uses v². Momentum uses v, not v²." : "",
+        explain: `p = mv = ${m7.toLocaleString("en-US")} kg × ${u7} m/s = <b>${p7.toLocaleString("en-US")} kg·m/s</b>.`, tut: "p" },
+      { id: "Q8", tag: "Calculate · 2 of 5", topic: "Momentum with mass in grams", type: "num", unit: "kg·m/s", answer: p8, given: `m=${m8} g; v=${u8} m/s`,
+        scn: `${m8 === 8 ? "An" : "A"} <b>${m8} g</b> marble rolls across a table at <b>${u8} m/s</b>.`, ask: "What is the marble's momentum?",
+        hint: "Change grams to kilograms first (divide by 1000). Then p = mv.",
+        wrong: x => near(x, m8 * u8) ? "That uses the mass in grams. Change grams to kilograms first (÷ 1000)."
+          : near(x, 0.5 * m8 / 1000 * u8 * u8) ? "That is the kinetic energy (½mv²). Momentum is just m × v." : "",
+        explain: `m = ${m8} g = ${m8 / 1000} kg. p = mv = ${m8 / 1000} kg × ${u8} m/s = <b>${sig(p8)} kg·m/s</b>.`, tut: "grams" },
+      { id: "Q9", tag: "Calculate · 3 of 5", topic: "Negative momentum", type: "num", unit: "kg·m/s", answer: p9, given: `m=${m9} kg; v=${u9} m/s west`,
+        scn: `Take <b>east</b> as positive. A <b>${m9} kg</b> ${m9 === 60 ? "skater" : "cart"} moves <b>west</b> at <b>${u9} m/s</b>.`, ask: "What is its momentum? Include the sign.",
+        hint: "West is the negative direction, so the velocity is negative. Then use p = mv.",
+        wrong: x => near(x, -p9) ? "Right size. It moves west, the negative direction, so check the sign." : "",
+        explain: `v = −${u9} m/s, so p = ${m9} kg × (−${u9} m/s) = <b>${sig(p9)} kg·m/s</b>. The minus sign means it points west.`, tut: "neg" },
+      { id: "Q10", tag: "Calculate · 4 of 5", topic: "Velocity from momentum", type: "num", unit: "m/s", answer: u10, given: `m=${m10} kg; p=${p10} kg·m/s`,
+        scn: `A <b>${m10} kg</b> ball has a momentum of <b>${p10} kg·m/s</b>.`, ask: "How fast is it moving?",
+        hint: "p = mv. To find v, divide the momentum by the mass.",
+        wrong: x => near(x, p10 * m10) ? "That is p × m. Since p = mv, v = p ÷ m." : near(x, m10 / p10) ? "That is m ÷ p. Flip it: v = p ÷ m." : "",
+        explain: `v = p ÷ m = ${p10} ÷ ${m10} = <b>${u10} m/s</b>.`, tut: "solve" },
+      { id: "Q11", tag: "Calculate · 5 of 5", topic: "Mass from momentum", type: "num", unit: "kg", answer: m11, given: `p=${p11} kg·m/s; v=${u11} m/s`,
+        scn: `A bowling ball rolls at <b>${u11} m/s</b>. Its momentum is <b>${p11} kg·m/s</b>.`, ask: "What is the bowling ball's mass?",
+        hint: "p = mv. To find m, divide the momentum by the velocity.",
+        wrong: x => near(x, p11 * u11) ? "That is p × v. Since p = mv, m = p ÷ v." : near(x, u11 / p11) ? "That is v ÷ p. Flip it: m = p ÷ v." : "",
+        explain: `m = p ÷ v = ${p11} ÷ ${u11} = <b>${sig(m11)} kg</b>.`, tut: "mass" },
+      { id: "Q12", tag: "Compare · 1 of 1", topic: "Light and fast vs. heavy and slow", type: "mc", choices: ["The " + C12.a.n, "The " + C12.b.n, "They have the same momentum"], answer: C12.ans, given: `${C12.a.n} ${C12.a.m} kg@${C12.a.v}; ${C12.b.n} ${C12.b.m} kg@${C12.b.v}`,
+        scn: `A <b>${C12.a.m} kg ${C12.a.n}</b> moves at <b>${C12.a.v} m/s</b>. A <b>${C12.b.m.toLocaleString("en-US")} kg ${C12.b.n}</b> moves at <b>${C12.b.v} m/s</b>.`, ask: "Which one has more momentum?",
+        hint: "Don't judge by speed alone or mass alone. Find m × v for each one and compare.",
+        explain: `${C12.a.n}: ${C12.a.m} × ${C12.a.v} = ${sig(C12.pa)} kg·m/s. ${C12.b.n}: ${C12.b.m.toLocaleString("en-US")} × ${C12.b.v} = ${sig(C12.pb)} kg·m/s. ${C12.ans === "They have the same momentum" ? "They are equal: a small mass moving fast can match a big mass moving slowly." : C12.ans + " has more momentum."}`, tut: "compare" }
+    ];
+  }
+
+  /* Accept 250, 250 J, -37.5, −37.5, 1,200, 1.2e3, 1.2 x 10^3. Returns NaN if there is no number. */
+  function parseNum(raw) {
+    let s = String(raw).trim().replace(/[−–—]/g, "-").replace(/,(?=\d{3}(\D|$))/g, "").replace(/\s*[x×*]\s*10\s*\^?\s*\(?\s*(-?\d+)\)?/i, "e$1");
+    const mm = s.match(/^[-+]?\s*(\d+\.?\d*|\.\d+)(e[-+]?\d+)?/i);
+    return mm ? parseFloat(mm[0].replace(/\s+/g, "")) : NaN;
+  }
+
+  /* ---------- Schoology and other LMSs (SCORM 1.2) ----------
+     Inside a SCORM player the LMS gives us the student's ID and name, and receives the score. Elsewhere LMS is null and nothing changes. */
+  let LMS = (() => {
+    function find(w) {
+      for (let n = 0; w && n < 12; n++) {
+        try { if (w.API && typeof w.API.LMSInitialize === "function") return w.API; } catch (e) { return null; }
+        if (w.parent === w) break; w = w.parent;
+      }
+      return null;
+    }
+    let api = null;
+    try { api = find(window) || (window.opener ? find(window.opener) : null); } catch (e) { api = null; }
+    if (!api) return null;
+    try { if (String(api.LMSInitialize("")) !== "true") return null; } catch (e) { return null; }
+    const get = k => { try { const v = api.LMSGetValue(k); return v == null ? "" : String(v); } catch (e) { return ""; } };
+    const set = (k, v) => { try { return String(api.LMSSetValue(k, String(v))) === "true"; } catch (e) { return false; } };
+    const raw = get("cmi.core.student_name").trim(), parts = raw.split(",").map(x => x.trim()).filter(Boolean);
+    let done = false;
+    return {
+      id: get("cmi.core.student_id").trim(),
+      name: parts.length === 2 ? parts[1] + " " + parts[0] : (raw || "Student"),
+      saved: get("cmi.suspend_data"),
+      set, commit() { try { return String(api.LMSCommit("")) === "true"; } catch (e) { return false; } },
+      finish() { if (done) return; done = true; try { api.LMSCommit(""); api.LMSFinish(""); } catch (e) { /* page is closing */ } }
+    };
+  })();
+  let lmsText = "", sessionSec = 0;
+  const hms = t => String(Math.floor(t / 3600)).padStart(4, "0") + ":" + String(Math.floor(t / 60) % 60).padStart(2, "0") + ":" + String(t % 60).padStart(2, "0");
+  function lmsSaveText() {
+    let txt = JSON.stringify(S);
+    if (txt.length > 4000) {   // SCORM 1.2 keeps at most 4096 characters
+      const slim = JSON.parse(txt); Object.values(slim.q).forEach(st => { st.wrong = []; st.last = String(st.last).slice(0, 12); }); txt = JSON.stringify(slim);
+    }
+    return txt.length > 4096 ? "" : txt;
+  }
+  function lmsReport() {
+    if (!LMS || !S) return;
+    const done = doneCount(), pct = Math.round(100 * done / Q.length), all = done === Q.length;
+    if (all) S.turnedIn = true;
+    // Schoology posts the grade only once the package is marked completed, so that happens when the student turns in or finishes everything.
+    LMS.set("cmi.core.score.min", 0); LMS.set("cmi.core.score.max", 100); LMS.set("cmi.core.score.raw", pct);
+    LMS.set("cmi.core.lesson_status", S.turnedIn ? "completed" : "incomplete");
+    LMS.set("cmi.core.exit", "suspend");
+    const saveTxt = lmsSaveText(); if (saveTxt) LMS.set("cmi.suspend_data", saveTxt);
+    const ok = LMS.commit();
+    lmsText = !ok ? "Schoology didn't confirm your work was saved. Keep working; it will try again."
+      : S.turnedIn ? `Turned in to Schoology: ${done} of ${Q.length} correct (${pct}%).`
+      : `Saved in Schoology (${done} of ${Q.length} so far). Your grade posts when you turn it in from My report.`;
+    setSync(lmsText);
+  }
+  function lmsClose() {
+    if (!LMS) return;
+    if (S) { lmsReport(); LMS.set("cmi.core.session_time", hms(sessionSec)); }
+    LMS.finish();
+  }
+  window.addEventListener("pagehide", lmsClose);
+  window.addEventListener("beforeunload", lmsClose);
+
+
+
+  /* ---------- state ---------- */
+  let S = null, Q = [];
+  const ui = { msg: {}, tut: {}, draft: {} };
+  const blankQ = () => ({ attempts: 0, correct: false, firstTry: false, last: "", hint: false, help: false, sec: 0, wrong: [] });
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* works without storage */ } }
+  function restore() {
+    try { const d = JSON.parse(localStorage.getItem(KEY) || "null"); if (d && d.id && d.name && d.q && d.assignment === ASSIGNMENT) return d; } catch (e) { /* ignore */ }
+    return null;
+  }
+  function begin(id, name, period) {
+    S = { assignment: ASSIGNMENT, id, name, period, startedAt: Date.now(), finishedAt: null, cur: 0, totalSec: 0, q: {} };
+    Q = build(id); Q.forEach(q => { S.q[q.id] = blankQ(); }); save(); show(); touch();
+  }
+  function show() {
+    const on = !!S;
+    $("pStart").hidden = on; $("pBody").hidden = !on; $("pWho").hidden = !on;
+    if (on) { $("pName").textContent = LMS ? S.name + " · signed in through Schoology" : S.name + " · ID " + S.id + (S.period ? " · Block " + S.period : ""); $("pTime").textContent = clock(S.totalSec); renderAll(); }
+  }
+  const doneCount = () => Q.filter(q => S.q[q.id].correct).length;
+
+  /* ---------- student view ---------- */
+  function renderAll() { renderDots(); renderCard(); renderJump(); }
+  function renderJump() { $("pTitle").textContent = S ? `Momentum basics (${doneCount()} of ${Q.length} done)` : "Sign in to start"; }
+  function renderDots() {
+    $("pDots").innerHTML = Q.map((q, i) => {
+      const st = S.q[q.id], cls = st.correct ? "ok" : st.attempts ? "miss" : "";
+      const label = `Question ${i + 1}` + (st.correct ? ", correct" : st.attempts ? ", not correct yet" : "");
+      return `<li><button type="button" data-go="${i}" class="${cls}" aria-label="${label}" aria-current="${S.cur === i}">${i + 1}${st.correct ? (st.firstTry ? " ★" : " ✓") : ""}</button></li>`;
+    }).join("") + `<li><button type="button" data-go="${Q.length}" aria-current="${S.cur >= Q.length}">My report</button></li>`;
+  }
+  function renderCard(focus) {
+    const box = $("pCard");
+    if (S.cur >= Q.length) { renderReport(box); return; }
+    const q = Q[S.cur], st = S.q[q.id], msg = ui.msg[q.id] || "", lastQ = S.cur === Q.length - 1;
+    let h = `<div class="q-meta"><span>${q.tag}</span><span>Question ${S.cur + 1} of ${Q.length} · ${st.attempts} ${st.attempts === 1 ? "try" : "tries"}</span></div>`;
+    h += `<p class="q-scn">${q.scn}</p><p class="q-ask" id="qAsk">${q.ask}</p>`;
+    if (q.type === "mc") {
+      h += `<div class="choices" role="group" aria-labelledby="qAsk">` + q.choices.map(c => {
+        const right = st.correct && c === q.answer, wrong = st.wrong.includes(c);
+        return `<button type="button" data-choice="${esc(c)}" class="${right ? "right" : wrong ? "wrong" : ""}" ${st.correct || wrong ? "disabled" : ""}>${esc(c)}${right ? " ✓" : ""}</button>`;
+      }).join("") + `</div>`;
+    } else {
+      h += `<form class="ans" id="qForm" autocomplete="off"><label class="sr" for="qIn">Your answer in ${q.unit}</label>
+        <input id="qIn" type="text" value="${esc(st.correct ? st.last : (ui.draft[q.id] || ""))}" ${st.correct ? "disabled" : ""}>
+        <span class="unit">${q.unit}</span>${st.correct ? "" : `<button class="primary" type="submit">Check</button>`}</form>`;
+    }
+    h += `<p class="fb ${st.correct ? "good" : msg ? "bad" : ""}" role="status" aria-live="polite">${st.correct ? (st.firstTry ? "Correct on the first try." : "Correct.") : esc(msg)}</p>`;
+    if (st.correct) h += `<div class="explain">${q.explain}</div>`;
+    else if (st.hint) h += `<div class="hintbox"><b>Hint:</b> ${esc(q.hint)}</div>`;
+    if (ui.tut[q.id]) h += `<div class="tut">${TUT[q.tut]}</div>`;
+    h += `<div class="q-nav"><div class="grp"><button type="button" id="qHelp" aria-expanded="${!!ui.tut[q.id]}">${ui.tut[q.id] ? "Hide the worked example" : "Show a worked example"}</button>`;
+    h += `</div><div class="grp"><button type="button" id="qPrev" ${S.cur === 0 ? "disabled" : ""}>Back</button>
+      <button type="button" id="qNext" class="${st.correct ? "primary" : ""}">${st.correct ? (lastQ ? "See my report" : "Next question") : "Skip for now"}</button></div></div>`;
+    box.innerHTML = h;
+    if (focus === "next") $("qNext").focus();
+    else if (focus === "input" && $("qIn")) { $("qIn").focus(); $("qIn").select(); }
+  }
+
+  function check(q, raw) {
+    const st = S.q[q.id]; if (st.correct) return;
+    let ok, msg = "";
+    if (q.type === "mc") { ok = raw === q.answer; st.last = raw; if (!ok) { st.wrong.push(raw); msg = "Not quite. Try another choice."; } }
+    else {
+      const x = parseNum(raw); ui.draft[q.id] = raw;
+      if (isNaN(x)) { ui.msg[q.id] = "Type a number, like 0.025 or −12."; renderCard("input"); return; }
+      ok = near(x, q.answer); st.last = String(Number(x.toPrecision(6)));
+      if (!ok) msg = (q.wrong && q.wrong(x)) || "Not quite. Check your setup and try again.";
+    }
+    st.attempts++;
+    if (ok) {
+      st.correct = true; st.firstTry = st.attempts === 1; msg = "";
+      if (doneCount() === Q.length && !S.finishedAt) S.finishedAt = Date.now();
+    } else {
+      const misses = st.attempts;
+      if (misses >= HINT_AFTER) st.hint = true;
+      if (misses >= EXAMPLE_AFTER && !ui.tut[q.id]) { ui.tut[q.id] = true; st.help = true; msg += " A worked example is open below."; }
+    }
+    ui.msg[q.id] = msg; save(); touch(); renderDots(); renderJump(); renderCard(ok ? "next" : "input");
+  }
+
+  function rowsFor(rec) {
+    return rec.Q.map((q, i) => {
+      const st = rec.q[q.id];
+      return { student_id: rec.id, student: rec.name, block: rec.period, assignment: ASSIGNMENT, question: i + 1, topic: q.topic, given: q.given,
+        correct_answer: q.type === "mc" ? q.answer : r2(q.answer), last_answer: st.last, result: st.correct ? "correct" : st.attempts ? "incorrect" : "not attempted",
+        first_try: st.firstTry ? "yes" : "no", attempts: st.attempts, hint_shown: st.hint ? "yes" : "no", worked_example_opened: st.help ? "yes" : "no", seconds: st.sec };
+    });
+  }
+  function summaryFor(rec) {
+    const st = rec.Q.map(q => rec.q[q.id]), ok = st.filter(s => s.correct).length, tried = st.filter(s => s.attempts).length;
+    return { student_id: rec.id, student: rec.name, block: rec.period, assignment: ASSIGNMENT, status: ok === rec.Q.length ? "Complete" : tried ? "In progress" : "Not started",
+      correct: ok, first_try_correct: st.filter(s => s.firstTry).length, questions: rec.Q.length, total_attempts: st.reduce((a, s) => a + s.attempts, 0),
+      hints_shown: st.filter(s => s.hint).length, worked_examples_opened: st.filter(s => s.help).length,
+      active_minutes: Math.round(rec.totalSec / 6) / 10, started: rec.started, finished: rec.finished };
+  }
+  const liveRec = () => S ? { id: S.id, name: S.name, period: S.period, Q, q: S.q, totalSec: S.totalSec, started: stamp(S.startedAt), finished: S.finishedAt ? stamp(S.finishedAt) : "" } : null;
+  function toCsv(rows) {
+    if (!rows.length) return "";
+    const cols = Object.keys(rows[0]), cell = v => { const s = String(v == null ? "" : v); return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
+    return [cols.join(",")].concat(rows.map(r => cols.map(c => cell(r[c])).join(","))).join("\r\n");
+  }
+
+  function renderReport(box) {
+    const rec = liveRec(), sum = summaryFor(rec), rows = rowsFor(rec), all = sum.correct === Q.length;
+    let h = `<div class="q-meta"><span>${all ? "All done" : "Your progress so far"}</span><span>${esc(S.name)}</span></div>
+      <div class="sum"><div><b>${sum.correct} of ${Q.length}</b><span>correct</span></div><div><b>${sum.first_try_correct} of ${Q.length}</b><span>correct on the first try</span></div>
+      <div><b>${sum.total_attempts}</b><span>total tries</span></div><div><b id="rTime">${clock(S.totalSec)}</b><span>active time</span></div></div>
+      <div class="tbl"><table><tr><th>#</th><th>Topic</th><th>Your last answer</th><th>Result</th><th>Tries</th><th>Time</th></tr>` +
+      rows.map((r, i) => `<tr><td>${r.question}</td><td>${r.topic}</td><td>${r.last_answer === "" ? "" : esc(String(r.last_answer).replace("-", "−")) + (Q[i].unit ? " " + Q[i].unit : "")}</td>
+        <td><span class="pill ${r.result === "correct" ? "done" : r.result === "incorrect" ? "part" : "tag"}">${r.result}</span></td><td>${r.attempts}</td><td>${clock(r.seconds)}</td></tr>`).join("") + `</table></div>`;
+    if (!all) h += `<p class="fb">You still have ${Q.length - sum.correct} to finish. Pick a numbered question above to keep going.</p>`;
+    if (LMS) h += S.turnedIn
+      ? `<div class="turnin"><p class="fb good">Turned in. Schoology has ${sum.correct} of ${Q.length} (${Math.round(100 * sum.correct / Q.length)}%). If you fix more answers, your grade updates.</p></div>`
+      : `<div class="turnin"><p class="fb">Your grade goes into the Schoology gradebook when you turn in. You can still keep working after you turn in, and your grade updates.</p>
+         <button class="primary" type="button" id="rTurnIn">Turn in my work (${sum.correct} of ${Q.length})</button></div>`;
+    h += `<div class="bar-row"><button class="primary" type="button" id="rDown">Download my report (CSV)</button><button type="button" id="rCopy">Copy my report</button>
+      <span class="note" id="rNote" role="status" aria-live="polite"></span></div>
+      <p class="fb" id="rSync">${esc(syncText)}</p>
+      <label class="sr" for="rBox">Report text</label><textarea class="csvbox" id="rBox" readonly hidden></textarea>`;
+    box.innerHTML = h;
+  }
+
+  /* ---------- saving and copying files ---------- */
+  const inClaude = !!(window.claude && typeof window.claude.use === "function");
+  const dlReady = inClaude ? window.claude.use("downloads").catch(() => null) : Promise.resolve(null);
+  async function saveFile(filename, text, note, box) {
+    const fallback = why => { note.textContent = why + " The text is below, so you can copy it."; box.value = text; box.hidden = false; };
+    if (inClaude) {
+      const dl = await dlReady;
+      if (!dl) { fallback("Downloading isn't available in this view."); return; }
+      try { await dl.save({ filename, data: "﻿" + text }); note.textContent = "Saved " + filename + "."; }
+      catch (e) { if (e && e.code === "declined") note.textContent = "Download cancelled."; else fallback("The download didn't go through."); }
+      return;
+    }
+    try {
+      const url = URL.createObjectURL(new Blob(["﻿" + text], { type: "text/csv" })), a = document.createElement("a");
+      a.href = url; a.download = filename; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 2000);
+      note.textContent = "Saved " + filename + ".";
+    } catch (e) { fallback("The download didn't go through."); }
+  }
+  function copyText(text, note, box) {
+    const manual = () => { box.value = text; box.hidden = false; box.focus(); box.select(); note.textContent = "Press Ctrl+C (or ⌘C) to copy the selected text."; };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(() => { note.textContent = "Copied."; }, manual); else manual();
+  }
+  const fileName = s => s.replace(/[^a-z0-9]+/gi, "-").replace(/^-|-$/g, "").toLowerCase();
+
+  /* ---------- send results to the class Google Sheet ----------
+     The whole record is sent each time and the sheet replaces that student's rows, so a repeat or a retry never makes duplicates. */
+  let dirty = false, sending = false, sendTimer = 0;
+  let syncText = !REPORT_URL ? "Preview copy: results are not sent anywhere." : "";
+  function setSync(t) { if (LMS && lmsText) t = lmsText; syncText = t; $("pSync").textContent = t; if ($("rSync")) $("rSync").textContent = t; }
+  function payload() {
+    const rec = liveRec();
+    return JSON.stringify({ v: 1, summary: summaryFor(rec), detail: rowsFor(rec) });
+  }
+  function touch() { lmsReport(); if (!REPORT_URL || !S) return; dirty = true; clearTimeout(sendTimer); sendTimer = setTimeout(sync, 1500); }
+  async function sync() {
+    if (!REPORT_URL || !S || sending || !dirty) return;
+    sending = true; dirty = false;
+    try {
+      const res = await fetch(REPORT_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: payload() });
+      const j = await res.json(); if (!j || !j.ok) throw new Error((j && j.error) || "refused");
+      setSync("Sent to your teacher at " + stamp(Date.now()).slice(11) + ".");
+    } catch (e) { dirty = true; setSync("Not sent yet. It will try again while this page is open."); }
+    sending = false;
+  }
+  setInterval(() => { if (dirty) sync(); }, 20000);
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden && dirty && REPORT_URL && S && navigator.sendBeacon) { try { navigator.sendBeacon(REPORT_URL, new Blob([payload()], { type: "text/plain;charset=utf-8" })); } catch (e) { /* next visit sends it */ } }
+  });
+
+  /* ---------- events ---------- */
+  $("pStart").addEventListener("submit", e => {
+    e.preventDefault();
+    const id = $("pInId").value.replace(/\s+/g, "").toUpperCase(), n = $("pInName").value.replace(/\s+/g, " ").trim();
+    if (!ID_RULE.test(id)) { $("pErr").textContent = "Enter your school ID number. It's the number at the start of your school email."; $("pInId").focus(); return; }
+    if (!n) { $("pErr").textContent = "Enter your name."; $("pInName").focus(); return; }
+    $("pErr").textContent = ""; begin(id, n, $("pInPeriod").value.replace(/\s+/g, " ").trim());
+  });
+  let switchArmed = 0;
+  $("pSwitch").addEventListener("click", () => {
+    const b = $("pSwitch");
+    if (!switchArmed) { b.textContent = "Erase this work and switch?"; switchArmed = setTimeout(() => { switchArmed = 0; b.textContent = "Switch student"; }, 4000); return; }
+    clearTimeout(switchArmed); switchArmed = 0; b.textContent = "Switch student";
+    try { localStorage.removeItem(KEY); } catch (e) { /* ignore */ }
+    S = null; Q = []; ui.msg = {}; ui.tut = {}; ui.draft = {}; $("pInId").value = ""; $("pInName").value = ""; $("pInPeriod").value = ""; show(); renderJump(); $("pInId").focus();
+  });
+  $("pDots").addEventListener("click", e => { const b = e.target.closest("[data-go]"); if (!b) return; S.cur = +b.dataset.go; save(); renderDots(); renderCard(); });
+  $("pCard").addEventListener("submit", e => { e.preventDefault(); if (e.target.id === "qForm") check(Q[S.cur], $("qIn").value); });
+  $("pCard").addEventListener("input", e => { if (e.target.id === "qIn") ui.draft[Q[S.cur].id] = e.target.value; });
+  $("pCard").addEventListener("click", e => {
+    const t = e.target.closest("button"); if (!t) return;
+    const q = Q[S.cur];
+    if (t.dataset.choice) check(q, t.dataset.choice);
+    else if (t.id === "qHelp") { ui.tut[q.id] = !ui.tut[q.id]; if (ui.tut[q.id]) { S.q[q.id].help = true; save(); touch(); } renderCard(); $("qHelp").focus(); }
+    else if (t.id === "qPrev") { S.cur = Math.max(0, S.cur - 1); save(); renderDots(); renderCard(); }
+    else if (t.id === "qNext") { S.cur = Math.min(Q.length, S.cur + 1); save(); renderDots(); renderCard(); }
+    else if (t.id === "rTurnIn") { S.turnedIn = true; save(); lmsReport(); renderCard(); }
+    else if (t.id === "rDown") saveFile(fileName(ASSIGNMENT + " " + S.id) + ".csv", toCsv(rowsFor(liveRec())), $("rNote"), $("rBox"));
+    else if (t.id === "rCopy") copyText(toCsv(rowsFor(liveRec())), $("rNote"), $("rBox"));
+  });
+
+  /* ---------- active-time clock: runs only while the tab is visible and the student is doing something ---------- */
+  let lastAct = Date.now(), ticks = 0;
+  ["pointerdown", "keydown", "input", "wheel", "touchstart"].forEach(ev => document.addEventListener(ev, () => { lastAct = Date.now(); }, { passive: true }));
+  setInterval(() => {
+    if (!S || S.finishedAt || document.hidden || Date.now() - lastAct > IDLE_SEC * 1000) return;
+    S.totalSec++; sessionSec++;
+    if (S.cur < Q.length && !S.q[Q[S.cur].id].correct) S.q[Q[S.cur].id].sec++;
+    $("pTime").textContent = clock(S.totalSec); if ($("rTime")) $("rTime").textContent = clock(S.totalSec);
+    if (++ticks % 5 === 0) save();
+    if (ticks % 60 === 0) touch();
+  }, 1000);
+
+  /* ---------- start ---------- */
+  $("pSheetIn").innerHTML = SHEET.map(k => `<div class="tut">${TUT[k]}</div>`).join("");
+  let old = restore();
+  if (LMS) {
+    $("pSwitch").hidden = true;
+    let fromLms = null; try { fromLms = JSON.parse(LMS.saved || "null"); } catch (e) { fromLms = null; }
+    const mine = d => d && d.q && d.assignment === ASSIGNMENT && LMS.id && String(d.id) === LMS.id;
+    old = mine(fromLms) ? fromLms : mine(old) ? old : null;
+    if (!old && LMS.id) { begin(LMS.id, LMS.name, ""); old = S; }
+    else if (!LMS.id) LMS = null;
+  }
+  if (old) { S = old; if (LMS) S.name = LMS.name; Q = build(S.id); Q.forEach(q => { S.q[q.id] = Object.assign(blankQ(), S.q[q.id]); }); }
+  show(); renderJump(); setSync(syncText); if (S) touch();
+})();
+</script>
+</body>
+</html>
