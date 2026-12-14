@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Class Momentum Board</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@400;700;800&display=swap">
+<style>
+:root {
+  --bg: #f5f8fb; --panel: #fffdf6; --line: #d9d2bd; --ink: #1d2a3a; --soft: #4d5a6b;
+  --pcol: #7a4bb5; --good: #1f7a5c; --track: #8a94a3;
+  --font: "Nunito Sans", "Segoe UI", Roboto, Arial, sans-serif;
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+html, body { overflow-x: hidden; }
+body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--font); padding: 24px max(16px, 3vw) 32px; }
+header { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 24px; }
+h1 { margin: 0; font-size: clamp(28px, 4.2vw, 56px); line-height: 1.05; }
+.asg { font-size: clamp(16px, 1.8vw, 24px); color: var(--soft); font-weight: 700; }
+.rule { margin: 10px 0 18px; font-size: clamp(15px, 1.5vw, 21px); color: var(--soft); max-width: 70em; }
+.rule b { color: var(--pcol); }
+.lane { background: var(--panel); border: 1px solid var(--line); border-radius: 18px; padding: 14px 18px 12px; margin-bottom: 16px; }
+.lane-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 4px 20px; }
+.lane h2 { margin: 0; font-size: clamp(22px, 3vw, 40px); }
+.eq { font-size: clamp(16px, 2vw, 28px); font-weight: 800; color: var(--pcol); font-variant-numeric: tabular-nums; }
+.lane svg { display: block; width: 100%; height: auto; margin: 4px 0; }
+.stats { display: flex; flex-wrap: wrap; gap: 6px 22px; font-size: clamp(14px, 1.5vw, 20px); color: var(--soft); }
+.stats b { color: var(--ink); }
+.wheel { transform-box: fill-box; transform-origin: center; }
+.spin .wheel { animation: spin var(--spin, 1s) linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.cart { transition: transform 1.2s ease; }
+@media (prefers-reduced-motion: reduce) { .spin .wheel { animation: none; } .cart { transition: none; } }
+footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 20px; font-size: 15px; color: var(--soft); margin-top: 6px; }
+.err { background: #fdecea; border: 1px solid #f2b8b5; color: #7a1f1a; border-radius: 12px; padding: 12px 16px; font-size: 17px; margin-bottom: 16px; }
+.empty { font-size: 20px; color: var(--soft); padding: 30px 0; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Class momentum</h1>
+  <span class="asg" id="asg"></span>
+</header>
+<p class="rule">Each block is a cart. <b>m</b> = students working (1 kg each). <b>v</b> = average first-try right answers per student (m/s). So <b>p = m × v</b> = the block’s total first-try right answers. The flag is the finish line: everyone right on the first try.</p>
+<div id="err" class="err" hidden></div>
+<main id="lanes"><p class="empty">Loading…</p></main>
+<footer><span id="upd"></span><span>Updates every 20 seconds. Only students on the roster count. No names are shown.</span></footer>
+
+<script>
+(() => {
+  "use strict";
+  const REPORT_URL = "https://script.google.com/macros/s/AKfycbzdmTC1KKC1ozIOxuRas_ZuYNra6fHQxOHeehxPedPQa2nddXRzDYwGOThDQCJE9vw/exec";
+  const qs = new URLSearchParams(location.search);
+  const ASSIGNMENT = qs.get("a") || "Momentum Basics Self-Check";
+  const DEMO = qs.has("demo") || !REPORT_URL;
+  const EVERY = 20000;
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const COLORS = ["#2c66b8", "#c4561a", "#1f7a5c", "#7a4bb5", "#9a6b00", "#b8326b"];
+  $("asg").textContent = ASSIGNMENT + (DEMO ? " · demo numbers" : "");
+
+  function cartSvg(g, i, W) {
+    const n = g.students || 0, q = g.questions || 12, max = Math.max(1, n * q);
+    const m = g.started || 0, p = g.firstTry || 0, v = m ? p / m : 0;
+    const x0 = 16, cw = 120, run = W - 2 * x0 - cw - 40, x = run * Math.min(1, p / max);
+    const col = COLORS[i % COLORS.length];
+    const boxes = Math.min(m, 30); let cargo = "";
+    for (let k = 0; k < boxes; k++) { const c = k % 10, r = Math.floor(k / 10); cargo += `<rect x="${x0 + 6 + c * 11}" y="${56 - r * 11}" width="10" height="10" rx="2" fill="${r % 2 ? "#e0a93b" : "#c48a12"}" stroke="#7a560b" stroke-width=".8"/>`; }
+    const spin = v ? Math.max(0.15, 1.6 - v * 0.12).toFixed(2) + "s" : "1s";
+    const lines = v ? [0, 1, 2].map(k => `<line x1="${x0 - 12 - k * 5 - v * 3}" y1="${74 + k * 7}" x2="${x0 - 6 - k * 5}" y2="${74 + k * 7}" stroke="${col}" stroke-width="3" stroke-linecap="round" opacity="${0.7 - k * 0.2}"/>`).join("") : "";
+    const fx = W - x0 - 26;
+    return `<svg viewBox="0 0 ${W} 112" role="img" aria-label="${esc(g.block)}: ${Math.round(100 * p / max)} percent of the way to the finish.">
+      <line x1="${x0}" y1="104" x2="${W - x0}" y2="104" stroke="#8a94a3" stroke-width="4"/>
+      <line x1="${fx}" y1="30" x2="${fx}" y2="104" stroke="#1d2a3a" stroke-width="3"/>
+      <path d="M${fx},30 h24 v14 h-24 z" fill="#1d2a3a"/><path d="M${fx + 12},30 h12 v7 h-12 z M${fx},37 h12 v7 h-12 z" fill="#fff"/>
+      <g class="cart ${v ? "spin" : ""}" style="transform: translateX(${x}px); --spin:${spin}">
+        ${lines}${cargo}
+        <rect x="${x0}" y="68" width="${cw}" height="26" rx="6" fill="${col}"/>
+        <text x="${x0 + cw / 2}" y="86" font-size="15" font-weight="800" fill="#fff" text-anchor="middle" font-family="Nunito Sans, Arial, sans-serif">${m} kg</text>
+        <g class="wheel"><circle cx="${x0 + 24}" cy="98" r="9" fill="#1d2a3a"/><line x1="${x0 + 24}" y1="90" x2="${x0 + 24}" y2="106" stroke="#fff" stroke-width="2"/></g>
+        <g class="wheel"><circle cx="${x0 + cw - 24}" cy="98" r="9" fill="#1d2a3a"/><line x1="${x0 + cw - 24}" y1="90" x2="${x0 + cw - 24}" y2="106" stroke="#fff" stroke-width="2"/></g>
+      </g></svg>`;
+  }
+
+  let last = null;
+  function render(data) {
+    last = data;
+    const W = Math.max(320, Math.round(($("lanes").clientWidth - 40) / 1.15));
+    const blocks = (data.blocks || []).filter(g => g.students > 0);
+    if (!blocks.length) { $("lanes").innerHTML = `<p class="empty">No roster blocks found yet.</p>`; return; }
+    $("lanes").innerHTML = blocks.map((g, i) => {
+      const m = g.started || 0, p = g.firstTry || 0, v = m ? p / m : 0, q = g.questions || 12;
+      return `<section class="lane" aria-label="${esc(g.block)}">
+        <div class="lane-top"><h2>${esc(g.block)}</h2>
+          <span class="eq">p = ${m} kg × ${v.toFixed(1)} m/s = ${p} kg·m/s</span></div>
+        ${cartSvg(g, i, W)}
+        <div class="stats"><span><b>${m}</b> of ${g.students} started</span><span><b>${g.finished || 0}</b> finished</span>
+          <span><b>${Math.round(100 * p / Math.max(1, g.students * q))}%</b> of the way to the finish</span></div>
+      </section>`;
+    }).join("");
+    const t = data.updated ? new Date(data.updated) : new Date();
+    $("upd").textContent = "Updated " + t.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+  }
+
+  function showErr(msg) { $("err").hidden = !msg; $("err").textContent = msg || ""; }
+
+  function load() {
+    if (DEMO) { render(demo()); return; }
+    const cb = "board" + Date.now(), s = document.createElement("script");
+    let done = false;
+    const finish = () => { done = true; try { delete window[cb]; } catch (e) { window[cb] = undefined; } s.remove(); };
+    window[cb] = data => { finish(); if (data && data.error) { showErr(data.error); return; } showErr(""); render(data); };
+    s.onerror = () => { if (done) return; finish(); showErr("Can’t reach the class sheet. Check that the board code is added to your sheet’s script and the web app was redeployed as a new version."); };
+    setTimeout(() => { if (!done) { finish(); showErr("The class sheet is taking a while to answer. Trying again in 20 seconds."); } }, 15000);
+    s.src = REPORT_URL + "?assignment=" + encodeURIComponent(ASSIGNMENT) + "&callback=" + cb;
+    document.head.appendChild(s);
+  }
+
+  // demo numbers grow a little each refresh so the motion can be previewed
+  let tick = 0;
+  function demo() {
+    tick++;
+    const grow = (n, k) => Math.min(n, Math.round(n * Math.min(1, 0.25 + 0.12 * tick) * k));
+    const A = { block: "A Block", students: 22, questions: 12 }, B = { block: "B Block", students: 22, questions: 12 };
+    A.started = grow(22, 0.95); B.started = grow(22, 0.85);
+    A.firstTry = Math.round(A.started * Math.min(12, 3 + tick * 1.1) * 0.8); B.firstTry = Math.round(B.started * Math.min(12, 3 + tick * 1.0) * 0.85);
+    A.finished = Math.max(0, Math.round(A.started * (tick - 3) / 8)); B.finished = Math.max(0, Math.round(B.started * (tick - 4) / 8));
+    A.finished = Math.min(A.finished, A.started); B.finished = Math.min(B.finished, B.started);
+    return { assignment: ASSIGNMENT, updated: new Date().toISOString(), blocks: [A, B] };
+  }
+
+  load(); setInterval(load, DEMO ? 4000 : EVERY);
+  let rw = 0; window.addEventListener("resize", () => { const w = $("lanes").clientWidth; if (last && Math.abs(w - rw) > 8) { rw = w; render(last); } });
+})();
+</script>
+</body>
+</html>

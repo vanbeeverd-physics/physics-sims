@@ -25,6 +25,32 @@
 }
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
+/* ---------- game layer ---------- */
+.game { border: 1px solid var(--panel-line); border-radius: 12px; background: linear-gradient(var(--sky-top), var(--sky-bot)); padding: 10px 12px 8px; margin-bottom: 12px; }
+.game-top { display: flex; flex-wrap: wrap; gap: 4px 16px; align-items: baseline; justify-content: space-between; }
+.game-title { font-weight: 800; font-size: 15px; }
+.game-eq { font-weight: 800; font-size: 15px; color: var(--pcol); font-variant-numeric: tabular-nums; }
+.game-rule { margin: 2px 0 0; font-size: 13px; color: var(--ink-soft); }
+.game svg { display: block; width: 100%; height: auto; margin: 2px 0; }
+.game-bottom { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; justify-content: space-between; }
+.streak { font-weight: 800; font-size: 14px; }
+.streak .best { font-weight: 600; color: var(--ink-soft); }
+.boost { font-weight: 800; color: var(--kecol); font-size: 14px; animation: pop 1.4s ease both; }
+@keyframes pop { 0% { opacity: 0; transform: translateY(4px); } 15% { opacity: 1; transform: none; } 80% { opacity: 1; } 100% { opacity: .85; } }
+.badges { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0 0; padding: 0; list-style: none; }
+.badge { font-size: 12px; border-radius: 999px; padding: 2px 9px; border: 1px solid #cfd6df; color: #6b7686; background: #fff; }
+.badge.on { background: #fff2cc; border-color: #c48a12; color: #5c4000; font-weight: 700; }
+.wheel { transform-box: fill-box; transform-origin: center; }
+.spin .wheel { animation: spin var(--spin, 1s) linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .spin .wheel, .boost { animation: none; } }
+.boss { margin-top: 16px; border: 2px solid var(--pcol); border-radius: 12px; padding: 12px 14px; background: #f6f1fc; }
+.boss h3 { margin: 0 0 4px; font-size: 17px; color: var(--pcol); }
+.boss .bq { border-top: 1px solid #ddd2ee; padding-top: 10px; margin-top: 10px; }
+.boss .bq p { margin: 0 0 6px; }
+.boss form { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.boss input { width: 9em; font: inherit; padding: 6px 8px; border: 1px solid #b9b0c9; border-radius: 8px; }
+.boss .choices { display: flex; flex-wrap: wrap; gap: 8px; }
 html, body { overflow-x: hidden; }
 body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--font); font-size: 15px;
   padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 16px 28px; }
@@ -260,6 +286,7 @@ input[type=range] { width: 100%; accent-color: var(--ink); height: 26px; }
         <p class="fb bad" id="pErr" role="alert"></p>
       </form>
       <div id="pBody" hidden>
+        <div class="game" id="pGame" aria-label="Momentum cart game"></div>
         <ol class="dots" id="pDots" aria-label="Questions"></ol>
         <div class="qcard" id="pCard"></div>
         <details class="helpsheet" id="pSheet">
@@ -573,7 +600,98 @@ input[type=range] { width: 100%; accent-color: var(--ink); height: 26px; }
   const doneCount = () => Q.filter(q => S.q[q.id].correct).length;
 
   /* ---------- student view ---------- */
-  function renderAll() { renderDots(); renderCard(); renderJump(); }
+  function renderAll() { renderGame(); renderDots(); renderCard(); renderJump(); }
+
+  /* ---------- game layer: a cart that gains momentum (local only; never sent) ---------- */
+  const BADGES = [
+    { k: "change", name: "Change detector", how: "Questions 1 and 2 right on the first try", test: () => ft("Q1") && ft("Q2") },
+    { k: "dir", name: "Direction pro", how: "Questions 3 and 4 right on the first try", test: () => ft("Q3") && ft("Q4") },
+    { k: "rank", name: "Ranker", how: "Questions 5 and 6 right on the first try", test: () => ft("Q5") && ft("Q6") },
+    { k: "units", name: "Unit master", how: "The grams question right on the first try", test: () => ft("Q8") },
+    { k: "sign", name: "Sign keeper", how: "The westward question right on the first try", test: () => ft("Q9") },
+    { k: "streak", name: "Hot streak", how: "5 first-try answers in a row", test: () => (S.best || 0) >= 5 },
+    { k: "done", name: "Finisher", how: "Every question right", test: () => doneCount() === Q.length },
+    { k: "perfect", name: "Perfect run", how: "Every question right on the first try", test: () => Q.every(q => S.q[q.id].firstTry) },
+    { k: "boss", name: "Boss beaten", how: "All 3 bonus problems right", test: () => doneCount() === Q.length && bossList().every(b => bossSt(b).ok) }];
+  const ft = id => !!(S.q[id] && S.q[id].firstTry);
+  function cartStats() {
+    const m = 1 + Q.filter(q => S.q[q.id].correct).length, v = Q.filter(q => S.q[q.id].firstTry).length;
+    return { m, v, p: m * v, pmax: (1 + Q.length) * Q.length };
+  }
+  function cartSvg(c, W) {
+    const x0 = 18, cw = 74, run = W - 2 * x0 - cw - 30, x = x0 + run * (c.pmax ? c.p / c.pmax : 0);
+    const boxes = Math.min(c.m - 1, 12); let cargo = "";
+    for (let i = 0; i < boxes; i++) { const col = i % 6, row = Math.floor(i / 6); cargo += `<rect x="${x + 6 + col * 10.5}" y="${44 - row * 10}" width="9.5" height="9" rx="1.5" fill="${row ? "#e0a93b" : "#c48a12"}" stroke="#7a560b" stroke-width=".8"/>`; }
+    const lines = c.v ? [0, 1, 2].map(i => `<line x1="${x - 10 - i * 4 - c.v * 2}" y1="${58 + i * 6}" x2="${x - 6 - i * 4}" y2="${58 + i * 6}" stroke="#7a4bb5" stroke-width="2" stroke-linecap="round" opacity="${0.75 - i * 0.2}"/>`).join("") : "";
+    const spin = c.v ? Math.max(0.15, 1.6 - c.v * 0.12).toFixed(2) + "s" : "1s";
+    return `<svg viewBox="0 0 ${W} 92" role="img" aria-label="Your cart: ${c.m} kilograms at ${c.v} meters per second, momentum ${c.p} kilogram meters per second.">
+      <line x1="${x0}" y1="84" x2="${W - x0}" y2="84" stroke="#8a94a3" stroke-width="3"/>
+      <line x1="${W - x0 - 22}" y1="24" x2="${W - x0 - 22}" y2="84" stroke="#1d2a3a" stroke-width="2"/>
+      <path d="M${W - x0 - 22},24 h18 v10 h-18 z" fill="#1d2a3a"/><path d="M${W - x0 - 13},24 h9 v5 h-9 z M${W - x0 - 22},29 h9 v5 h-9 z" fill="#fff"/>
+      ${lines}
+      <g class="${c.v ? "spin" : ""}" style="--spin:${spin}">
+        ${cargo}
+        <rect x="${x}" y="54" width="${cw}" height="20" rx="4" fill="#2c66b8"/>
+        <text x="${x + cw / 2}" y="68" font-size="11" font-weight="700" fill="#fff" text-anchor="middle" font-family="Nunito Sans, Arial, sans-serif">${c.m} kg</text>
+        <g class="wheel"><circle cx="${x + 16}" cy="77" r="7" fill="#1d2a3a"/><line x1="${x + 16}" y1="71" x2="${x + 16}" y2="83" stroke="#fff" stroke-width="1.5"/></g>
+        <g class="wheel"><circle cx="${x + cw - 16}" cy="77" r="7" fill="#1d2a3a"/><line x1="${x + cw - 16}" y1="71" x2="${x + cw - 16}" y2="83" stroke="#fff" stroke-width="1.5"/></g>
+      </g></svg>`;
+  }
+  function renderGame() {
+    const box = $("pGame"); if (!box || !S) return;
+    const c = cartStats(), earned = BADGES.filter(b => b.test());
+    box.innerHTML = `<div class="game-top"><span class="game-title">Momentum cart</span>
+        <span class="game-eq">p = m × v = ${c.m} kg × ${c.v} m/s = ${c.p} kg·m/s</span></div>
+      <p class="game-rule">Every right answer loads 1 kg of cargo. Every right answer on the <b>first try</b> also adds 1 m/s.${c.v ? "" : " A cart at rest has zero momentum, however heavy it is."}</p>
+      ${cartSvg(c, Math.max(300, Math.round(((box.clientWidth || 620) - 26) / 1.3)))}
+      <div class="game-bottom"><span class="streak">First-try streak: ${S.streak || 0} <span class="best">(best ${S.best || 0})</span></span>
+        <span class="boost" role="status" aria-live="polite">${esc(ui.boost || "")}</span></div>
+      <ul class="badges" aria-label="Badges: ${earned.length} of ${BADGES.length} earned">${BADGES.map(b => `<li class="badge ${b.test() ? "on" : ""}" title="${esc(b.how)}">${b.test() ? "★ " : ""}${esc(b.name)}</li>`).join("")}</ul>`;
+  }
+
+  let gameW = 0; window.addEventListener("resize", () => { const w = $("pGame") ? $("pGame").clientWidth : 0; if (S && w && Math.abs(w - gameW) > 8) { gameW = w; renderGame(); } });
+
+  /* ---------- bonus round: unlocked when every question is right; not graded and never sent ---------- */
+  let BOSS = [];
+  function bossList() { if (!BOSS.length || BOSS.sid !== S.id) { BOSS = buildBoss(S.id); BOSS.sid = S.id; } return BOSS; }
+  function buildBoss(id) {
+    const r = rngFrom(hash(ASSIGNMENT + "|boss|" + norm(id))), pk = a => a[Math.floor(r() * a.length)];
+    const tv = pk([30, 45, 60]), sv = r2(0.06 * tv / 0.45);
+    const m1 = pk([2, 3, 4]), u1 = pk([2, 3]), m2 = pk([1, 2, 5]), u2 = pk([2, 3, 4]), tot = r2(m1 * u1 - m2 * u2);
+    const P = pk([[1, 8, 4, 2], [2, 6, 6, 2], [3, 4, 12, 1]]), keX = r2(0.5 * P[0] * P[1] * P[1]), keY = r2(0.5 * P[2] * P[3] * P[3]);
+    return [
+      { id: "B1", type: "num", unit: "m/s", answer: sv, text: `A 0.06 kg tennis ball flies at <b>${tv} m/s</b>. How fast must a 0.45 kg soccer ball roll to have the <b>same momentum</b>?`,
+        explain: `Tennis ball: p = 0.06 × ${tv} = ${sig(r2(0.06 * tv))} kg·m/s. Soccer ball: v = p ÷ m = ${sig(r2(0.06 * tv))} ÷ 0.45 = <b>${sig(sv)} m/s</b>.` },
+      { id: "B2", type: "num", unit: "kg·m/s", answer: tot, text: `Take east as positive. A <b>${m1} kg</b> cart rolls <b>east</b> at ${u1} m/s and a <b>${m2} kg</b> cart rolls <b>west</b> at ${u2} m/s. What is their <b>total</b> momentum? Include the sign.`,
+        explain: `East cart: +${m1 * u1}. West cart: −${m2 * u2}. Total = ${m1 * u1} − ${m2 * u2} = <b>${sig(tot)} kg·m/s</b>${tot < 0 ? " (pointing west)" : tot > 0 ? " (pointing east)" : ""}.` },
+      { id: "B3", type: "mc", choices: [`The ${P[0]} kg cart`, `The ${P[2]} kg cart`, "They have the same kinetic energy"], answer: `The ${P[0]} kg cart`,
+        text: `A ${P[0]} kg cart moves at ${P[1]} m/s. A ${P[2]} kg cart moves at ${P[3]} m/s. They have the <b>same momentum</b> (${P[0] * P[1]} kg·m/s). Which has <b>more kinetic energy</b>?`,
+        explain: `KE = ½mv². ${P[0]} kg cart: ½ × ${P[0]} × ${P[1]}² = ${sig(keX)} J. ${P[2]} kg cart: ½ × ${P[2]} × ${P[3]}² = ${sig(keY)} J. Same momentum, but the faster one has more kinetic energy because speed is squared.` }];
+  }
+  function bossSt(b) { S.boss = S.boss || {}; return S.boss[b.id] = S.boss[b.id] || { ok: false, tries: 0, last: "", wrong: [], msg: "" }; }
+  function bossHtml() {
+    bossList();
+    const won = BOSS.every(b => bossSt(b).ok);
+    return `<section class="boss" aria-labelledby="bossT"><h3 id="bossT">Bonus round: boss problems</h3>
+      <p>${won ? "Boss beaten! All three bonus problems are right." : "You finished every question, so the bonus round is open. These don't count toward your grade."}</p>` +
+      BOSS.map(b => {
+        const st = bossSt(b);
+        let h = `<div class="bq"><p><b>${b.id.replace("B", "Bonus ")}.</b> ${b.text}</p>`;
+        if (b.type === "mc") h += `<div class="choices">` + b.choices.map(c => `<button type="button" data-boss="${b.id}" data-bchoice="${esc(c)}" class="${st.ok && c === b.answer ? "right" : st.wrong.includes(c) ? "wrong" : ""}" ${st.ok || st.wrong.includes(c) ? "disabled" : ""}>${esc(c)}</button>`).join("") + `</div>`;
+        else h += `<form data-bossform="${b.id}" autocomplete="off"><label class="sr" for="bIn${b.id}">Answer in ${b.unit}</label><input id="bIn${b.id}" type="text" value="${esc(st.last)}" ${st.ok ? "disabled" : ""}> <span class="unit">${b.unit}</span>${st.ok ? "" : ` <button class="primary" type="submit">Check</button>`}</form>`;
+        h += `<p class="fb ${st.ok ? "good" : st.msg ? "bad" : ""}" role="status" aria-live="polite">${st.ok ? "Correct." : esc(st.msg)}</p>`;
+        if (st.ok || st.tries >= 3) h += `<div class="explain">${b.explain}</div>`;
+        return h + `</div>`;
+      }).join("") + `</section>`;
+  }
+  function bossCheck(id, raw) {
+    const b = bossList().find(x => x.id === id), st = bossSt(b); if (st.ok) return;
+    let ok;
+    if (b.type === "mc") { ok = raw === b.answer; if (!ok) st.wrong.push(raw); }
+    else { const x = parseNum(raw); st.last = raw; if (isNaN(x)) { st.msg = "Type a number."; save(); renderCard(); return; } ok = near(x, b.answer); }
+    st.tries++; st.ok = ok; st.msg = ok ? "" : st.tries >= 3 ? "Not quite. The worked answer is below." : "Not quite. Try again.";
+    save(); renderGame(); renderCard();
+  }
   function renderJump() { $("pTitle").textContent = S ? `Momentum basics (${doneCount()} of ${Q.length} done)` : "Sign in to start"; }
   function renderDots() {
     $("pDots").innerHTML = Q.map((q, i) => {
@@ -623,13 +741,16 @@ input[type=range] { width: 100%; accent-color: var(--ink); height: 26px; }
     st.attempts++;
     if (ok) {
       st.correct = true; st.firstTry = st.attempts === 1; msg = "";
+      S.streak = st.firstTry ? (S.streak || 0) + 1 : 0; S.best = Math.max(S.best || 0, S.streak);
+      ui.boost = st.firstTry ? `+1 kg cargo and +1 m/s${S.streak >= 3 ? " · streak " + S.streak + "!" : ""}` : "+1 kg cargo";
       if (doneCount() === Q.length && !S.finishedAt) S.finishedAt = Date.now();
     } else {
+      S.streak = 0; ui.boost = "";
       const misses = st.attempts;
       if (misses >= HINT_AFTER) st.hint = true;
       if (misses >= EXAMPLE_AFTER && !ui.tut[q.id]) { ui.tut[q.id] = true; st.help = true; msg += " A worked example is open below."; }
     }
-    ui.msg[q.id] = msg; save(); touch(); renderDots(); renderJump(); renderCard(ok ? "next" : "input");
+    ui.msg[q.id] = msg; save(); touch(); renderGame(); renderDots(); renderJump(); renderCard(ok ? "next" : "input");
   }
 
   function rowsFor(rec) {
@@ -662,7 +783,8 @@ input[type=range] { width: 100%; accent-color: var(--ink); height: 26px; }
       <div class="tbl"><table><tr><th>#</th><th>Topic</th><th>Your last answer</th><th>Result</th><th>Tries</th><th>Time</th></tr>` +
       rows.map((r, i) => `<tr><td>${r.question}</td><td>${r.topic}</td><td>${r.last_answer === "" ? "" : esc(String(r.last_answer).replace("-", "−")) + (Q[i].unit ? " " + Q[i].unit : "")}</td>
         <td><span class="pill ${r.result === "correct" ? "done" : r.result === "incorrect" ? "part" : "tag"}">${r.result}</span></td><td>${r.attempts}</td><td>${clock(r.seconds)}</td></tr>`).join("") + `</table></div>`;
-    if (!all) h += `<p class="fb">You still have ${Q.length - sum.correct} to finish. Pick a numbered question above to keep going.</p>`;
+    if (!all) h += `<p class="fb">You still have ${Q.length - sum.correct} to finish. Pick a numbered question above to keep going. The bonus round opens when every question is right.</p>`;
+    else h += bossHtml();
     if (LMS) h += S.turnedIn
       ? `<div class="turnin"><p class="fb good">Turned in. Schoology has ${sum.correct} of ${Q.length} (${Math.round(100 * sum.correct / Q.length)}%). If you fix more answers, your grade updates.</p></div>`
       : `<div class="turnin"><p class="fb">Your grade goes into the Schoology gradebook when you turn in. You can still keep working after you turn in, and your grade updates.</p>
@@ -740,10 +862,11 @@ input[type=range] { width: 100%; accent-color: var(--ink); height: 26px; }
     S = null; Q = []; ui.msg = {}; ui.tut = {}; ui.draft = {}; $("pInId").value = ""; $("pInName").value = ""; $("pInPeriod").value = ""; show(); renderJump(); $("pInId").focus();
   });
   $("pDots").addEventListener("click", e => { const b = e.target.closest("[data-go]"); if (!b) return; S.cur = +b.dataset.go; save(); renderDots(); renderCard(); });
-  $("pCard").addEventListener("submit", e => { e.preventDefault(); if (e.target.id === "qForm") check(Q[S.cur], $("qIn").value); });
+  $("pCard").addEventListener("submit", e => { e.preventDefault(); if (e.target.id === "qForm") check(Q[S.cur], $("qIn").value); else if (e.target.dataset.bossform) { const id = e.target.dataset.bossform; bossCheck(id, $("bIn" + id).value); } });
   $("pCard").addEventListener("input", e => { if (e.target.id === "qIn") ui.draft[Q[S.cur].id] = e.target.value; });
   $("pCard").addEventListener("click", e => {
     const t = e.target.closest("button"); if (!t) return;
+    if (t.dataset.boss) { bossCheck(t.dataset.boss, t.dataset.bchoice); return; }
     const q = Q[S.cur];
     if (t.dataset.choice) check(q, t.dataset.choice);
     else if (t.id === "qHelp") { ui.tut[q.id] = !ui.tut[q.id]; if (ui.tut[q.id]) { S.q[q.id].help = true; save(); touch(); } renderCard(); $("qHelp").focus(); }
