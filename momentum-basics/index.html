@@ -349,6 +349,10 @@ input[type=range] { width: 100%; accent-color: var(--ink); height: 26px; }
       <p>A: 2 kg at 6 m/s. &nbsp; B: 5 kg at 2 m/s. &nbsp; C: 3 kg at 3 m/s.</p>
       <p>Multiply mass × velocity for each: A = 12, B = 10, C = 9 kg·m/s.</p>
       <p>Greatest to least: <b>A > B > C</b>. The heaviest object (B) is not the winner, and neither is the slowest guess. You have to multiply.</p>`,
+    mag: `<h3>Worked example: ranking by magnitude</h3>
+      <p>East is positive. A: 2 kg east at 3 m/s. &nbsp; B: 2 kg west at 4 m/s. &nbsp; C: 1 kg east at 3 m/s.</p>
+      <p>With signs: A = +6, B = −8, C = +3 kg·m/s. Magnitudes (size only): A = 6, B = 8, C = 3.</p>
+      <p>Greatest to least: <b>B > A > C</b>. B has the biggest momentum even though its sign is negative: the minus sign only says it moves west.</p>`,
     p: `<h3>Worked example: momentum</h3>
       <p>A 1200 kg car drives at 15 m/s.</p>
       <p>p = mv = 1200 kg × 15 m/s = <b>18,000 kg·m/s</b>.</p>`,
@@ -401,7 +405,7 @@ input[type=range] { width: 100%; accent-color: var(--ink); height: 26px; }
       <p>A 5 g glass marble at 3 m/s: p = 0.015 kg·m/s, KE = ½ × 0.005 × 3² = 0.0225 J.</p>
       <p>Same momentum, but the <b>lighter, faster</b> marble has 3× the kinetic energy, because speed is squared in KE.</p>`
   };
-  const SHEET = ["change", "dir", "rank", "p", "grams", "neg", "solve", "mass", "compare"];
+  const SHEET = ["change", "dir", "rank", "mag", "p", "grams", "neg", "solve", "mass", "compare"];
 
   function build(id) {
     const r = rngFrom(hash(ASSIGNMENT + "|" + norm(id)));
@@ -458,6 +462,30 @@ input[type=range] { width: 100%; accent-color: var(--ink); height: 26px; }
       [{ n: "car", m: 1500, v: 20 }, { n: "truck", m: 9000, v: 5 }]];
     const pr = pick(r, PAIRS), C12 = { a: pr[0], b: pr[1], pa: r2(pr[0].m * pr[0].v), pb: r2(pr[1].m * pr[1].v) };
     C12.ans = near(C12.pa, C12.pb) ? "They have the same momentum" : C12.pa > C12.pb ? "The " + C12.a.n : "The " + C12.b.n;
+    // 13: rank by magnitude when directions differ (a big westward momentum beats a small eastward one)
+    const rm = rngFrom(hash(ASSIGNMENT + "|mag|" + norm(id))), pm = a => a[Math.floor(rm() * a.length)], L4 = ["A", "B", "C", "D"];
+    let M13 = null;
+    for (let t = 0; t < 500 && !M13; t++) {
+      const dirs = shuffle(rm, ["east", "east", "west", "west"]);
+      const objs = dirs.map(d => ({ m: pm([1, 2, 3, 4, 5]), v: pm([1, 2, 3, 4]), d }));
+      objs.forEach(o => { o.p = o.m * o.v * (o.d === "east" ? 1 : -1); o.mag = Math.abs(o.p); });
+      const mags = objs.map(o => o.mag);
+      if (new Set(mags).size < 4) continue;
+      const big = objs[mags.indexOf(Math.max(...mags))];
+      if (big.d !== "west") continue;
+      const E = objs.filter(o => o.d === "east"), Wd = objs.filter(o => o.d === "west");
+      if (!E.some(e => Wd.some(w => e.mag > w.mag))) continue; // so "west first" is not a shortcut
+      const ord = key => [0, 1, 2, 3].sort((a, b) => key(b) - key(a)).map(i => L4[i]).join(" > ");
+      const right = ord(i => objs[i].mag), signed = ord(i => objs[i].p), byM = ord(i => objs[i].m + i * 1e-3), rev = right.split(" > ").reverse().join(" > ");
+      if (signed === right) continue;
+      const opts = [right];
+      [signed, rev, byM].forEach(o => { if (!opts.includes(o)) opts.push(o); });
+      while (opts.length < 4) { const o = shuffle(rm, L4).join(" > "); if (!opts.includes(o)) opts.push(o); }
+      M13 = { objs, right, signed, opts: shuffle(rm, opts) };
+    }
+    const box4 = (o, i) => `<span style="display:inline-block;border:2px solid #555;border-radius:8px;background:#fff;padding:6px 10px;margin:4px 10px 4px 0;font-weight:800">${L4[i]}: ${o.m} kg <span style="color:${o.d === "east" ? "#2c66b8" : "#c4561a"}">${o.d === "east" ? "→" : "←"} ${o.v} m/s ${o.d}</span></span>`;
+    const pStr = o => (o.p < 0 ? "−" : "+") + o.mag;
+    const bigW = M13.objs.find(o => o.mag === Math.max(...M13.objs.map(x => x.mag))), bigE = M13.objs.filter(o => o.d === "east").sort((a, b) => b.mag - a.mag)[0];
     return [
       { id: "Q1", tag: "Is momentum changing? · 1 of 2", topic: "Momentum changing", type: "mc", choices: CH, answer: mo[0].a, given: `${v1} ${d1}, ${mo[0].k}`,
         scn: `A ${v1} is moving <b>${d1}</b> and <b>${mo[0].k}</b>.`, ask: "The momentum of the " + v1 + " is…",
@@ -471,13 +499,19 @@ input[type=range] { width: 100%; accent-color: var(--ink); height: 26px; }
       { id: "Q4", tag: "Direction of momentum · 2 of 2", topic: "Direction of momentum", type: "mc", choices: ["east", "west", "impossible to tell"], answer: "impossible to tell", given: `${v4} ${mo4}, no direction`,
         scn: `A ${v4} is <b>${mo4}</b>.`, ask: `The direction of the ${v4}'s momentum vector is…`,
         hint: "Momentum points the way the object moves. Does the question say which way it moves?", explain: "Momentum points the way the object moves, but the question never says which way that is. Speeding up or slowing down alone doesn't tell you a direction.", tut: "dir" },
-      { id: "Q5", tag: "Ranking · 1 of 2", topic: "Rank momentum (same speed)", type: "mc", choices: R5.opts, answer: R5.right, given: R5o.map(o => o.m + "kg@" + o.v).join(", "),
+      { id: "Q5", tag: "Ranking · 1 of 3", topic: "Rank momentum (same speed)", type: "mc", choices: R5.opts, answer: R5.right, given: R5o.map(o => o.m + "kg@" + o.v).join(", "),
         scn: `Three objects all move to the right:<br>${R5o.map(box).join("")}`, ask: "Rank them by momentum, from greatest to least.",
         hint: "Find mass × velocity for each one. When the speeds are the same, what decides the momentum?", explain: `p = mv: ${R5o.map((o, i) => "ABC"[i] + " = " + R5.P[i]).join(", ")} kg·m/s. Same speed, so the most massive object has the most momentum: <b>${R5.right}</b>.`, tut: "rank" },
-      { id: "Q6", tag: "Ranking · 2 of 2", topic: "Rank momentum (mass and speed differ)", type: "mc", choices: R6.opts, answer: R6.right, given: R6o.map(o => o.m + "kg@" + o.v).join(", "),
+      { id: "Q6", tag: "Ranking · 2 of 3", topic: "Rank momentum (mass and speed differ)", type: "mc", choices: R6.opts, answer: R6.right, given: R6o.map(o => o.m + "kg@" + o.v).join(", "),
         scn: `Three objects all move to the right:<br>${R6o.map(box).join("")}`, ask: "Rank them by momentum, from greatest to least.",
         hint: "Multiply mass × velocity for each object, then compare the three products. Don't rank by mass alone or speed alone.",
         explain: `p = mv: ${R6o.map((o, i) => "ABC"[i] + " = " + o.m + " × " + o.v + " = " + R6.P[i]).join(", ")} kg·m/s. Greatest to least: <b>${R6.right}</b>.`, tut: "rank" },
+      { id: "Q13", tag: "Ranking · 3 of 3", topic: "Rank by magnitude (directions differ)", type: "mc", choices: M13.opts, answer: M13.right,
+        given: M13.objs.map(o => o.m + "kg@" + o.v + o.d[0]).join(", "),
+        scn: `Take east as positive. Four carts are moving:<br>${M13.objs.map(box4).join("")}`, ask: "Rank them by the <b>size (magnitude)</b> of their momentum, from greatest to least.",
+        hint: "Find m × v for each cart and give it a sign for its direction. The magnitude is the number without the sign: a minus sign tells you the direction, not that it is smaller.",
+        wrong: c => c === M13.signed ? `That ranks the signed values, so west came out as “less.” Magnitude is size only: ${pStr(bigW)} kg·m/s is a bigger momentum than ${pStr(bigE)} kg·m/s.` : "",
+        explain: `With signs: ${M13.objs.map((o, i) => L4[i] + " = " + pStr(o)).join(", ")} kg·m/s. Magnitudes: ${M13.objs.map((o, i) => L4[i] + " = " + o.mag).join(", ")}. Greatest to least: <b>${M13.right}</b>. The minus sign means west, not smaller.`, tut: "mag" },
       { id: "Q7", tag: "Calculate · 1 of 5", topic: "Momentum p = mv", type: "num", unit: "kg·m/s", answer: p7, given: `m=${m7} kg; v=${u7} m/s`,
         scn: `${m7 === 800 ? "An" : "A"} <b>${m7.toLocaleString("en-US")} kg</b> car drives at <b>${u7} m/s</b>.`, ask: "What is the car's momentum?",
         hint: "Momentum = mass × velocity.",
@@ -606,7 +640,7 @@ input[type=range] { width: 100%; accent-color: var(--ink); height: 26px; }
   const BADGES = [
     { k: "change", name: "Change detector", how: "Questions 1 and 2 right on the first try", test: () => ft("Q1") && ft("Q2") },
     { k: "dir", name: "Direction pro", how: "Questions 3 and 4 right on the first try", test: () => ft("Q3") && ft("Q4") },
-    { k: "rank", name: "Ranker", how: "Questions 5 and 6 right on the first try", test: () => ft("Q5") && ft("Q6") },
+    { k: "rank", name: "Ranker", how: "All three ranking questions right on the first try", test: () => ft("Q5") && ft("Q6") && ft("Q13") },
     { k: "units", name: "Unit master", how: "The grams question right on the first try", test: () => ft("Q8") },
     { k: "sign", name: "Sign keeper", how: "The westward question right on the first try", test: () => ft("Q9") },
     { k: "streak", name: "Hot streak", how: "5 first-try answers in a row", test: () => (S.best || 0) >= 5 },
@@ -731,7 +765,7 @@ input[type=range] { width: 100%; accent-color: var(--ink); height: 26px; }
   function check(q, raw) {
     const st = S.q[q.id]; if (st.correct) return;
     let ok, msg = "";
-    if (q.type === "mc") { ok = raw === q.answer; st.last = raw; if (!ok) { st.wrong.push(raw); msg = "Not quite. Try another choice."; } }
+    if (q.type === "mc") { ok = raw === q.answer; st.last = raw; if (!ok) { st.wrong.push(raw); msg = (q.wrong && q.wrong(raw)) || "Not quite. Try another choice."; } }
     else {
       const x = parseNum(raw); ui.draft[q.id] = raw;
       if (isNaN(x)) { ui.msg[q.id] = "Type a number, like 0.025 or −12."; renderCard("input"); return; }
@@ -845,11 +879,17 @@ input[type=range] { width: 100%; accent-color: var(--ink); height: 26px; }
     if (document.hidden && dirty && REPORT_URL && S && navigator.sendBeacon) { try { navigator.sendBeacon(REPORT_URL, new Blob([payload()], { type: "text/plain;charset=utf-8" })); } catch (e) { /* next visit sends it */ } }
   });
 
+  /* ---------- forms work even where form submission is blocked (an embedded preview) ---------- */
+  const fireSubmit = f => f.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }));
+  document.addEventListener("click", e => { const b = e.target.closest('button[type="submit"]'), f = b && b.closest("form"); if (!f) return; e.preventDefault(); fireSubmit(f); }, true);
+  document.addEventListener("keydown", e => { if (e.key !== "Enter" || e.isComposing) return; const t = e.target; if (!t.matches || !t.matches("form input")) return; e.preventDefault(); fireSubmit(t.closest("form")); }, true);
+
   /* ---------- events ---------- */
   $("pStart").addEventListener("submit", e => {
     e.preventDefault();
     const id = $("pInId").value.replace(/\s+/g, "").toUpperCase(), n = $("pInName").value.replace(/\s+/g, " ").trim();
-    if (!ID_RULE.test(id)) { $("pErr").textContent = "Enter your school ID number. It's the number at the start of your school email."; $("pInId").focus(); return; }
+    if (!(REPORT_URL ? ID_RULE.test(id) : /^\d{1,10}$/.test(id))) {  // the preview copy takes any number
+     $("pErr").textContent = "Enter your school ID number. It's the number at the start of your school email."; $("pInId").focus(); return; }
     if (!n) { $("pErr").textContent = "Enter your name."; $("pInName").focus(); return; }
     $("pErr").textContent = ""; begin(id, n, $("pInPeriod").value.replace(/\s+/g, " ").trim());
   });

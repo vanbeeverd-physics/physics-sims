@@ -1317,6 +1317,11 @@ input[type=range] { width: 100%; accent-color: var(--ink); height: 26px; }
     if (document.hidden && dirty && REPORT_URL && S && navigator.sendBeacon) { try { navigator.sendBeacon(REPORT_URL, new Blob([payload()], { type: "text/plain;charset=utf-8" })); } catch (e) { /* next visit sends it */ } }
   });
 
+  /* ---------- forms work even where form submission is blocked (an embedded preview) ---------- */
+  const fireSubmit = f => f.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }));
+  document.addEventListener("click", e => { const b = e.target.closest('button[type="submit"]'), f = b && b.closest("form"); if (!f) return; e.preventDefault(); fireSubmit(f); }, true);
+  document.addEventListener("keydown", e => { if (e.key !== "Enter" || e.isComposing) return; const t = e.target; if (!t.matches || !t.matches("form input")) return; e.preventDefault(); fireSubmit(t.closest("form")); }, true);
+
   /* ---------- events ---------- */
   $("pStart").addEventListener("submit", e => {
     e.preventDefault();
