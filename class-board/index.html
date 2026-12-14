@@ -114,7 +114,7 @@ footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6p
     window[cb] = data => { finish(); if (data && data.error) { showErr(data.error); return; } showErr(""); render(data); };
     s.onerror = () => { if (done) return; finish(); showErr("Can’t reach the class sheet. Check that the board code is added to your sheet’s script and the web app was redeployed as a new version."); };
     setTimeout(() => { if (!done) { finish(); showErr("The class sheet is taking a while to answer. Trying again in 20 seconds."); } }, 15000);
-    s.src = REPORT_URL + "?assignment=" + encodeURIComponent(ASSIGNMENT) + "&callback=" + cb;
+    s.src = REPORT_URL + "?board=1&assignment=" + encodeURIComponent(ASSIGNMENT) + "&callback=" + cb;
     document.head.appendChild(s);
   }
 
