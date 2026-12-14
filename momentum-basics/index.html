@@ -863,18 +863,27 @@ input[type=range] { width: 100%; accent-color: var(--ink); height: 26px; }
     const rec = liveRec();
     return JSON.stringify({ v: 1, summary: summaryFor(rec), detail: rowsFor(rec) });
   }
-  function touch() { lmsReport(); if (!REPORT_URL || !S) return; dirty = true; clearTimeout(sendTimer); sendTimer = setTimeout(sync, 1500); }
+  // At most one send every 10 seconds while a student works (a whole class sending at once can swamp the sheet),
+  // but right away once every question is done.
+  let lastSend = 0;
+  function touch() {
+    lmsReport(); if (!REPORT_URL || !S) return; dirty = true; clearTimeout(sendTimer);
+    const allDone = Q && Q.length && doneCount() === Q.length;
+    sendTimer = setTimeout(sync, allDone ? 1500 : Math.max(1500, lastSend + 10000 - Date.now()));
+  }
   async function sync() {
     if (!REPORT_URL || !S || sending || !dirty) return;
-    sending = true; dirty = false;
+    sending = true; dirty = false; lastSend = Date.now();
     try {
       const res = await fetch(REPORT_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: payload() });
       const j = await res.json(); if (!j || !j.ok) throw new Error((j && j.error) || "refused");
       setSync("Sent to your teacher at " + stamp(Date.now()).slice(11) + ".");
-    } catch (e) { dirty = true; setSync("Not sent yet. It will try again while this page is open."); }
+    } catch (e) { dirty = true; setSync("Not sent yet. Keep this page open: it will try again in a few seconds."); }
     sending = false;
   }
-  setInterval(() => { if (dirty) sync(); }, 20000);
+  setInterval(() => { if (dirty) sync(); }, 15000 + Math.floor(Math.random() * 10000));
+  // warn before leaving if the newest answers haven't reached the teacher yet
+  window.addEventListener("beforeunload", e => { if (REPORT_URL && S && (dirty || sending)) { e.preventDefault(); e.returnValue = ""; } });
   document.addEventListener("visibilitychange", () => {
     if (document.hidden && dirty && REPORT_URL && S && navigator.sendBeacon) { try { navigator.sendBeacon(REPORT_URL, new Blob([payload()], { type: "text/plain;charset=utf-8" })); } catch (e) { /* next visit sends it */ } }
   });
