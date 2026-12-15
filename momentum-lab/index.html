@@ -686,7 +686,7 @@ input[type=range] { width: 100%; accent-color: var(--ink); height: 26px; }
     const x0 = rampL * Math.cos(TH);               // bottom of the ramp
     const xc = x0 + GAP;                           // cup's start line
     const worldW = Math.max(0.9, xc + Math.max(P[0].d, P[1].d) + CUPW + 0.12);
-    const padL = 26, padR = 22, sc = (W - padL - padR) / worldW;
+    const padL = 26, padR = 22, scH = (W - padL - padR) / worldW, scV = (H / 2 - 44 - 26) / (rampL * Math.sin(TH)), sc = Math.min(scH, scV);
     return { P, rampL, x0, xc, worldW, padL, sc };
   }
   function laneState(P, t) {
