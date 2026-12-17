@@ -32,6 +32,16 @@
     const s = a >= 1000 ? a.toLocaleString("en-US", { maximumFractionDigits: 2 }) : String(a);
     return (v < 0 ? "−" : "") + s;
   }
+  /* Number rounded to n significant figures, keeping trailing zeros (8.0, 0.040); commas for big numbers. */
+  function sig(x, n = 2) {
+    if (!isFinite(x)) return String(x);
+    if (x === 0) return n > 1 ? "0." + "0".repeat(n - 1) : "0";
+    let s = Math.abs(x).toPrecision(n);
+    if (/e/.test(s)) s = Number(s).toLocaleString("en-US", { maximumFractionDigits: 20 });
+    else if (Math.abs(x) >= 1000) { const [a, b] = s.split("."); s = Number(a).toLocaleString("en-US") + (b ? "." + b : ""); }
+    return (x < 0 ? "−" : "") + s;
+  }
+  const roundSF = (x, n) => x === 0 ? 0 : Number(x.toPrecision(n));
   /* Accept 250, 250 N·s, -37.5, −37.5, 1,200, 1.2e3, 1.2 x 10^3. NaN if there is no number. */
   function parseNum(raw) {
     let s = String(raw).trim().replace(/[−–—]/g, "-").replace(/,(?=\d{3}(\D|$))/g, "").replace(/\s*[x×*]\s*10\s*\^?\s*\(?\s*(-?\d+)\)?/i, "e$1");
@@ -40,10 +50,10 @@
   }
   const words = s => (String(s).trim().match(/[A-Za-z0-9’'-]+/g) || []).length;
 
-  window.WA = { fmt, run };
+  window.WA = { fmt, sig, run };
 
   function run(cfg) {
-    const TOL = cfg.tol || 0.02, TRIES = cfg.tries || 5, KEY = cfg.key, ASSIGNMENT = cfg.assignment;
+    const TOL = cfg.tol || 0.02, TRIES = cfg.tries || 5, SF = cfg.sf || 2, KEY = cfg.key, ASSIGNMENT = cfg.assignment;
     const near = (v, t) => t === 0 ? Math.abs(v) < 1e-9 : Math.abs(v - t) <= TOL * Math.abs(t);
     const maxTries = pt => pt.type === "short" ? Infinity : pt.type === "mc" ? (pt.tries || Math.max(1, pt.choices.length - 2)) : (pt.tries || TRIES);
     const root = document.getElementById(cfg.mount || "wa");
@@ -114,7 +124,7 @@
         <p class="err" id="waErr" role="alert"></p><button class="btn primary" type="submit">Start</button></form>`;
     }
     function intro() {
-      return `<div class="wa-intro">${cfg.intro || ""}<p class="wa-note">Numerical answers are correct within ${Math.round(TOL * 100)}%. You get ${TRIES} submissions for each calculation, fewer for multiple choice. <b>Hint</b> and <b>Watch It</b> (a worked example with different numbers) are always available.</p></div>` +
+      return `<div class="wa-intro">${cfg.intro || ""}<p class="wa-note">Numerical answers are correct within ${Math.round(TOL * 100)}%. Answers are shown to ${SF} significant figures. You get ${TRIES} submissions for each calculation, fewer for multiple choice. <b>Hint</b> and <b>Watch It</b> (a worked example with different numbers) are always available.</p></div>` +
         (cfg.formulas ? `<details class="wa-sheet"><summary>Formula sheet</summary><div class="grid">${cfg.formulas.map(f => `<div class="f"><b>${f[0]}</b><span>${f[1]}</span></div>`).join("")}</div></details>` : "");
     }
     function renderJump() {
@@ -163,7 +173,7 @@
       }
       if (pt.type !== "short") h += `<div class="meta">Submissions used: ${st.attempts}/${mx}</div>`;
       if (st.correct) h += `<p class="fb good">${pt.type === "short" ? "Submitted. Your teacher will read it." : st.firstTry ? "Correct on the first try." : "Correct."}</p>`;
-      else if (st.locked) h += `<p class="fb lock">No submissions left. The correct answer is ${pt.type === "num" ? "<b>" + fmt(pt.answer) + (pt.unit ? " " + pt.unit : "") + "</b>" : "<b>" + pt.answer + "</b>"}.</p>`;
+      else if (st.locked) h += `<p class="fb lock">No submissions left. The correct answer is ${pt.type === "num" ? "<b>" + sig(pt.answer, pt.sf || SF) + (pt.unit ? " " + pt.unit : "") + "</b>" : "<b>" + pt.answer + "</b>"}.</p>`;
       else if (msg) h += `<p class="fb bad" role="status">${msg}</p>`;
       if ((st.correct || st.locked) && pt.sol) h += `<div class="sol ${st.locked ? "lockd" : ""}">${pt.sol}</div>`;
       if (st.correct && pt.model) h += `<div class="model"><b>A strong answer:</b> ${pt.model}</div>`;
@@ -188,7 +198,7 @@
       if (pt.type === "num") {
         const raw = form.querySelector("input").value, x = parseNum(raw); ui.draft[pt.pid] = raw;
         if (isNaN(x)) { ui.msg[pt.pid] = "Enter a number, like 0.025 or −12. You can add the unit after it."; rerender(pi, "#in-" + cssId(pt.pid)); return; }
-        ok = near(x, pt.answer); st.last = fmt(x, 6);
+        ok = near(x, pt.answer) || Math.abs(x - roundSF(pt.answer, pt.sf || SF)) <= 1e-9 * Math.abs(pt.answer); st.last = fmt(x, 6);
         if (!ok) msg = (pt.wrong && pt.wrong(x)) || (pt.answer !== 0 && near(-x, pt.answer) ? "Right size, but check the sign. Which way does it point?" : "") || "Not quite. Check your setup, your units and your arithmetic.";
         focus = "#in-" + cssId(pt.pid);
       } else if (pt.type === "mc") {
@@ -219,7 +229,7 @@
         const st = S.parts[pt.pid], ps = S.probs[pr.def.id];
         return { student_id: S.id, student: S.name, block: S.period, assignment: ASSIGNMENT, question: ++n,
           topic: `${pr.num}${pt.label} ${pr.def.topic}${pt.topic ? ": " + pt.topic : ""}`, given: pr.given || "",
-          correct_answer: pt.type === "num" ? Number(pt.answer.toPrecision(4)) : pt.type === "mc" ? pt.answer.replace(/<[^>]+>/g, "") : "short answer (completion)",
+          correct_answer: pt.type === "num" ? sig(pt.answer, pt.sf || SF).replace("−", "-") : pt.type === "mc" ? pt.answer.replace(/<[^>]+>/g, "") : "short answer (completion)",
           last_answer: st.last, result: st.correct ? "correct" : st.attempts ? "incorrect" : "not attempted",
           first_try: st.firstTry ? "yes" : "no", attempts: st.attempts, hint_shown: ps.hint ? "yes" : "no", worked_example_opened: ps.help ? "yes" : "no",
           seconds: Math.round(ps.sec / pr.parts.length) };

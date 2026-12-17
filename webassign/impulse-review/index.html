@@ -4,16 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Impulse Test Review</title>
-<link rel="stylesheet" href="../engine.css?v=1">
+<link rel="stylesheet" href="../engine.css?v=2">
 </head>
 <body>
 <div id="wa"></div>
-<script src="../engine.js?v=1"></script>
+<script src="../engine.js?v=2"></script>
 <script>
 /* Impulse Test Review: WebAssign 1 for Foundations of Physics (ACP).
    Day 3 notes and Impulse Practice: impulse J = FΔt = Δp, signs, ratios and the marble lab. */
 (() => {
-  const f = WA.fmt;
+  const f = x => WA.sig(x, 2);  // givens and answers to 2 significant figures
   /* ---------- small drawings ---------- */
   const INK = "#12312a", VEL = "#0F6E56", FOR = "#C2410C", GREY = "#8a9a95";
   const tx = (x, y, s, size = 11, c = INK, a = "start", w = 400) => `<text x="${x}" y="${y}" font-size="${size}" fill="${c}" text-anchor="${a}" font-weight="${w}" font-family="inherit">${s}</text>`;
@@ -52,7 +52,7 @@
     key: "wa.impulseReview.v1",
     title: "Impulse Test Review",
     course: "Foundations of Physics (ACP) · Momentum · WebAssign 1",
-    tol: 0.02, tries: 5,
+    tol: 0.02, tries: 5, sf: 2,
     intro: `<p><b>Review for the momentum and impulse test.</b> Concept questions, calculations and two short answers, from the Day 3 notes and the Impulse Practice sheet. Take the first direction of motion as <b>positive</b>, and keep the sign when an answer points the other way.</p>`,
     formulas: [["p = mv", "momentum (kg·m/s)"], ["J = FΔt", "impulse (N·s)"], ["FΔt = Δp = m(v<sub>f</sub> − v<sub>i</sub>)", "impulse-momentum theorem"], ["F = Δp ÷ Δt", "force from a change in momentum"], ["Δt = Δp ÷ F", "time to change momentum"], ["1 N·s = 1 kg·m/s", "same unit"]],
     problems: [
@@ -94,110 +94,110 @@
                 sol: `F = Δp ÷ Δt = ${f(p6)} ÷ ${f(t6)} = <b>${f(Fd)} N</b>. The 24 cm row gives the same: ${f(2 * p6)} ÷ ${f(2 * t6)} = ${f(Fd)} N.` },
               { type: "mc", ask: `With the same cup, a marble with <b>${k}×</b> the 6 cm momentum would take how long to stop?`, choices: [k + "× as long", k * k + "× as long", "√" + k + "× as long", "the same time"], answer: k + "× as long", topic: "time follows momentum",
                 sol: `Same friction force, so Δt = Δp ÷ F: ${k}× the momentum takes <b>${k}× as long</b>.` }],
-            steps: [`Say the 6 cm marble has p = 0.012 kg·m/s and stops in 0.3 s.`, `Friction removes all of it: F = Δp ÷ Δt = 0.012 ÷ 0.3 = 0.04 N.`, `The 24 cm marble has 2× the momentum (0.024) and takes 2× the time (0.6 s): 0.024 ÷ 0.6 = 0.04 N, the same cup force.`, `So with a steady force, stopping <b>time follows momentum</b>: 3× the momentum takes 3× as long.`] };
+            steps: [`Say the 6 cm marble has p = 0.012 kg·m/s and stops in 0.30 s.`, `Friction removes all of it: F = Δp ÷ Δt = 0.012 ÷ 0.30 = 0.040 N.`, `The 24 cm marble has 2× the momentum (0.024) and takes 2× the time (0.60 s): 0.024 ÷ 0.60 = 0.040 N, the same cup force.`, `So with a steady force, stopping <b>time follows momentum</b>: 3× the momentum takes 3× as long.`] };
         } },
 
       { id: "P4", title: "Impulse from force and time", topic: "Impulse J = FΔt", kind: "Calculation",
         gen: R => {
           const m = R.pick([70, 80, 90, 100]), F = R.pick([600, 750, 900, 1200]), t = R.pick([0.2, 0.25, 0.3, 0.4]), J = F * t;
-          return { text: `<p>A <b>${m} kg</b> football player is hit with a force of <b>${f(F)} N</b> for <b>${t} s</b>.</p>`, fig: FIG.hit(F, t, m), given: `m=${m}; F=${F}; t=${t}`,
+          return { text: `<p>A <b>${f(m)} kg</b> football player is hit with a force of <b>${f(F)} N</b> for <b>${f(t)} s</b>.</p>`, fig: FIG.hit(F, t, m), given: `m=${f(m)}; F=${f(F)}; t=${f(t)}`,
             hint: "Impulse = force × time. One number in the problem isn't needed.",
             parts: [{ type: "num", ask: "What impulse does the player receive?", unit: "N·s", answer: J,
               wrong: x => approx(x, J * m) ? "You multiplied by the mass too. Impulse is just F × Δt: the mass is extra here." : approx(x, F / t) ? "That's F ÷ Δt. Impulse is F × Δt." : approx(x, J / m) ? "That divides by the mass, which gives the change in velocity, not the impulse." : "",
-              sol: `J = FΔt = ${f(F)} N × ${t} s = <b>${f(J)} N·s</b>. The ${m} kg mass isn't needed.` }],
-            steps: ["A 60 kg skater is pushed with 500 N for 0.4 s.", "J = FΔt = 500 N × 0.4 s = <b>200 N·s</b>.", "The 60 kg is extra information: impulse needs only force and time."] };
+              sol: `J = FΔt = ${f(F)} N × ${f(t)} s = <b>${f(J)} N·s</b>. The ${f(m)} kg mass isn't needed.` }],
+            steps: ["A 60 kg skater is pushed with 500 N for 0.40 s.", "J = FΔt = 500 N × 0.40 s = <b>200 N·s</b>.", "The 60 kg is extra information: impulse needs only force and time."] };
         } },
 
       { id: "P5", title: "Impulse from mass and velocity change", topic: "Impulse J = mΔv", kind: "Calculation",
         gen: R => {
-          const m = R.pick([0.145, 0.15, 0.16]), dv = R.pick([30, 40, 45, 50]), J = m * dv;
-          return { text: `<p>A <b>${m} kg</b> baseball's velocity changes by <b>${dv} m/s</b> when it is hit.</p>`, fig: FIG.bat(m, dv), given: `m=${m}; dv=${dv}`,
+          const m = R.pick([0.14, 0.15, 0.16]), dv = R.pick([30, 40, 45, 50]), J = m * dv;
+          return { text: `<p>A <b>${f(m)} kg</b> baseball's velocity changes by <b>${f(dv)} m/s</b> when it is hit.</p>`, fig: FIG.bat(m, dv), given: `m=${f(m)}; dv=${f(dv)}`,
             hint: "Impulse = Δp = m × Δv. You don't need the force.",
             parts: [{ type: "num", ask: "What impulse does the bat give the ball?", unit: "N·s", answer: J,
               wrong: x => approx(x, dv / m) ? "That's Δv ÷ m. Impulse = m × Δv." : approx(x, 0.5 * m * dv * dv) ? "That's ½mv², kinetic energy. Impulse = m × Δv." : "",
-              sol: `J = Δp = mΔv = ${m} kg × ${dv} m/s = <b>${f(J)} N·s</b>.` }],
-            steps: ["A 0.06 kg tennis ball's velocity changes by 25 m/s.", "J = Δp = mΔv = 0.06 kg × 25 m/s = <b>1.5 N·s</b>."] };
+              sol: `J = Δp = mΔv = ${f(m)} kg × ${f(dv)} m/s = <b>${f(J)} N·s</b>.` }],
+            steps: ["A 0.060 kg tennis ball's velocity changes by 25 m/s.", "J = Δp = mΔv = 0.060 kg × 25 m/s = <b>1.5 N·s</b>."] };
         } },
 
       { id: "P6", title: "A kick from rest", topic: "Impulse and final speed", kind: "Calculation",
         gen: R => {
           const m = R.pick([0.4, 0.43, 0.45]), F = R.pick([200, 250, 300, 400]), t = R.pick([0.01, 0.012, 0.015, 0.02]), J = F * t, v = J / m;
-          return { text: `<p>A <b>${m} kg</b> soccer ball at rest is kicked with a force of <b>${F} N</b> for <b>${t} s</b>.</p>`, fig: FIG.kick(m, F, t), given: `m=${m}; F=${F}; t=${t}`,
+          return { text: `<p>A <b>${f(m)} kg</b> soccer ball at rest is kicked with a force of <b>${f(F)} N</b> for <b>${f(t)} s</b>.</p>`, fig: FIG.kick(m, F, t), given: `m=${f(m)}; F=${f(F)}; t=${f(t)}`,
             hint: "First impulse = F × Δt. That impulse is the ball's change in momentum, so its final speed = impulse ÷ mass (it started at rest).",
             parts: [
               { type: "num", ask: "What impulse does the kick give the ball?", unit: "N·s", answer: J, topic: "J = FΔt",
-                wrong: x => approx(x, F / t) ? "That's F ÷ Δt. Impulse is F × Δt." : "", sol: `J = FΔt = ${F} × ${t} = <b>${f(J)} N·s</b>.` },
+                wrong: x => approx(x, F / t) ? "That's F ÷ Δt. Impulse is F × Δt." : "", sol: `J = FΔt = ${f(F)} × ${f(t)} = <b>${f(J)} N·s</b>.` },
               { type: "num", ask: "How fast is the ball moving after the kick?", unit: "m/s", answer: v, topic: "v = J ÷ m",
                 wrong: x => approx(x, J) ? "That's the impulse. Divide it by the mass to get the speed." : approx(x, J * m) ? "That multiplies by the mass. Since J = mΔv, Δv = J ÷ m." : "",
-                sol: `Starting from rest, J = mv, so v = J ÷ m = ${f(J)} ÷ ${m} = <b>${f(v)} m/s</b>.` }],
-            steps: ["A 0.5 kg ball at rest is hit with 200 N for 0.02 s.", "Impulse: J = FΔt = 200 × 0.02 = 4 N·s.", "The impulse is the change in momentum, and it started at rest: 4 = 0.5 × v.", "v = 4 ÷ 0.5 = <b>8 m/s</b>."] };
+                sol: `Starting from rest, J = mv, so v = J ÷ m = ${f(J)} ÷ ${f(m)} = <b>${f(v)} m/s</b>.` }],
+            steps: ["A 0.50 kg ball at rest is hit with 200 N for 0.020 s.", "Impulse: J = FΔt = 200 × 0.020 = 4.0 N·s.", "The impulse is the change in momentum, and it started at rest: 4.0 = 0.50 × v.", "v = 4.0 ÷ 0.50 = <b>8.0 m/s</b>."] };
         } },
 
       { id: "P7", title: "A catch", topic: "Force from a catch", kind: "Calculation",
         gen: R => {
           const m = R.pick([0.4, 0.5, 0.6]), v = R.pick([8, 10, 12, 15]), t = R.pick([0.04, 0.05, 0.08, 0.1]), dp = -m * v, F = dp / t;
-          return { text: `<p>A <b>${m} kg</b> ball moving at <b>${v} m/s</b> is caught and stops in <b>${t} s</b>. Take the ball's direction as positive.</p>`, fig: FIG.catchIt(m, v, t), given: `m=${m}; v=${v}; t=${t}`,
+          return { text: `<p>A <b>${f(m)} kg</b> ball moving at <b>${f(v)} m/s</b> is caught and stops in <b>${f(t)} s</b>. Take the ball's direction as positive.</p>`, fig: FIG.catchIt(m, v, t), given: `m=${f(m)}; v=${f(v)}; t=${f(t)}`,
             hint: "Δp = m(v<sub>f</sub> − v<sub>i</sub>) with v<sub>f</sub> = 0, so it comes out negative. Then F = Δp ÷ Δt keeps that sign.",
             parts: [
               { type: "num", ask: "What is the ball's change in momentum? Include the sign.", unit: "kg·m/s", answer: dp, topic: "Δp (signed)",
-                sol: `Δp = m(v<sub>f</sub> − v<sub>i</sub>) = ${m} × (0 − ${v}) = <b>${f(dp)} kg·m/s</b>.` },
+                sol: `Δp = m(v<sub>f</sub> − v<sub>i</sub>) = ${f(m)} × (0 − ${f(v)}) = <b>${f(dp)} kg·m/s</b>.` },
               { type: "num", ask: "What force does the mitt exert on the ball? Include the sign.", unit: "N", answer: F, topic: "F = Δp ÷ Δt",
                 wrong: x => approx(x, dp * t) ? "That's Δp × Δt. Force is Δp ÷ Δt." : approx(x, dp) ? "That's the change in momentum. Divide by the time to get the force." : "",
-                sol: `F = Δp ÷ Δt = ${f(dp)} ÷ ${t} = <b>${f(F)} N</b>. Negative: the mitt pushes against the ball's motion.` }],
-            steps: ["A 0.3 kg ball at 20 m/s is caught and stops in 0.06 s.", "Δp = m(v<sub>f</sub> − v<sub>i</sub>) = 0.3 × (0 − 20) = −6 kg·m/s.", "F = Δp ÷ Δt = −6 ÷ 0.06 = <b>−100 N</b>.", "The minus sign means the force points opposite the ball's motion."] };
+                sol: `F = Δp ÷ Δt = ${f(dp)} ÷ ${f(t)} = <b>${f(F)} N</b>. Negative: the mitt pushes against the ball's motion.` }],
+            steps: ["A 0.30 kg ball at 20 m/s is caught and stops in 0.060 s.", "Δp = m(v<sub>f</sub> − v<sub>i</sub>) = 0.30 × (0 − 20) = −6.0 kg·m/s.", "F = Δp ÷ Δt = −6.0 ÷ 0.060 = <b>−100 N</b>.", "The minus sign means the force points opposite the ball's motion."] };
         } },
 
       { id: "P8", title: "Braking time", topic: "Stopping time Δt = Δp ÷ F", kind: "Calculation",
         gen: R => {
           const m = R.pick([1000, 1200, 1500]), v = R.pick([12, 15, 20, 25]), F = R.pick([4000, 5000, 6000, 8000]), t = m * v / F;
-          return { text: `<p>A <b>${f(m)} kg</b> car moving at <b>${v} m/s</b> brakes with a steady force of <b>${f(F)} N</b>.</p>`, fig: FIG.brake(m, v, F), given: `m=${m}; v=${v}; F=${F}`,
+          return { text: `<p>A <b>${f(m)} kg</b> car moving at <b>${f(v)} m/s</b> brakes with a steady force of <b>${f(F)} N</b>.</p>`, fig: FIG.brake(m, v, F), given: `m=${f(m)}; v=${f(v)}; F=${f(F)}`,
             hint: "The car loses all of its momentum, mv. Time = (size of Δp) ÷ F.",
             parts: [{ type: "num", ask: "How long does it take to stop?", unit: "s", answer: t,
               wrong: x => approx(x, -t) ? "Time is never negative. Use the size of Δp ÷ the size of the force." : approx(x, F / (m * v)) ? "That's F ÷ Δp. Flip it: Δt = Δp ÷ F." : approx(x, m * v * F) ? "Divide, don't multiply: Δt = Δp ÷ F." : approx(x, v * F / m) ? "Check your setup: Δp = m × v, then Δt = Δp ÷ F." : "",
-              sol: `Δp = ${f(m)} × (0 − ${v}) = ${f(-m * v)} kg·m/s. Δt = |Δp| ÷ F = ${f(m * v)} ÷ ${f(F)} = <b>${f(t)} s</b>.` }],
-            steps: ["A 2,000 kg truck at 10 m/s brakes with 5,000 N.", "Δp = 2,000 × (0 − 10) = −20,000 kg·m/s.", "Δt = |Δp| ÷ F = 20,000 ÷ 5,000 = <b>4 s</b>."] };
+              sol: `Δp = ${f(m)} × (0 − ${f(v)}) = ${f(-m * v)} kg·m/s. Δt = |Δp| ÷ F = ${f(m * v)} ÷ ${f(F)} = <b>${f(t)} s</b>.` }],
+            steps: ["A 2,000 kg truck at 10 m/s brakes with 5,000 N.", "Δp = 2,000 × (0 − 10) = −20,000 kg·m/s.", "Δt = |Δp| ÷ F = 20,000 ÷ 5,000 = <b>4.0 s</b>."] };
         } },
 
       { id: "P9", title: "Before and after", topic: "Momentum before and after", kind: "Calculation",
         gen: R => {
           const m = R.pick([0.2, 0.25, 0.4]), v1 = R.pick([5, 6, 8]), v2 = R.pick([1, 2, 3]), p1 = m * v1, p2 = m * v2, J = p2 - p1;
-          return { text: `<p>A <b>${m} kg</b> ball slows from <b>${v1} m/s</b> to <b>${v2} m/s</b> (same direction) when it hits another ball.</p>`, fig: FIG.slow(m, v1, v2), given: `m=${m}; v1=${v1}; v2=${v2}`,
+          return { text: `<p>A <b>${f(m)} kg</b> ball slows from <b>${f(v1)} m/s</b> to <b>${f(v2)} m/s</b> (same direction) when it hits another ball.</p>`, fig: FIG.slow(m, v1, v2), given: `m=${f(m)}; v1=${f(v1)}; v2=${f(v2)}`,
             hint: "p = mv before and after. Impulse = Δp = p<sub>after</sub> − p<sub>before</sub>: after minus before, so slowing down gives a negative impulse.",
             parts: [
-              { type: "num", ask: "Momentum before the hit:", unit: "kg·m/s", answer: p1, topic: "p before", sol: `p<sub>before</sub> = ${m} × ${v1} = <b>${f(p1)} kg·m/s</b>.` },
-              { type: "num", ask: "Momentum after the hit:", unit: "kg·m/s", answer: p2, topic: "p after", sol: `p<sub>after</sub> = ${m} × ${v2} = <b>${f(p2)} kg·m/s</b>.` },
+              { type: "num", ask: "Momentum before the hit:", unit: "kg·m/s", answer: p1, topic: "p before", sol: `p<sub>before</sub> = ${f(m)} × ${f(v1)} = <b>${f(p1)} kg·m/s</b>.` },
+              { type: "num", ask: "Momentum after the hit:", unit: "kg·m/s", answer: p2, topic: "p after", sol: `p<sub>after</sub> = ${f(m)} × ${f(v2)} = <b>${f(p2)} kg·m/s</b>.` },
               { type: "num", ask: "Impulse on the ball (include the sign):", unit: "N·s", answer: J, topic: "impulse = p after − p before",
                 wrong: x => approx(x, p1 + p2) ? "Subtract, don't add: impulse = p<sub>after</sub> − p<sub>before</sub>." : "",
                 sol: `J = p<sub>after</sub> − p<sub>before</sub> = ${f(p2)} − ${f(p1)} = <b>${f(J)} N·s</b>. Negative: the hit slowed the ball.` }],
-            steps: ["A 0.5 kg ball slows from 6 m/s to 2 m/s.", "p<sub>before</sub> = 0.5 × 6 = 3 kg·m/s; p<sub>after</sub> = 0.5 × 2 = 1 kg·m/s.", "Impulse = after − before = 1 − 3 = <b>−2 N·s</b>."] };
+            steps: ["A 0.50 kg ball slows from 6.0 m/s to 2.0 m/s.", "p<sub>before</sub> = 0.50 × 6.0 = 3.0 kg·m/s; p<sub>after</sub> = 0.50 × 2.0 = 1.0 kg·m/s.", "Impulse = after − before = 1.0 − 3.0 = <b>−2.0 N·s</b>."] };
         } },
 
       { id: "P10", title: "Floor or pillow", topic: "Same Δp, different force", kind: "Concept + ratio",
         gen: R => {
           const t1 = R.pick([0.002, 0.004, 0.005]), t2 = R.pick([0.1, 0.2, 0.4, 0.5]), k = t2 / t1;
-          return { text: `<p>Two identical eggs are dropped from the same height. One hits a floor and stops in <b>${t1} s</b>. The other lands on a pillow and stops in <b>${t2} s</b>.</p>`, fig: FIG.eggs(t1, t2), given: `t1=${t1}; t2=${t2}`,
+          return { text: `<p>Two identical eggs are dropped from the same height. One hits a floor and stops in <b>${f(t1)} s</b>. The other lands on a pillow and stops in <b>${f(t2)} s</b>.</p>`, fig: FIG.eggs(t1, t2), given: `t1=${f(t1)}; t2=${f(t2)}`,
             hint: "Same mass and same landing speed, so same change in momentum. F = Δp ÷ Δt: compare the times.",
             parts: [
               { type: "mc", ask: "Which egg has the bigger change in momentum?", choices: ["They have the same change in momentum", "The egg that hits the floor", "The egg that lands on the pillow"], answer: "They have the same change in momentum", tries: 1, topic: "same Δp",
                 sol: "Both start at the same speed and end at rest, so Δp is <b>the same</b>. Only the stopping time differs." },
               { type: "num", ask: "How many times bigger is the force on the egg from the floor than from the pillow?", unit: "times", answer: k, topic: "force ratio = time ratio",
                 wrong: x => approx(x, t1 / t2) ? "Flip it: the floor's time is shorter, so its force is bigger. Ratio = t<sub>pillow</sub> ÷ t<sub>floor</sub>." : "",
-                sol: `Same Δp, so F ∝ 1/Δt: F<sub>floor</sub> ÷ F<sub>pillow</sub> = ${t2} ÷ ${t1} = <b>${f(k)} times</b>.` }],
-            steps: ["Two identical phones fall: one stops on tile in 0.01 s, one on carpet in 0.05 s.", "Same Δp for both.", "F = Δp ÷ Δt, so the force ratio is the time ratio flipped: 0.05 ÷ 0.01 = <b>5×</b> more force from the tile."] };
+                sol: `Same Δp, so F ∝ 1/Δt: F<sub>floor</sub> ÷ F<sub>pillow</sub> = ${f(t2)} ÷ ${f(t1)} = <b>${f(k)} times</b>.` }],
+            steps: ["Two identical phones fall: one stops on tile in 0.010 s, one on carpet in 0.050 s.", "Same Δp for both.", "F = Δp ÷ Δt, so the force ratio is the time ratio flipped: 0.050 ÷ 0.010 = <b>5.0×</b> more force from the tile."] };
         } },
 
       { id: "P11", title: "Think like the lab", topic: "Momentum and stopping time", kind: "Ratio reasoning",
         gen: R => {
           const tA = R.pick([3, 4, 5, 6]), k = R.pick([2, 3, 4]), tB = k * tA;
-          return { text: `<p>The same braking force stops truck A in <b>${tA} s</b>. Truck B has <b>${k}×</b> the momentum of truck A.</p>`, fig: FIG.trucks(tA, k), given: `tA=${tA}; k=${k}`,
+          return { text: `<p>The same braking force stops truck A in <b>${f(tA)} s</b>. Truck B has <b>${k}×</b> the momentum of truck A.</p>`, fig: FIG.trucks(tA, k), given: `tA=${f(tA)}; k=${k}`,
             hint: "Same force removes momentum at the same rate. Δt = Δp ÷ F, so time follows momentum.",
             parts: [
               { type: "num", ask: "How long does the same force take to stop truck B?", unit: "s", answer: tB, topic: "same F: time ∝ p",
                 wrong: x => approx(x, tA * k * k) ? "That squares the factor. Time follows momentum directly: Δt = Δp ÷ F." : approx(x, tA / k) ? "More momentum takes more time, not less." : "",
-                sol: `Δt = Δp ÷ F with the same F: ${k}× the momentum takes ${k}× the time: ${k} × ${tA} = <b>${tB} s</b>.` },
+                sol: `Δt = Δp ÷ F with the same F: ${k}× the momentum takes ${k}× the time: ${k} × ${f(tA)} = <b>${f(tB)} s</b>.` },
               { type: "mc", ask: "Instead, truck B's brakes push <b>twice as hard</b> on a truck with the same momentum as A. Its stopping time is…", choices: ["half as long", "twice as long", "the same", "four times as long"], answer: "half as long", topic: "2× force: half the time",
                 sol: "Δt = Δp ÷ F: the same Δp with 2× the force takes <b>half as long</b>." }],
-            steps: ["The same force stops cart A in 2 s. Cart B has 3× the momentum.", "Δt = Δp ÷ F. F is the same, Δp is 3× as big.", "So Δt is 3× as long: 3 × 2 = <b>6 s</b>. This is the marble lab: 2× the momentum took 2× the time."] };
+            steps: ["The same force stops cart A in 2.0 s. Cart B has 3× the momentum.", "Δt = Δp ÷ F. F is the same, Δp is 3× as big.", "So Δt is 3× as long: 3 × 2.0 = <b>6.0 s</b>. This is the marble lab: 2× the momentum took 2× the time."] };
         } },
 
       { id: "P12", title: "Explain: airbags", topic: "Short answer: airbags", kind: "Short answer",
@@ -218,17 +218,17 @@
         gen: R => {
           const m = 1000, F1 = R.pick([2000, 3000, 4000]), t1 = R.pick([4, 5, 6]), F2 = R.pick([1000, 2000]), t2 = R.pick([3, 4, 5]), Fb = R.pick([8000, 10000, 12000]);
           const p1 = F1 * t1, p2 = p1 + F2 * t2, tb = p2 / Fb;
-          return { text: `<p>A <b>1,000 kg</b> car starts at rest. Part 1: the engine pushes <b>${f(F1)} N</b> for <b>${t1} s</b>. Part 2: it pushes <b>${f(F2)} N</b> more for <b>${t2} s</b>. Part 3: the brakes push <b>${f(Fb)} N</b> backward until it stops.</p>`,
-            fig: FIG.trip(F1, t1, F2, t2, Fb, m), given: `F1=${F1}; t1=${t1}; F2=${F2}; t2=${t2}; Fb=${Fb}`,
+          return { text: `<p>A <b>1,000 kg</b> car starts at rest. Part 1: the engine pushes <b>${f(F1)} N</b> for <b>${f(t1)} s</b>. Part 2: it pushes <b>${f(F2)} N</b> more for <b>${f(t2)} s</b>. Part 3: the brakes push <b>${f(Fb)} N</b> backward until it stops.</p>`,
+            fig: FIG.trip(F1, t1, F2, t2, Fb, m), given: `F1=${F1}; t1=${f(t1)}; F2=${F2}; t2=${f(t2)}; Fb=${Fb}`,
             hint: "Each push adds impulse FΔt to the momentum. Keep a running total of momentum, and divide by 1,000 kg for the speed.",
             parts: [
               { type: "num", ask: "Speed after part 1:", unit: "m/s", answer: p1 / m, topic: "speed after part 1",
-                wrong: x => approx(x, p1) ? "That's the momentum. Divide by 1,000 kg for the speed." : "", sol: `J = ${f(F1)} × ${t1} = ${f(p1)} N·s, so p = ${f(p1)} kg·m/s and v = ${f(p1)} ÷ 1,000 = <b>${f(p1 / m)} m/s</b>.` },
+                wrong: x => approx(x, p1) ? "That's the momentum. Divide by 1,000 kg for the speed." : "", sol: `J = ${f(F1)} × ${f(t1)} = ${f(p1)} N·s, so p = ${f(p1)} kg·m/s and v = ${f(p1)} ÷ 1,000 = <b>${f(p1 / m)} m/s</b>.` },
               { type: "num", ask: "Speed after part 2:", unit: "m/s", answer: p2 / m, topic: "speed after part 2",
-                wrong: x => approx(x, F2 * t2 / m) ? "That's only part 2's change. Add it to the momentum from part 1." : approx(x, p2) ? "That's the momentum. Divide by 1,000 kg for the speed." : "", sol: `Adds ${f(F2)} × ${t2} = ${f(F2 * t2)} N·s: p = ${f(p1)} + ${f(F2 * t2)} = ${f(p2)} kg·m/s, so v = <b>${f(p2 / m)} m/s</b>.` },
+                wrong: x => approx(x, F2 * t2 / m) ? "That's only part 2's change. Add it to the momentum from part 1." : approx(x, p2) ? "That's the momentum. Divide by 1,000 kg for the speed." : "", sol: `Adds ${f(F2)} × ${f(t2)} = ${f(F2 * t2)} N·s: p = ${f(p1)} + ${f(F2 * t2)} = ${f(p2)} kg·m/s, so v = <b>${f(p2 / m)} m/s</b>.` },
               { type: "num", ask: "How long do the brakes take to stop the car?", unit: "s", answer: tb, topic: "braking time",
                 wrong: x => approx(x, p1 / Fb) ? "Use the momentum after part 2, not part 1." : "", sol: `Δt = |Δp| ÷ F = ${f(p2)} ÷ ${f(Fb)} = <b>${f(tb)} s</b>.` }],
-            steps: ["A 500 kg go-kart at rest: 1,000 N for 3 s, then 500 N more for 2 s, then 4,000 N of braking.", "Part 1: J = 3,000 N·s, so p = 3,000 kg·m/s and v = 3,000 ÷ 500 = 6 m/s.", "Part 2: J = 1,000 N·s, so p = 4,000 kg·m/s and v = 8 m/s.", "Part 3: Δt = 4,000 ÷ 4,000 = <b>1 s</b>."] };
+            steps: ["A 500 kg go-kart at rest: 1,000 N for 3.0 s, then 500 N more for 2.0 s, then 4,000 N of braking.", "Part 1: J = 3,000 N·s, so p = 3,000 kg·m/s and v = 3,000 ÷ 500 = 6.0 m/s.", "Part 2: J = 1,000 N·s, so p = 4,000 kg·m/s and v = 8.0 m/s.", "Part 3: Δt = 4,000 ÷ 4,000 = <b>1.0 s</b>."] };
         } }
     ]
   });
