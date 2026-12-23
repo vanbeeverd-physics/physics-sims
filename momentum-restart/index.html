@@ -746,7 +746,7 @@ window.__tasks.render();
     put("m2", s2.m, "kg"); put("v2", s2.v0, "m/s"); put("F2", s2.F, "N"); put("d2", s2.d, "s");
     const J = s2.F * s2.d, p0 = s2.m * s2.v0, p1 = p0 + J;
     $("e2").innerHTML = `Impulse J = FΔt = ${par(s2.F)} × ${s2.d}<br><b class="big">J = ${fmt(J)} N·s</b><br>` + (s2.phase === "done"
-      ? `Momentum before: ${fmt(p0)} ${PU}<br>Add the impulse: ${fmt(p0)} + ${par(J)} = <span class="cp">${fmt(p1)} ${PU}</span><br>New velocity: ${fmt(p1)} ÷ ${s2.m} = <b>${fmt(p1 / s2.m)} m/s</b>`
+      ? `Momentum before: ${fmt(p0)} ${PU}<br>Add the impulse: ${fmt(p0)} + ${par(J)} = <span class="cp">${fmt(p1)} ${PU}</span><br>New velocity: ${fmt(p1)} ÷ ${s2.m} = <b>${fmt(p1 / s2.m)} m/s</b><br>${Math.abs(p1) < 1e-9 ? "It stopped, and it stays stopped." : "No more push and no friction, so it keeps this velocity."}`
       : `Momentum before: ${fmt(p0)} ${PU}<br>What will it be after? Decide, then press Push.`) + `<br><span class="sub">1 N·s is the same as 1 kg·m/s.</span>`;
   }
   const set2 = k => v => { s2[k] = v; press("[data-p2]", () => false); reset2(); };
@@ -762,9 +762,10 @@ window.__tasks.render();
     runs.two.push(r);
   }
   function step2(dt) {
+    if (s2.phase === "done") { s2.x = loop(s2.x + v2at(s2.t) * dt * .6, 12); return; }   // no friction: it keeps coasting until Reset or Push again
     if (s2.phase !== "run") return; const pushing = s2.t > PRE - .02 && s2.t < PRE + s2.d; dt *= pushing ? .3 : .6;   // slow the push so it can be seen
-    s2.x += (v2at(s2.t) + v2at(s2.t + dt)) / 2 * dt; s2.t += dt; const over = s2.t - PRE - s2.d, f = loop(s2.x, 12) / 12;
-    if (over > .5 && (f > .3 && f < .7 || Math.abs(v2at(s2.t)) < .3 || over > 4)) { s2.phase = "done"; $("go2").textContent = "Push again"; ui2(); saw2(); }
+    s2.x += (v2at(s2.t) + v2at(s2.t + dt)) / 2 * dt; s2.t += dt; const over = s2.t - PRE - s2.d;
+    if (over > .3) { s2.phase = "done"; $("go2").textContent = "Push again"; ui2(); saw2(); }
   }
   function draw2() {
     const { c, W } = prep($("c2"), 220), base = 182, live = x => s2.phase === "run" ? Math.round(x * 10) / 10 : x, v = live(v2at(s2.t)), p = live(s2.m * v2at(s2.t)), on = clamp(s2.t - PRE, 0, s2.d);
@@ -817,7 +818,6 @@ window.__tasks.render();
     else { c.fillStyle = "#e9c9a0"; c.strokeStyle = "#9c774a"; c.lineWidth = 1.3; c.beginPath(); c.moveTo(cx, y - 19); c.bezierCurveTo(cx + 12, y - 19, cx + 16, y + 17, cx, y + 17); c.bezierCurveTo(cx - 16, y + 17, cx - 12, y - 19, cx, y - 19); c.fill(); c.stroke(); c.fillStyle = "rgba(255,255,255,.5)"; c.beginPath(); c.ellipse(cx - 4, y - 7, 2.6, 6, .3, 0, 7); c.fill(); }
     if (s3.phase === "run" && s3.t > FALL) { const L = clamp(F3(s3.d) * .9, 14, 80); c.strokeStyle = c.fillStyle = COL.J; c.lineWidth = 6; const ax = cx + 34; c.beginPath(); c.moveTo(ax, y + 14); c.lineTo(ax, y + 20 - L); c.stroke(); c.beginPath(); c.moveTo(ax, y + 4 - L); c.lineTo(ax - 9, y + 20 - L); c.lineTo(ax + 9, y + 20 - L); c.fill(); }
     if (s3.phase === "done") tag(c, W, cr ? "Cracked" : "Safe", cx, 22, cr ? "#a8362c" : "#1b6e45", "center"); else if (s3.phase === "ready") tag(c, W, "4.1 m up", cx + 24, 40, COL.soft);
-    text(c, "not to scale", W - 6, H - 7, "#ffffff", 12, "right");
     const rects = []; if (s3.prev) rects.push({ ...s3.prev, t: s3.prev.d, ghost: true }); const u = s3.res ? 1 : s3.phase === "run" ? clamp((s3.t - FALL) / (s3.d * 12), 0, 1) : 0; if (u) rects.push({ F: F3(s3.d), t: s3.d * u });
     ftGraph($("f3"), H, { Fmax: 120, tmax: .11, ticks: [0, .05, .1], rects, line: CRACK, lineLabel: "cracks above 25 N" });
   }
