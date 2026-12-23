@@ -275,6 +275,14 @@ input[type=range], .chk input { accent-color: var(--royal); }
 }
 .top .lion { width: 150px; }
 @media (max-width: 620px) { .top .lion { width: 80px; } }
+/* ---------- steps and sign-in ---------- */
+.cnt { font-size: 12.5px; font-weight: 800; background: #e4ecff; color: var(--royal-dk); border-radius: 999px; padding: 1px 7px; margin-left: 4px; font-variant-numeric: tabular-nums; } .cnt.full { background: #bfe6cf; color: #0f5131; }
+.simbar { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; font-size: 14px; font-weight: 700; } .simbar .bar { flex: 1 1 140px; max-width: 320px; height: 10px; border-radius: 9px; background: #cbd8f6; overflow: hidden; } .simbar .bar i { display: block; height: 100%; background: var(--orange); } .simbar .sync2 { color: var(--ink-soft); font-size: 13px; }
+.nextstep { margin: 0; background: #e4ecff; border: 1px solid #a9bdf2; border-radius: 10px; padding: 9px 13px; line-height: 1.4; } .nextstep.full { background: var(--good-bg); border-color: #8ccaa6; }
+.tasks { list-style: none; padding: 0 !important; counter-reset: t; gap: 10px !important; } .tasks li { counter-increment: t; position: relative; padding-left: 38px; min-height: 28px; padding-top: 3px; }
+.tasks li::before { content: counter(t); position: absolute; left: 0; top: 0; width: 27px; height: 27px; border-radius: 50%; border: 2px solid var(--royal); color: var(--royal); font-weight: 800; font-size: 14px; display: grid; place-items: center; } .tasks li.did::before { content: "✓"; background: var(--good); border-color: var(--good); color: #fff; }
+.write { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; align-items: flex-end; } .write textarea { flex: 1 1 260px; font: inherit; font-size: 16px; border: 1px solid #9fb1dc; border-radius: 9px; padding: 8px 10px; resize: vertical; color: var(--ink); background: #fff; } .write button { min-height: 44px; } .tasks .sub { margin: 4px 0 0; }
+.gate { grid-column: 1 / -1; padding: 20px; display: flex; flex-direction: column; gap: 14px; } .gate h2 { margin: 0; font-size: 21px; color: var(--royal-dk); } .gate p { margin: 0; max-width: 70ch; line-height: 1.45; } .gate .look { align-self: flex-start; }
 </style>
 </head>
 <body>
@@ -290,12 +298,31 @@ input[type=range], .chk input { accent-color: var(--royal); }
   </header>
 
   <main class="layout" id="layout">
+    <section class="panel gate" id="gate" aria-labelledby="gateT" hidden>
+      <div><h2 id="gateT">Sign in to start</h2><p>Your steps in the sim, your quiz answers and your time are sent to your teacher. Do all five sim screens first, then the quiz.</p></div>
+      <form class="p-start" id="pStart" autocomplete="off">
+        <span class="lion" data-start="happy"></span>
+        <label class="fld short" for="pInId">School ID number
+          <input id="pInId" type="text" inputmode="numeric" maxlength="10" required spellcheck="false">
+        </label>
+        <label class="fld" for="pInName">Your name
+          <input id="pInName" type="text" maxlength="60" required>
+        </label>
+        <label class="fld short" for="pInPeriod">Block
+          <input id="pInPeriod" type="text" maxlength="12">
+        </label>
+        <button class="primary" type="submit">Start</button>
+        <p class="fb bad" id="pErr" role="alert"></p>
+      </form>
+      <button type="button" class="look" id="look">Just look around (nothing is recorded)</button>
+    </section>
+    <div class="simbar v-sim"><span id="simWho"></span><span id="simN"></span><span class="bar"><i id="simBar"></i></span><span class="sync2" id="simSync" role="status"></span></div>
     <nav class="screens v-sim" aria-label="Sim screens">
-      <button type="button" data-go-screen="1">1 · Momentum warm-up</button>
-      <button type="button" data-go-screen="2">2 · Impulse</button>
-      <button type="button" data-go-screen="3">3 · Save the egg</button>
-      <button type="button" data-go-screen="4">4 · Collisions <span class="new">new</span></button>
-      <button type="button" data-go-screen="5">5 · Explosions <span class="new">new</span></button>
+      <button type="button" data-go-screen="1">1 · Momentum warm-up <span class="cnt"></span></button>
+      <button type="button" data-go-screen="2">2 · Impulse <span class="cnt"></span></button>
+      <button type="button" data-go-screen="3">3 · Save the egg <span class="cnt"></span></button>
+      <button type="button" data-go-screen="4">4 · Collisions <span class="new">new</span> <span class="cnt"></span></button>
+      <button type="button" data-go-screen="5">5 · Explosions <span class="new">new</span> <span class="cnt"></span></button>
     </nav>
 
     <section class="panel scr v-sim" data-screen="1" aria-labelledby="t1">
@@ -318,6 +345,7 @@ input[type=range], .chk input { accent-color: var(--royal); }
 
     <section class="panel scr v-sim" data-screen="2" aria-labelledby="t2">
       <div class="scr-head"><h2 id="t2">Screen 2 · Impulse changes momentum</h2><p>An impulse is a force acting for some time: <b>J&nbsp;=&nbsp;FΔt</b>. The impulse equals the change in momentum: <b>FΔt&nbsp;=&nbsp;Δp</b>.</p></div>
+      <p class="nextstep" id="n2" role="status" aria-live="polite"></p>
       <div class="presets" role="group" aria-label="Try these">
         <button type="button" data-p2="up">Speed it up</button><button type="button" data-p2="down">Slow it down</button><button type="button" data-p2="turn">Turn it around</button><button type="button" data-p2="hard">Hard, quick push</button><button type="button" data-p2="soft">Gentle, long push</button>
       </div>
@@ -336,16 +364,13 @@ input[type=range], .chk input { accent-color: var(--royal); }
           <div class="eqbox" id="e2" aria-live="polite"></div>
         </div>
       </div>
-      <div class="tryit"><b>Try it</b><ol>
-        <li>Press <b>Hard, quick push</b>, then <b>Gentle, long push</b>. What is the same about them? Look at the shaded areas.</li>
-        <li>Give a cart moving right an impulse that <b>stops it exactly</b>.</li>
-        <li>Keep the push the same and change the mass. Does the change in momentum change? Does the change in velocity?</li>
-      </ol></div>
+      <div class="tryit"><b id="h2"></b><ol class="tasks" id="o2"></ol></div>
       <div class="cta"><span>Next: use this to save an egg.</span><button type="button" class="primary" data-go-screen="3">Screen 3 →</button></div>
     </section>
 
     <section class="panel scr v-sim" data-screen="3" aria-labelledby="t3">
       <div class="scr-head"><h2 id="t3">Screen 3 · Save the egg</h2><p>A 0.060 kg egg falls 4.1 m, just like the egg drop. It lands at 9.0 m/s with 0.54 kg·m/s of momentum, and the landing has to take away <b>all</b> of it. You only choose how long that takes.</p></div>
+      <p class="nextstep" id="n3" role="status" aria-live="polite"></p>
       <div class="scr-body">
         <div>
           <div class="two egg"><div class="cw"><canvas id="c3" role="img" aria-label="An egg falling onto a catcher."></canvas></div>
@@ -359,17 +384,14 @@ input[type=range], .chk input { accent-color: var(--royal); }
           <div class="eqbox" id="e3" aria-live="polite"></div>
         </div>
       </div>
-      <div class="tryit"><b>Try it</b><ol>
-        <li>Drop on the hard floor, then on the paper catcher. Which numbers changed? Which one stayed the same?</li>
-        <li>Find the <b>shortest</b> stopping time that still saves the egg.</li>
-        <li>Say it in one sentence: why do airbags, helmets and bent knees work?</li>
-      </ol></div>
+      <div class="tryit"><b id="h3"></b><ol class="tasks" id="o3"></ol></div>
       <p class="ideal">In this model the egg cracks when the average force is more than 25 N. Real eggs vary. The force shown is the average net force, Δp ÷ Δt.</p>
       <div class="cta"><span>Next, something new: what if two carts push on each other?</span><button type="button" class="primary" data-go-screen="4">Screen 4 →</button></div>
     </section>
 
     <section class="panel scr v-sim" data-screen="4" aria-labelledby="t4">
       <div class="scr-head"><h2 id="t4">Screen 4 · Collisions</h2><p>In a <b>collision</b>, two objects run into each other. Add up both momenta before the crash and after it, and compare the <b>totals</b>. Keep the plus and minus signs.</p></div>
+      <p class="nextstep" id="n4" role="status" aria-live="polite"></p>
       <div class="presets" role="group" aria-label="Try these">
         <button type="button" data-p4="park">Hit a parked cart</button><button type="button" data-p4="heavy">Heavy hits light</button><button type="button" data-p4="light">Light hits heavy</button><button type="button" data-p4="head">Head-on</button><button type="button" data-p4="rear">Catch up from behind</button>
       </div>
@@ -392,16 +414,13 @@ input[type=range], .chk input { accent-color: var(--royal); }
           <div class="eqbox" id="e4" aria-live="polite"></div>
         </div>
       </div>
-      <div class="tryit"><b>Try it</b><ol>
-        <li>Run any crash with <b>Stick together</b>. Run the same one with <b>Bounce apart</b>. Which bars change? Which bar never does?</li>
-        <li>Can you set up a crash where the total momentum is <b>zero</b>? What happens if they stick?</li>
-        <li>Compare the change in A's momentum with the change in B's. What do you notice?</li>
-      </ol></div>
+      <div class="tryit"><b id="h4"></b><ol class="tasks" id="o4"></ol></div>
       <div class="cta"><span>Next: what if the carts start together and push apart?</span><button type="button" class="primary" data-go-screen="5">Screen 5 →</button></div>
     </section>
 
     <section class="panel scr v-sim" data-screen="5" aria-labelledby="t5">
       <div class="scr-head"><h2 id="t5">Screen 5 · Explosions</h2><p>In physics, an <b>explosion</b> just means objects that start together and push apart. Nothing has to blow up: two skaters pushing off each other counts. Here a spring between the carts does the pushing.</p></div>
+      <p class="nextstep" id="n5" role="status" aria-live="polite"></p>
       <div class="presets" role="group" aria-label="Try these">
         <button type="button" data-p5="eq">Equal carts</button><button type="button" data-p5="two">2 kg and 4 kg</button><button type="button" data-p5="big">1 kg and 5 kg</button>
       </div>
@@ -420,11 +439,7 @@ input[type=range], .chk input { accent-color: var(--royal); }
           <div class="eqbox" id="e5" aria-live="polite"></div>
         </div>
       </div>
-      <div class="tryit"><b>Try it</b><ol>
-        <li>Both carts are moving at the end. How can the total momentum still be zero?</li>
-        <li>Make cart A move exactly <b>4 times</b> as fast as cart B.</li>
-        <li>Where have you seen this before? Think of skaters, a cannon, or stepping off a skateboard.</li>
-      </ol></div>
+      <div class="tryit"><b id="h5"></b><ol class="tasks" id="o5"></ol></div>
       <div class="bigidea">
         <div><b class="h">Collisions and explosions follow the same rule</b>The two objects give each other equal and opposite impulses. Whatever momentum one gains, the other loses.</div>
         <div><b class="h">Momentum is conserved</b>Total momentum before = total momentum after, as long as nothing outside gives the pair an impulse. These tracks have no friction, so nothing does.</div>
@@ -445,20 +460,7 @@ input[type=range], .chk input { accent-color: var(--royal); }
           <span class="sync" id="pSync" role="status" aria-live="polite"></span>
         </div>
       </div>
-      <form class="p-start" id="pStart" autocomplete="off">
-        <span class="lion" data-start="happy"></span>
-        <label class="fld short" for="pInId">School ID number
-          <input id="pInId" type="text" inputmode="numeric" maxlength="10" required spellcheck="false">
-        </label>
-        <label class="fld" for="pInName">Your name
-          <input id="pInName" type="text" maxlength="60" required>
-        </label>
-        <label class="fld short" for="pInPeriod">Block
-          <input id="pInPeriod" type="text" maxlength="12">
-        </label>
-        <button class="primary" type="submit">Start the quiz</button>
-        <p class="fb bad" id="pErr" role="alert"></p>
-      </form>
+      <div class="cta" id="simLeft" hidden><span id="simLeftT"></span><button type="button" class="primary" data-view="sim">Back to the sim</button></div>
       <div id="pBody" hidden>
         <ol class="dots" id="pDots" aria-label="Questions"></ol>
         <div class="qcard" id="pCard"></div>
@@ -529,6 +531,52 @@ document.querySelectorAll(".lion[data-start]").forEach(e => { e.innerHTML = wind
 </script>
 
 <script>
+/* Steps on each sim screen. The sim calls window.__tasks.done(id) when it sees a step happen; the quiz script saves and sends them. */
+window.__tasks = (() => {
+  const LIST = [
+    { id: "a1", s: 1, topic: "Make p = +6", t: "Challenge 1" }, { id: "a2", s: 1, topic: "Make p = −8", t: "Challenge 2" }, { id: "a3", s: 1, topic: "Heavy cart, p = +10", t: "Challenge 3" },
+    { id: "a4", s: 1, topic: "Double p, same velocity", t: "Challenge 4" }, { id: "a5", s: 1, topic: "Make p zero", t: "Challenge 5" },
+    { id: "b1", s: 2, topic: "Same impulse, two ways", t: "Run <b>Hard, quick push</b>, then <b>Gentle, long push</b>. What is the same about them? Look at the shaded areas." },
+    { id: "b2", s: 2, topic: "Stop a moving cart exactly", t: "Start with a cart moving right. Give it an impulse that <b>stops it exactly</b>." },
+    { id: "b3", s: 2, topic: "Same push, different mass", t: "Run the <b>same push on two different masses</b>. Does the change in momentum change? Does the change in velocity?" },
+    { id: "c1", s: 3, topic: "Hard floor vs. paper catcher", t: "Drop the egg on the <b>hard floor</b>, then on the <b>paper catcher</b>. Which numbers changed? Which stayed the same?" },
+    { id: "c2", s: 3, topic: "Shortest safe stopping time", t: "Find the <b>shortest</b> stopping time that still saves the egg, and drop it there." },
+    { id: "c3", s: 3, topic: "Why airbags work (written)", t: "In one sentence: why do airbags, helmets and bent knees work?", write: true },
+    { id: "d1", s: 4, topic: "Predict and run a collision", t: "Make a <b>prediction</b>, then run a crash." },
+    { id: "d2", s: 4, topic: "Stick vs. bounce", t: "Run the <b>same crash twice</b>: once with Stick together, once with Bounce apart. Which bar never changes?" },
+    { id: "d3", s: 4, topic: "Crash with zero total momentum", t: "Set up two moving carts with a total momentum of <b>zero</b>, and crash them so they <b>stick</b>. What happens?" },
+    { id: "e1", s: 5, topic: "Predict and run an explosion", t: "Make a <b>prediction</b>, then release the spring. Both carts end up moving, so how can the total still be zero?" },
+    { id: "e2", s: 5, topic: "A 4 times as fast as B", t: "Make cart A move exactly <b>4 times</b> as fast as cart B." },
+    { id: "e3", s: 5, topic: "Real-life explosion (written)", t: "Describe a real-life example of two things pushing apart. Which one moves faster, and why?", write: true }
+  ];
+  const $ = id => document.getElementById(id), subs = []; let T = {};
+  const of = n => LIST.filter(k => k.s === n), got = l => l.filter(k => T[k.id]).length;
+  function render() {
+    for (let n = 1; n <= 5; n++) {
+      const l = of(n), g = got(l), c = document.querySelector(`.screens [data-go-screen="${n}"] .cnt`); c.textContent = g === l.length ? "✓" : `${g}/${l.length}`; c.classList.toggle("full", g === l.length);
+      if (n > 1) {
+        $("h" + n).textContent = `Steps on this screen: ${g} of ${l.length} done`;
+        l.forEach(k => $("k-" + k.id).classList.toggle("did", !!T[k.id]));
+        const next = l.find(k => !T[k.id]), last = l.filter(k => T[k.id]).sort((a, b) => T[b.id].at - T[a.id].at)[0];
+        $("n" + n).classList.toggle("full", !next);
+        $("n" + n).innerHTML = next ? `<b>${last ? "✓ Step " + (l.indexOf(last) + 1) + " done. " : ""}Step ${l.indexOf(next) + 1} of ${l.length}:</b> ${next.t}${next.write ? " Write your answer below the sim." : ""}` : `<b>✓ All ${l.length} steps done on this screen.</b>`;
+      }
+      l.filter(k => k.write).forEach(k => { const i = $("w-" + k.id); if (T[k.id] && document.activeElement !== i) i.value = T[k.id].note; $("wb-" + k.id).textContent = T[k.id] ? "Update" : "Submit"; });
+    }
+    const g = got(LIST); $("simN").textContent = `${g} of ${LIST.length} sim steps done`; $("simBar").style.width = 100 * g / LIST.length + "%";
+  }
+  for (let n = 2; n <= 5; n++) $("o" + n).innerHTML = of(n).map(k => `<li id="k-${k.id}"><span>${k.t}</span>${k.write ? `<form class="write" data-w="${k.id}"><label class="sr" for="w-${k.id}">Your answer</label><textarea id="w-${k.id}" rows="2" maxlength="300"></textarea><button type="submit" id="wb-${k.id}">Submit</button></form><p class="sub" id="wm-${k.id}" role="status">Write at least 5 words. Your teacher can read this.</p>` : ""}</li>`).join("");
+  document.querySelectorAll("form.write").forEach(f => f.addEventListener("submit", e => {
+    e.preventDefault(); const id = f.dataset.w, v = $("w-" + id).value.replace(/\s+/g, " ").trim(), ok = v.split(" ").filter(w => /[a-z]{2}/i.test(w)).length >= 4 && v.split(" ").length >= 5;
+    $("wm-" + id).textContent = ok ? "Saved. You can change it any time." : "Write a full sentence, at least 5 words."; if (ok) done(id, { note: v });
+  }));
+  function done(id, o) { const old = T[id]; if (old && !(o && o.note)) return; T[id] = Object.assign({ at: Date.now(), tries: 1, note: "" }, old, o); render(); subs.forEach(f => f(id, !old)); }
+  return { LIST, done, render, has: id => !!T[id], left: () => LIST.filter(k => !T[k.id]), get state() { return T; }, load(x) { T = x || {}; LIST.filter(k => k.write && !T[k.id]).forEach(k => { $("w-" + k.id).value = ""; }); render(); window.dispatchEvent(new Event("tasksloaded")); }, on: f => subs.push(f) };
+})();
+window.__tasks.render();
+</script>
+
+<script>
 (() => {
   "use strict";
   const $ = id => document.getElementById(id);
@@ -542,14 +590,18 @@ document.querySelectorAll(".lion[data-start]").forEach(e => { e.innerHTML = wind
 
   /* ---------- which screen and which view is showing ---------- */
   let view = "sim", screen = "1";
+  let guest = false;
   function apply() {
-    document.querySelectorAll(".v-sim").forEach(el => { el.hidden = view !== "sim" || !!(el.dataset.screen && el.dataset.screen !== screen); });
-    document.querySelectorAll(".v-quiz").forEach(el => { el.hidden = view !== "quiz"; });
+    const gate = !window.__signed && (view === "quiz" || !guest); $("gate").hidden = !gate; $("look").hidden = view === "quiz";
+    document.querySelectorAll(".v-sim").forEach(el => { el.hidden = gate || view !== "sim" || !!(el.dataset.screen && el.dataset.screen !== screen); });
+    document.querySelectorAll(".v-quiz").forEach(el => { el.hidden = gate || view !== "quiz"; });
     document.querySelectorAll(".screens [data-go-screen]").forEach(b => b.setAttribute("aria-current", String(b.dataset.goScreen === screen)));
   }
   function goScreen(n) { screen = String(n); view = "sim"; apply(); window.scrollTo(0, 0); if (window.__onView) window.__onView("sim"); }
   document.querySelectorAll("[data-go-screen]").forEach(b => b.addEventListener("click", () => goScreen(b.dataset.goScreen)));
-  window.__screens = { setView(v) { view = v; apply(); }, goScreen };
+  window.__screens = { setView(v) { view = v; apply(); }, goScreen, refresh: apply, view: () => view, leave() { guest = false; } };
+  $("look").addEventListener("click", () => { guest = true; apply(); });
+  const TK = window.__tasks;
 
   /* ---------- drawing helpers ---------- */
   function prep(cv, h) {
@@ -644,7 +696,7 @@ document.querySelectorAll(".lion[data-start]").forEach(e => { e.innerHTML = wind
   }
 
   /* ---------- screen 1: warm-up ---------- */
-  const s1 = { m: 2, v: 1, x: 4, h: [] }; let g1 = 0, solved = false;
+  const s1 = { m: 2, v: 1, x: 4, h: [] }; let g1 = 0, solved = false, tries1 = 0;
   const GOALS = [
     { t: "Make the momentum +6 kg·m/s.", ok: s => s.m * s.v === 6, yes: "Yes: +6 kg·m/s, moving right. Other masses and speeds would work too." },
     { t: "Make the momentum −8 kg·m/s.", ok: s => s.m * s.v === -8, no: s => s.m * s.v === 8 ? "Right size, wrong direction. Which way is negative?" : "", yes: "Yes: the minus sign means it moves left." },
@@ -658,11 +710,15 @@ document.querySelectorAll(".lion[data-start]").forEach(e => { e.innerHTML = wind
   }
   $("g1c").addEventListener("click", () => {
     if (g1 >= GOALS.length) { g1 = 0; goal(); return; }
-    if (solved) { g1++; goal(); return; }
+    if (solved) { g1++; tries1 = 0; goal(); return; }
+    tries1++;
     const G = GOALS[g1], ok = G.ok(s1); $("g1f").className = "fb " + (ok ? "good" : "bad");
     $("g1f").textContent = ok ? G.yes : (G.no && G.no(s1)) || `Not yet. Your cart has ${fmt(s1.m * s1.v)} kg·m/s.`;
-    mood("l1", ok ? "cheer" : "oops"); if (ok) { solved = true; $("g1c").textContent = g1 === GOALS.length - 1 ? "Finish" : "Next challenge"; }
+    mood("l1", ok ? "cheer" : "oops"); if (ok) { TK.done("a" + (g1 + 1), { tries: tries1 }); solved = true; $("g1c").textContent = g1 === GOALS.length - 1 ? "Finish" : "Next challenge"; }
   });
+  // after a reload or a new sign-in, go to the first challenge that isn't done, and forget the runs of whoever was here before
+  const runs = { two: [], egg: [], hit: [] };
+  window.addEventListener("tasksloaded", () => { Object.values(runs).forEach(a => { a.length = 0; }); g1 = 0; tries1 = 0; while (g1 < GOALS.length && TK.has("a" + (g1 + 1))) g1++; goal(); });
   function ui1() {
     put("m1", s1.m, "kg"); put("v1", s1.v, "m/s"); const p = s1.m * s1.v;
     $("e1").innerHTML = `p = m × v = ${s1.m} × ${par(s1.v)}<br><b class="big">p = ${fmt(p)} ${PU}</b><br>${p > 0 ? "It points right." : p < 0 ? "It points left." : "Not moving, so no momentum."}`;
@@ -698,10 +754,17 @@ document.querySelectorAll(".lion[data-start]").forEach(e => { e.innerHTML = wind
   document.querySelectorAll("[data-p2]").forEach(b => b.addEventListener("click", () => { [s2.m, s2.v0, s2.F, s2.d] = P2[b.dataset.p2]; press("[data-p2]", o => o === b); reset2(); }));
   $("go2").addEventListener("click", () => { if (s2.phase === "run") { s2.phase = "pause"; $("go2").textContent = "Resume"; } else { if (s2.phase === "done") reset2(); s2.phase = "run"; $("go2").textContent = "Pause"; } });
   $("re2").addEventListener("click", reset2);
+  function saw2() {
+    const r = { m: s2.m, v: s2.v0, F: s2.F, d: s2.d, J: s2.F * s2.d }, eq = (a, b) => Math.abs(a - b) < 1e-6; if (!r.F) return;
+    if (runs.two.some(o => eq(o.J, r.J) && !eq(o.d, r.d) && o.m === r.m)) TK.done("b1");
+    if (r.v > 0 && eq(r.m * r.v + r.J, 0)) TK.done("b2");
+    if (runs.two.some(o => o.F === r.F && eq(o.d, r.d) && o.m !== r.m)) TK.done("b3");
+    runs.two.push(r);
+  }
   function step2(dt) {
     if (s2.phase !== "run") return; const pushing = s2.t > PRE - .02 && s2.t < PRE + s2.d; dt *= pushing ? .3 : .6;   // slow the push so it can be seen
     s2.x += (v2at(s2.t) + v2at(s2.t + dt)) / 2 * dt; s2.t += dt; const over = s2.t - PRE - s2.d, f = loop(s2.x, 12) / 12;
-    if (over > .5 && (f > .3 && f < .7 || Math.abs(v2at(s2.t)) < .3 || over > 4)) { s2.phase = "done"; $("go2").textContent = "Push again"; ui2(); }
+    if (over > .5 && (f > .3 && f < .7 || Math.abs(v2at(s2.t)) < .3 || over > 4)) { s2.phase = "done"; $("go2").textContent = "Push again"; ui2(); saw2(); }
   }
   function draw2() {
     const { c, W } = prep($("c2"), 220), base = 182, live = x => s2.phase === "run" ? Math.round(x * 10) / 10 : x, v = live(v2at(s2.t)), p = live(s2.m * v2at(s2.t)), on = clamp(s2.t - PRE, 0, s2.d);
@@ -734,7 +797,9 @@ document.querySelectorAll(".lion[data-start]").forEach(e => { e.innerHTML = wind
     if (s3.t > FALL + s3.d * 12) {
       s3.phase = "done"; const F = F3(s3.d), ok = F <= CRACK; s3.res = { F, d: s3.d }; mood("l3", ok ? "cheer" : "oops");
       $("s3").innerHTML = ok ? `<b>Safe!</b> The egg took ${s3.d.toFixed(3)} s to stop, so the average force was only ${fmt(F)} N.` : `<b>Splat.</b> The egg stopped in just ${s3.d.toFixed(3)} s, so the average force was ${fmt(F)} N.`;
-      if (s3.prev && s3.prev.d !== s3.d) $("s3").innerHTML += ` Last time: ${s3.prev.d.toFixed(3)} s and ${fmt(s3.prev.F)} N. The momentum lost was the same both times.`; ui3();
+      if (s3.prev && s3.prev.d !== s3.d) $("s3").innerHTML += ` Last time: ${s3.prev.d.toFixed(3)} s and ${fmt(s3.prev.F)} N. The momentum lost was the same both times.`;
+      if (Math.abs(s3.d - .025) < 1e-6) { $("s3").innerHTML += " <b>That is the shortest stopping time that works.</b>"; TK.done("c2"); } else if (ok && !TK.has("c2")) $("s3").innerHTML += " Would a shorter time still work?";
+      runs.egg.push(s3.d); if (runs.egg.includes(.005) && runs.egg.includes(.05)) TK.done("c1"); ui3();
     }
   }
   function draw3() {
@@ -775,11 +840,17 @@ document.querySelectorAll(".lion[data-start]").forEach(e => { e.innerHTML = wind
     if (crashed()) { const [u, w] = after4(), a2 = A.m * u, b2 = B.m * w; h += `<br><br><b>After</b><br><span class="ca">A: ${fmt(a2)}</span> (change: ${sgn(a2 - a)})<br><span class="cb">B: ${fmt(b2)}</span> (change: ${sgn(b2 - b)})<br><span class="cp">Total: ${fmt(a + b)} ${PU}</span>`; }
     $("e4").innerHTML = h;
   }
+  function saw4(P) {
+    const key = [s4.A.m, s4.A.v, s4.B.m, s4.B.v].join(); if (s4.guess) TK.done("d1");
+    if (runs.hit.some(o => o.key === key && o.mode !== s4.mode)) TK.done("d2");
+    if (Math.abs(P) < 1e-9 && s4.A.v && s4.mode === "stick") TK.done("d3");
+    runs.hit.push({ key, mode: s4.mode });
+  }
   function done4() {
     const P = s4.A.m * s4.A.v + s4.B.m * s4.B.v;
     $("s4").innerHTML = (s4.guess ? (s4.guess === "The same" ? "<b>Your prediction was right.</b> " : `<b>You predicted “${s4.guess.toLowerCase()}.”</b> Look again at the purple bars. `) : "") +
       `The total was ${fmt(P)} ${PU} before and ${fmt(P)} ${PU} after. ` + (Math.abs(P) < 1e-9 ? (s4.mode === "stick" ? "The two momenta were equal and opposite, so they canceled and the carts stopped." : "The two momenta are still equal and opposite, so they still add to zero.") : "Cart A passed some of its momentum to cart B. None was lost.");
-    mood("l4", s4.guess === "The same" ? "cheer" : s4.guess ? "oops" : "happy"); s4.phase = "done"; $("go4").textContent = "Run again"; ui4();
+    mood("l4", s4.guess === "The same" ? "cheer" : s4.guess ? "oops" : "happy"); s4.phase = "done"; $("go4").textContent = "Run again"; ui4(); saw4(P);
   }
   const set4 = (o, k) => v => { s4[o][k] = v; press("[data-p4]", () => false); reset4(); };
   bind("m4a", set4("A", "m")); bind("v4a", set4("A", "v")); bind("m4b", set4("B", "m")); bind("v4b", set4("B", "v"));
@@ -828,7 +899,7 @@ document.querySelectorAll(".lion[data-start]").forEach(e => { e.innerHTML = wind
   function done5() {
     s5.phase = "done"; $("go5").textContent = "Run again"; const right = s5.a < s5.b ? "Cart A" : s5.a > s5.b ? "Cart B" : "Same speed"; mood("l5", s5.guess === right ? "cheer" : s5.guess ? "oops" : "happy");
     $("s5").innerHTML = (s5.guess ? (s5.guess === right ? "<b>Your prediction was right.</b> " : `<b>You predicted “${s5.guess}.”</b> Compare the velocities again. `) : "") +
-      (s5.a === s5.b ? "Equal masses and equal impulses give equal speeds, in opposite directions." : `Both carts got the same size momentum. ${right} has less mass, so it needs more speed to have it.`) + " The momenta point opposite ways, so they add to zero."; ui5();
+      (s5.a === s5.b ? "Equal masses and equal impulses give equal speeds, in opposite directions." : `Both carts got the same size momentum. ${right} has less mass, so it needs more speed to have it.`) + " The momenta point opposite ways, so they add to zero."; ui5(); if (s5.guess) TK.done("e1"); if (s5.b === 4 * s5.a) TK.done("e2");
   }
   const set5 = k => v => { s5[k] = v; press("[data-p5]", () => false); reset5(); };
   bind("m5a", set5("a")); bind("m5b", set5("b")); bind("J5", set5("J"));
@@ -873,6 +944,8 @@ document.querySelectorAll(".lion[data-start]").forEach(e => { e.innerHTML = wind
   const HINT_AFTER = 2;        // wrong tries before the hint appears
   const EXAMPLE_AFTER = 3;     // wrong tries before the worked example opens by itself
   const IDLE_SEC = 60;         // stop the clock after this long with no activity
+  const STEPS = "Momentum Restart Sim Steps";   // the sim steps are their own column in the Gradebook
+  const TK = window.__tasks;
   const KEY = "momentumRestart.v1";
   const ID_RULE = /^\d{5,10}$/;   // a school ID is the number in the student's school email
   /* Web app URL of the Google Sheet script that collects results. Empty = nothing is sent. */
@@ -1063,13 +1136,35 @@ document.querySelectorAll(".lion[data-start]").forEach(e => { e.innerHTML = wind
     return null;
   }
   function begin(id, name, period) {
-    S = { assignment: ASSIGNMENT, id, name, period, startedAt: Date.now(), finishedAt: null, cur: 0, totalSec: 0, q: {} };
-    Q = build(id); Q.forEach(q => { S.q[q.id] = blankQ(); }); save(); show(); touch();
+    S = { assignment: ASSIGNMENT, id, name, period, startedAt: Date.now(), finishedAt: null, cur: 0, totalSec: 0, q: {}, sim: TK.state, simSec: 0, simMark: 0, simDone: null, quizAt: null };
+    Q = build(id); Q.forEach(q => { S.q[q.id] = blankQ(); });
+    TK.LIST.forEach(k => { if (S.sim[k.id]) S.sim[k.id].sec = 0; }); if (!TK.left().length) S.simDone = Date.now();
+    save(); show(); touch(); touch("sim");
   }
   function show() {
     const on = !!S;
+    window.__signed = on; window.__screens.refresh(); $("simWho").textContent = on ? S.name : "Not signed in: nothing is recorded"; simLeft();
     $("pStart").hidden = on; $("pBody").hidden = !on; $("pWho").hidden = !on;
     if (on) { $("pName").textContent = LMS ? S.name + " · signed in through Schoology" : S.name + " · ID " + S.id + (S.period ? " · Block " + S.period : ""); $("pTime").textContent = clock(S.totalSec); renderAll(); }
+  }
+  /* ---------- sim steps ---------- */
+  function simLeft() {
+    const left = TK.left(), scr = [...new Set(left.map(k => k.s))]; $("simLeft").hidden = !S || !left.length;
+    $("simLeftT").textContent = `You still have ${left.length} sim ${left.length === 1 ? "step" : "steps"} to do, on ${scr.length === 1 ? "screen" : "screens"} ${scr.join(", ")}.`;
+  }
+  TK.on((id, fresh) => {
+    if (!S) return; S.sim = TK.state;
+    if (fresh) { S.sim[id].sec = S.simSec - S.simMark; S.simMark = S.simSec; S.sim[id].late = !!S.quizAt; if (!TK.left().length && !S.simDone) S.simDone = Date.now(); }
+    save(); simLeft(); touch("sim");
+  });
+  // same shape as the quiz record, so the class sheet needs no changes
+  function simPayload() {
+    const who = { student_id: S.id, student: S.name, block: S.period, assignment: STEPS }, all = TK.LIST, did = all.filter(k => S.sim[k.id]);
+    return JSON.stringify({ v: 1, summary: { ...who, status: did.length === all.length ? "Complete" : did.length ? "In progress" : "Not started", correct: did.length, first_try_correct: did.filter(k => S.sim[k.id].tries === 1).length,
+      questions: all.length, total_attempts: did.reduce((a, k) => a + S.sim[k.id].tries, 0), hints_shown: 0, worked_examples_opened: 0, active_minutes: Math.round(S.simSec / 6) / 10, started: stamp(S.startedAt), finished: S.simDone ? stamp(S.simDone) : "" },
+      detail: all.map((k, i) => { const d = S.sim[k.id], when = d && d.late ? "after starting the quiz" : "before the quiz";
+        return { ...who, question: i + 1, topic: k.topic, given: "Screen " + k.s, correct_answer: k.write ? "Written answer (not graded)" : "Step done in the sim", last_answer: !d ? "" : d.note ? d.note.replace(/^[=+@\-\s]+/, "") : "Done " + when,
+          result: d ? "correct" : "not attempted", first_try: d && d.tries === 1 ? "yes" : "no", attempts: d ? d.tries : 0, hint_shown: "no", worked_example_opened: "no", seconds: d ? d.sec || 0 : 0 }; }) });
   }
   const doneCount = () => Q.filter(q => S.q[q.id].correct).length;
 
@@ -1121,7 +1216,7 @@ document.querySelectorAll(".lion[data-start]").forEach(e => { e.innerHTML = wind
       ok = near(x, q.answer); st.last = String(Number(x.toPrecision(6)));
       if (!ok) msg = (q.wrong && q.wrong(x)) || "Not quite. Check your setup and try again.";
     }
-    st.attempts++;
+    st.attempts++; if (!S.quizAt) S.quizAt = Date.now();
     if (ok) {
       st.correct = true; st.firstTry = st.attempts === 1; msg = "";
       if (doneCount() === Q.length && !S.finishedAt) S.finishedAt = Date.now();
@@ -1157,7 +1252,7 @@ document.querySelectorAll(".lion[data-start]").forEach(e => { e.innerHTML = wind
 
   function renderReport(box) {
     const rec = liveRec(), sum = summaryFor(rec), rows = rowsFor(rec), all = sum.correct === Q.length;
-    let h = `<div class="q-meta"><span>${all ? "All done" : "Your progress so far"}</span><span>${esc(S.name)}</span></div>
+    let h = `<p class="q-scn"><b>Sim steps:</b> ${TK.LIST.length - TK.left().length} of ${TK.LIST.length} done.</p><div class="q-meta"><span>${all ? "All done" : "Your progress so far"}</span><span>${esc(S.name)}</span></div>
       <div class="sum"><div><b>${sum.correct} of ${Q.length}</b><span>correct</span></div><div><b>${sum.first_try_correct} of ${Q.length}</b><span>correct on the first try</span></div>
       <div><b>${sum.total_attempts}</b><span>total tries</span></div><div><b id="rTime">${clock(S.totalSec)}</b><span>active time</span></div></div>
       <div class="tbl"><table><tr><th>#</th><th>Topic</th><th>Your last answer</th><th>Result</th><th>Tries</th><th>Time</th></tr>` +
@@ -1202,9 +1297,9 @@ document.querySelectorAll(".lion[data-start]").forEach(e => { e.innerHTML = wind
 
   /* ---------- send results to the class Google Sheet ----------
      The whole record is sent each time and the sheet replaces that student's rows, so a repeat or a retry never makes duplicates. */
-  let dirty = false, sending = false, sendTimer = 0;
+  let dirty = false, dirtySim = false, sending = false, sendTimer = 0;
   let syncText = !REPORT_URL ? "Preview copy: results are not sent anywhere." : "";
-  function setSync(t) { if (LMS && lmsText) t = lmsText; syncText = t; $("pSync").textContent = t; if ($("rSync")) $("rSync").textContent = t; }
+  function setSync(t) { if (LMS && lmsText) t = lmsText; syncText = t; $("pSync").textContent = t; $("simSync").textContent = t; if ($("rSync")) $("rSync").textContent = t; }
   function payload() {
     const rec = liveRec();
     return JSON.stringify({ v: 1, summary: summaryFor(rec), detail: rowsFor(rec) });
@@ -1212,26 +1307,30 @@ document.querySelectorAll(".lion[data-start]").forEach(e => { e.innerHTML = wind
   // At most one send every 10 seconds while a student works (a whole class sending at once can swamp the sheet),
   // but right away once every question is done.
   let lastSend = 0;
-  function touch() {
-    lmsReport(); if (!REPORT_URL || !S) return; dirty = true; clearTimeout(sendTimer);
-    const allDone = Q && Q.length && doneCount() === Q.length;
+  function touch(what) {
+    lmsReport(); if (!REPORT_URL || !S) return; if (what === "sim") dirtySim = true; else dirty = true; clearTimeout(sendTimer);
+    const allDone = what === "sim" ? !TK.left().length : Q && Q.length && doneCount() === Q.length;
     sendTimer = setTimeout(sync, allDone ? 1500 : Math.max(1500, lastSend + 10000 - Date.now()));
   }
+  async function post(body) {
+    const res = await fetch(REPORT_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body });
+    const j = await res.json(); if (!j || !j.ok) throw new Error((j && j.error) || "refused");
+  }
   async function sync() {
-    if (!REPORT_URL || !S || sending || !dirty) return;
-    sending = true; dirty = false; lastSend = Date.now();
+    if (!REPORT_URL || !S || sending || !(dirty || dirtySim)) return;
+    sending = true; lastSend = Date.now(); let q = dirty ? payload() : "", m = dirtySim ? simPayload() : ""; dirty = dirtySim = false;
     try {
-      const res = await fetch(REPORT_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: payload() });
-      const j = await res.json(); if (!j || !j.ok) throw new Error((j && j.error) || "refused");
+      if (m) { await post(m); m = ""; }
+      if (q) { await post(q); q = ""; }
       setSync("Sent to your teacher at " + stamp(Date.now()).slice(11) + ".");
-    } catch (e) { dirty = true; setSync("Not sent yet. Keep this page open: it will try again in a few seconds."); }
+    } catch (e) { dirty = dirty || !!q; dirtySim = dirtySim || !!m; setSync("Not sent yet. Keep this page open: it will try again in a few seconds."); }
     sending = false;
   }
-  setInterval(() => { if (dirty) sync(); }, 15000 + Math.floor(Math.random() * 10000));
+  setInterval(() => { if (dirty || dirtySim) sync(); }, 15000 + Math.floor(Math.random() * 10000));
   // warn before leaving if the newest answers haven't reached the teacher yet
-  window.addEventListener("beforeunload", e => { if (REPORT_URL && S && (dirty || sending)) { e.preventDefault(); e.returnValue = ""; } });
+  window.addEventListener("beforeunload", e => { if (REPORT_URL && S && (dirty || dirtySim || sending)) { e.preventDefault(); e.returnValue = ""; } });
   document.addEventListener("visibilitychange", () => {
-    if (document.hidden && dirty && REPORT_URL && S && navigator.sendBeacon) { try { navigator.sendBeacon(REPORT_URL, new Blob([payload()], { type: "text/plain;charset=utf-8" })); } catch (e) { /* next visit sends it */ } }
+    if (document.hidden && REPORT_URL && S && navigator.sendBeacon) { try { [dirtySim && simPayload(), dirty && payload()].filter(Boolean).forEach(b => navigator.sendBeacon(REPORT_URL, new Blob([b], { type: "text/plain;charset=utf-8" }))); } catch (e) { /* next visit sends it */ } }
   });
 
   /* ---------- forms work even where form submission is blocked (an embedded preview) ---------- */
@@ -1253,7 +1352,7 @@ document.querySelectorAll(".lion[data-start]").forEach(e => { e.innerHTML = wind
     if (!switchArmed) { b.textContent = "Erase this work and switch?"; switchArmed = setTimeout(() => { switchArmed = 0; b.textContent = "Switch student"; }, 4000); return; }
     clearTimeout(switchArmed); switchArmed = 0; b.textContent = "Switch student";
     try { localStorage.removeItem(KEY); } catch (e) { /* ignore */ }
-    S = null; Q = []; ui.msg = {}; ui.tut = {}; ui.draft = {}; $("pInId").value = ""; $("pInName").value = ""; $("pInPeriod").value = ""; show(); renderJump(); $("pInId").focus();
+    S = null; Q = []; ui.msg = {}; ui.tut = {}; ui.draft = {}; TK.load({}); window.__screens.leave(); $("pInId").value = ""; $("pInName").value = ""; $("pInPeriod").value = ""; show(); renderJump(); $("pInId").focus();
   });
   $("pDots").addEventListener("click", e => { const b = e.target.closest("[data-go]"); if (!b) return; S.cur = +b.dataset.go; save(); renderDots(); renderCard(); });
   $("pCard").addEventListener("submit", e => { e.preventDefault(); if (e.target.id === "qForm") check(Q[S.cur], $("qIn").value); });
@@ -1288,7 +1387,9 @@ document.querySelectorAll(".lion[data-start]").forEach(e => { e.innerHTML = wind
   let lastAct = Date.now(), ticks = 0;
   ["pointerdown", "keydown", "input", "wheel", "touchstart"].forEach(ev => document.addEventListener(ev, () => { lastAct = Date.now(); }, { passive: true }));
   setInterval(() => {
-    if (!S || S.finishedAt || document.hidden || Date.now() - lastAct > IDLE_SEC * 1000) return;
+    if (!S || document.hidden || Date.now() - lastAct > IDLE_SEC * 1000) return;
+    if (window.__screens.view() === "sim") { if (S.simDone) return; S.simSec++; if (S.simSec % 5 === 0) save(); if (S.simSec % 60 === 0) touch("sim"); return; }
+    if (S.finishedAt) return;
     S.totalSec++; sessionSec++;
     if (S.cur < Q.length && !S.q[Q[S.cur].id].correct) S.q[Q[S.cur].id].sec++;
     $("pTime").textContent = clock(S.totalSec); if ($("rTime")) $("rTime").textContent = clock(S.totalSec);
@@ -1307,8 +1408,8 @@ document.querySelectorAll(".lion[data-start]").forEach(e => { e.innerHTML = wind
     if (!old && LMS.id) { begin(LMS.id, LMS.name, ""); old = S; }
     else if (!LMS.id) LMS = null;
   }
-  if (old) { S = old; if (LMS) S.name = LMS.name; Q = build(S.id); Q.forEach(q => { S.q[q.id] = Object.assign(blankQ(), S.q[q.id]); }); }
-  show(); renderJump(); setSync(syncText); if (S) touch();
+  if (old) { S = Object.assign({ sim: {}, simSec: 0, simMark: 0, simDone: null, quizAt: null }, old); TK.load(S.sim); S.sim = TK.state; if (LMS) S.name = LMS.name; Q = build(S.id); Q.forEach(q => { S.q[q.id] = Object.assign(blankQ(), S.q[q.id]); }); }
+  show(); renderJump(); setSync(syncText); if (S) { touch(); touch("sim"); }
 })();
 </script>
 </body>
