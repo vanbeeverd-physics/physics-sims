@@ -1,0 +1,1315 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Momentum Restart</title>
+<meta name="claude:search" content="Physics simulation in five screens on momentum, impulse, collisions and explosions, with carts on a track, a falling egg and momentum bars. Students set masses, velocities and forces, predict, run the sim, then take a ten-question self-check quiz. Royal blue and orange with a bold illustrated lion coach. An interactive lab in the style of a science classroom sim.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito+Sans:opsz,wght@6..12,400;6..12,600;6..12,700;6..12,800&display=swap">
+<style>
+:root {
+  --sky-top: #e3f0fb;
+  --sky-bot: #f5f9fd;
+  --bg: #e6eef5;
+  --panel: #fffdf6;
+  --panel-line: #d9d2bd;
+  --ink: #1d2a3a;
+  --ink-soft: #4d5a6b;
+  --laneA: #2c66b8;
+  --laneB: #c4561a;
+  --pcol: #7a4bb5;
+  --kecol: #1f9a77;
+  --pecol: #c48a12;
+  --focus: #2c74b8;
+  --font: "Nunito Sans", "Segoe UI", Roboto, Arial, sans-serif;
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { overflow-x: hidden; }
+body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--font); font-size: 15px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 16px 28px; }
+.app { max-width: 1240px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; }
+.top { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 16px; }
+.top h1 { font-size: 26px; font-weight: 800; letter-spacing: -0.2px; margin: 0; }
+.top p { margin: 0; color: var(--ink-soft); flex: 1 1 320px; min-width: 0; }
+.chip { font-size: 12px; font-weight: 700; letter-spacing: 0.3px; background: var(--panel); border: 1px solid var(--panel-line); border-radius: 999px; padding: 3px 10px; color: var(--ink-soft); }
+.layout { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 14px; align-items: start; }
+.panel { background: var(--panel); border: 1px solid var(--panel-line); border-radius: 14px; min-width: 0; }
+.stage { overflow: hidden; scroll-margin-top: 12px; }
+.canvas-wrap { position: relative; background: linear-gradient(var(--sky-top), var(--sky-bot)); }
+canvas { display: block; width: 100%; }
+button { font: inherit; font-weight: 700; font-size: 14px; color: var(--ink); background: #fff; border: 1px solid #b9b19a; border-radius: 9px; padding: 7px 12px; cursor: pointer; min-height: 36px; }
+button:hover { background: #f4efe1; }
+button:focus-visible, input:focus-visible, summary:focus-visible, select:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+button.primary { background: var(--ink); color: #fff; border-color: var(--ink); min-width: 92px; }
+button.primary:hover { background: #2e3f54; }
+button[aria-pressed="true"] { background: var(--ink); color: #fff; border-color: var(--ink); }
+.playbar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; padding: 10px 14px; border-top: 1px solid var(--panel-line); }
+.btns { display: flex; gap: 8px; flex-wrap: wrap; }
+.speed { display: flex; gap: 6px; align-items: center; font-weight: 700; font-size: 13.5px; }
+.speed button { min-height: 32px; padding: 4px 10px; font-size: 13px; }
+.checks label { display: flex; gap: 8px; align-items: center; font-weight: 600; font-size: 14px; cursor: pointer; }
+.checks input { width: 18px; height: 18px; accent-color: var(--ink); }
+.stories { display: flex; flex-wrap: wrap; gap: 8px; padding: 12px 14px 0; }
+.stories button { font-size: 13.5px; }
+.story { margin: 10px 14px 12px; background: #fff; border: 1px solid var(--panel-line); border-radius: 10px; padding: 9px 12px; font-size: 14.5px; line-height: 1.45; }
+.story b { color: var(--ink); }
+
+.controls { padding: 14px; display: flex; flex-direction: column; gap: 14px; }
+.lanebox { border: 1px solid var(--panel-line); border-radius: 12px; padding: 10px 12px; background: #fff; display: flex; flex-direction: column; gap: 10px; }
+.lanebox h2 { margin: 0; font-size: 16px; font-weight: 800; display: flex; align-items: center; gap: 8px; }
+.lanebox h2 .dot { width: 12px; height: 12px; border-radius: 50%; background: var(--c); display: inline-block; }
+.ctrl { display: flex; flex-direction: column; gap: 4px; }
+.ctrl-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.ctrl-head label, .ctrl-head .lbl { font-weight: 800; font-size: 13.5px; }
+.val { font-variant-numeric: tabular-nums; font-weight: 800; font-size: 15px; }
+.sub { font-size: 12.5px; color: var(--ink-soft); }
+input[type=range] { width: 100%; accent-color: var(--ink); height: 26px; }
+.seg { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.seg button { padding: 5px 4px; font-size: 13px; line-height: 1.15; min-height: 34px; }
+.seg small { display: block; font-weight: 600; font-size: 11px; opacity: 0.85; }
+.row { display: flex; gap: 6px; }
+.row button { flex: 1 1 0; padding: 4px 6px; font-size: 13px; min-height: 32px; }
+
+.below { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.calc { padding: 12px 14px 14px; }
+.calc h2 { font-size: 17px; font-weight: 800; margin: 0 0 6px; display: flex; gap: 8px; align-items: center; }
+.calc h2 .dot { width: 12px; height: 12px; border-radius: 50%; background: var(--c); display: inline-block; }
+.steps { margin: 0; padding-left: 22px; display: flex; flex-direction: column; gap: 6px; font-size: 14.5px; line-height: 1.45; font-variant-numeric: tabular-nums; }
+.steps li::marker { font-weight: 800; color: var(--ink-soft); }
+.steps .what { font-weight: 800; }
+.steps .k { display: inline-block; font-size: 11.5px; font-weight: 800; letter-spacing: .4px; text-transform: uppercase; border-radius: 6px; padding: 0 6px; margin-right: 4px; }
+.k.pe { background: #fbefd3; color: #7a5300; } .k.ke { background: #dff3ec; color: #0d5c45; } .k.p { background: #ece4f7; color: #4b2a7a; } .k.v { background: #e3ecf8; color: #1d4a85; } .k.f { background: #f1ece0; color: #4d5a6b; }
+.compare { grid-column: 1 / -1; padding: 14px 16px 16px; display: flex; flex-direction: column; gap: 10px; }
+.compare h2 { font-size: 18px; font-weight: 800; margin: 0; }
+.tbl { overflow-x: auto; border: 1px solid var(--panel-line); border-radius: 10px; background: #fff; min-width: 0; }
+.tbl table { border-collapse: collapse; width: 100%; font-size: 14px; font-variant-numeric: tabular-nums; }
+.tbl th, .tbl td { text-align: left; padding: 7px 10px; border-bottom: 1px solid var(--panel-line); white-space: nowrap; }
+.tbl tr:last-child td { border-bottom: 0; }
+.tbl th { font-size: 12px; text-transform: uppercase; letter-spacing: 0.4px; color: var(--ink-soft); background: var(--panel); }
+.tbl td.ratio { font-weight: 800; }
+.tbl tr.hl td { background: #fff7e3; }
+.says { margin: 0; font-size: 15px; line-height: 1.5; max-width: 85ch; }
+.families { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.family { border-radius: 12px; padding: 12px 14px; border: 2px solid; }
+.fam-p { background: #f3eefb; border-color: #b9a2dc; }
+.fam-k { background: #e6f5ef; border-color: #93d1bb; }
+.family h3 { margin: 0 0 10px; font-size: 16px; font-weight: 800; display: flex; justify-content: space-between; gap: 8px; }
+.family h3 span { font-weight: 700; font-size: 14px; color: var(--ink-soft); }
+.tiles { display: flex; gap: 10px; flex-wrap: wrap; }
+.tile { flex: 1 1 110px; background: #fff; border-radius: 10px; padding: 10px 12px; display: flex; flex-direction: column; gap: 2px; }
+.tile b { font-size: 30px; font-weight: 800; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.fam-p .tile b { color: #5b3394; } .fam-k .tile b { color: #0d6b4f; }
+.tile span { font-size: 13.5px; font-weight: 700; color: var(--ink-soft); }
+.morecalc { background: #fff; border: 1px solid var(--panel-line); border-radius: 10px; padding: 8px 12px; }
+.morecalc summary { cursor: pointer; font-weight: 800; padding: 4px 0; }
+.morecalc .below { margin: 10px 0; }
+.morecalc .calc { border: 1px solid var(--panel-line); border-radius: 10px; }
+.bigidea { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.bigidea div { background: #fff; border: 1px solid var(--panel-line); border-radius: 10px; padding: 10px 12px; font-size: 14.5px; line-height: 1.45; }
+.bigidea b.h { display: block; font-size: 15.5px; margin-bottom: 2px; }
+.ideal { font-size: 13.5px; color: var(--ink-soft); margin: 0; }
+.screens { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 8px; }
+.screens button { font-size: 14px; border-radius: 999px; padding: 7px 14px; }
+.screens button[aria-current="true"] { background: var(--ink); color: #fff; border-color: var(--ink); }
+.scr { grid-column: 1 / -1; padding: 14px 16px 16px; display: flex; flex-direction: column; gap: 12px; }
+.scr-head h2, .scr-title h2 { margin: 0 0 2px; font-size: 20px; font-weight: 800; }
+.scr-head p, .scr-title p { margin: 0; color: var(--ink-soft); max-width: 80ch; line-height: 1.45; }
+.scr-title { grid-column: 1 / -1; }
+.scr-body { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 14px; align-items: start; }
+.scr-body > div:first-child { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.scr-side { display: flex; flex-direction: column; gap: 12px; }
+.cw { background: linear-gradient(var(--sky-top), var(--sky-bot)); border: 1px solid var(--panel-line); border-radius: 10px; overflow: hidden; }
+.cw.bars { background: #fff; }
+.eqbox { background: #fff; border: 1px solid var(--panel-line); border-radius: 10px; padding: 10px 12px; font-size: 14.5px; line-height: 1.5; font-variant-numeric: tabular-nums; }
+.eqbox b.big { font-size: 17px; }
+.tryit { background: #fff; border: 1px dashed #b9b19a; border-radius: 10px; padding: 10px 14px; font-size: 14.5px; line-height: 1.45; }
+.tryit ol { margin: 4px 0 0; padding-left: 22px; display: flex; flex-direction: column; gap: 4px; }
+.presets { display: flex; flex-wrap: wrap; gap: 8px; }
+.presets button { font-size: 13.5px; }
+.scr .story { margin: 0; }
+.chk { display: flex; gap: 8px; align-items: center; font-weight: 700; cursor: pointer; }
+.chk input { width: 18px; height: 18px; accent-color: var(--ink); }
+@media (max-width: 900px) { .scr-body { grid-template-columns: minmax(0, 1fr); } }
+.views { flex: 1 1 100%; display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
+.views button { font-size: 16px; padding: 10px 18px; min-height: 46px; border-radius: 12px; border-width: 2px; }
+.views button[aria-selected="true"] { background: var(--ink); color: #fff; border-color: var(--ink); }
+.views #jPractice[aria-selected="false"] { border-color: #2c66b8; color: #1d4a85; background: #e8f0fb; }
+.cta { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; background: #e8f0fb; border: 1px solid #9dbbe3; border-radius: 10px; padding: 10px 12px; font-weight: 700; }
+.v-quiz .back { align-self: flex-start; }
+
+@media (max-width: 900px) {
+  .layout { grid-template-columns: minmax(0, 1fr); }
+  .below, .bigidea, .families { grid-template-columns: minmax(0, 1fr); }
+}
+@media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto; } }
+
+/* ---------- practice + report (same as the Ramp Work Practice) ---------- */
+/* ---------- practice + report (added) ---------- */
+:root { --good: #1b6e45; --good-bg: #e3f3ea; --bad: #a8362c; --warn-bg: #fdf1d6; --warn-line: #c48a12; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; }
+.jump { display: flex; flex-wrap: wrap; gap: 8px; flex: 1 1 100%; }
+.jump button { min-height: 34px; padding: 5px 12px; font-size: 13.5px; border-radius: 999px; }
+.practice, .teacher { grid-column: 1 / -1; padding: 16px 18px 18px; display: flex; flex-direction: column; gap: 14px; scroll-margin-top: 12px; }
+.stage { scroll-margin-top: 12px; }
+.p-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 18px; align-items: flex-start; }
+.p-head > div { min-width: 0; }
+.p-head h2 { font-size: 20px; font-weight: 800; margin: 0 0 2px; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.p-head p { margin: 0; max-width: 68ch; color: var(--ink-soft); font-size: 14px; line-height: 1.45; }
+.who { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; font-size: 14px; font-weight: 700; }
+.who .time { font-variant-numeric: tabular-nums; background: var(--bg); border-radius: 999px; padding: 3px 10px; }
+.who button { min-height: 32px; padding: 4px 10px; font-size: 13px; }
+.p-start { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end; }
+.fld { display: flex; flex-direction: column; gap: 4px; font-weight: 700; font-size: 14px; }
+.fld input, .ans input { font: inherit; font-size: 16px; padding: 8px 10px; border: 1px solid #b9b19a; border-radius: 9px; background: #fff; color: var(--ink); min-height: 40px; }
+.fld input { width: 220px; max-width: 100%; }
+.fld.short input { width: 110px; }
+.dots { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.dots button { min-width: 40px; min-height: 36px; padding: 4px 10px; border-radius: 999px; font-variant-numeric: tabular-nums; }
+.dots button.ok { background: var(--good-bg); border-color: var(--good); color: var(--good); }
+.dots button.miss { background: var(--warn-bg); border-color: var(--warn-line); }
+.dots button[aria-current="true"] { outline: 3px solid var(--focus); outline-offset: 1px; }
+.qcard { border: 1px solid var(--panel-line); background: #fff; border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.q-meta { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 4px 12px; font-size: 13px; font-weight: 800; color: var(--ink); }
+.q-meta span:last-child { color: var(--ink-soft); font-weight: 700; font-variant-numeric: tabular-nums; }
+.q-scn { margin: 0; background: var(--bg); border-radius: 9px; padding: 10px 12px; max-width: 72ch; line-height: 1.5; }
+.q-ask { margin: 0; font-size: 17px; font-weight: 700; max-width: 65ch; line-height: 1.4; }
+.ans { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.ans input { width: 150px; font-variant-numeric: tabular-nums; }
+.ans .unit { font-weight: 800; }
+.choices { display: flex; flex-wrap: wrap; gap: 8px; }
+.choices button { min-width: 110px; min-height: 44px; font-size: 15px; }
+.choices button.wrong { opacity: 0.55; text-decoration: line-through; cursor: default; }
+.choices button.right { background: var(--good-bg); border-color: var(--good); color: var(--good); opacity: 1; cursor: default; }
+.fb { margin: 0; font-weight: 700; min-height: 22px; max-width: 70ch; line-height: 1.4; }
+.fb.good { color: var(--good); } .fb.bad { color: var(--bad); }
+.explain, .hintbox, .tut { border-radius: 9px; padding: 10px 12px; max-width: 72ch; line-height: 1.5; font-size: 14.5px; }
+.explain { background: var(--good-bg); }
+.hintbox { background: var(--warn-bg); }
+.tut { background: var(--bg); border: 1px dashed #b9b19a; }
+.tut h3 { margin: 0 0 4px; font-size: 14px; font-weight: 800; }
+.tut p { margin: 0 0 6px; } .tut p:last-child { margin: 0; }
+.tut table { border-collapse: collapse; font-size: 14px; margin: 4px 0; }
+.tut td, .tut th { text-align: left; padding: 3px 14px 3px 0; }
+.q-nav { display: flex; flex-wrap: wrap; gap: 8px; justify-content: space-between; align-items: center; }
+.q-nav .grp { display: flex; flex-wrap: wrap; gap: 8px; }
+.sum { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; }
+.sum div { background: var(--bg); border-radius: 9px; padding: 10px 12px; }
+.sum b { display: block; font-size: 22px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.sum span { font-size: 12.5px; color: var(--ink-soft); font-weight: 700; }
+.tbl { overflow-x: auto; border: 1px solid var(--panel-line); border-radius: 10px; background: #fff; min-width: 0; }
+.tbl table { border-collapse: collapse; width: 100%; font-size: 13.5px; font-variant-numeric: tabular-nums; }
+.tbl th, .tbl td { text-align: left; padding: 7px 10px; border-bottom: 1px solid var(--panel-line); white-space: nowrap; }
+.tbl tr:last-child td { border-bottom: 0; }
+.tbl th { font-size: 12px; text-transform: uppercase; letter-spacing: 0.4px; color: var(--ink-soft); background: var(--panel); }
+.pill { display: inline-block; padding: 1px 9px; border-radius: 999px; font-size: 12.5px; font-weight: 800; border: 1px solid; }
+.pill.done { background: var(--good-bg); color: var(--good); }
+.pill.part { background: var(--warn-bg); color: #7a5300; }
+.pill.none { background: #f3e4e1; color: var(--bad); }
+.pill.tag { background: var(--bg); color: var(--ink-soft); font-weight: 700; }
+.bar-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.bar-row .note { font-size: 13.5px; color: var(--ink-soft); font-weight: 700; }
+.csvbox { width: 100%; min-height: 130px; font: 12.5px ui-monospace, Menlo, Consolas, monospace; border: 1px solid #b9b19a; border-radius: 9px; padding: 8px; background: #fff; color: var(--ink); }
+.helpsheet summary { cursor: pointer; font-weight: 800; padding: 4px 0; }
+.helpsheet .inner { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 10px; padding-top: 8px; }
+.helpsheet .tut { max-width: none; }
+.who .sync { flex: 1 1 100%; font-size: 13px; font-weight: 700; color: var(--ink-soft); text-align: right; }
+.fld.short input { width: 130px; }
+.p-start .fb { flex: 1 1 100%; min-height: 0; }
+@media (max-width: 860px) { .who .sync { text-align: left; } }
+.setup { margin: 8px 0 10px; padding-left: 22px; max-width: 75ch; display: flex; flex-direction: column; gap: 6px; line-height: 1.45; font-size: 14.5px; }
+.csvbox.tall { min-height: 260px; margin-top: 8px; }
+.turnin { display: flex; flex-direction: column; gap: 8px; align-items: flex-start; border-top: 1px dashed var(--panel-line); padding-top: 12px; }
+
+
+.practice { grid-column: 1 / -1; }
+/* ---------- this sim ---------- */
+.new { font-size: 11.5px; font-weight: 800; background: #ffe08a; color: #4a3600; border-radius: 999px; padding: 1px 7px; margin-left: 4px; }
+.cw canvas { touch-action: pan-y; }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.two > * { min-width: 0; }
+.goal { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; justify-content: space-between; background: #fff7dc; border: 1px solid #e2c56a; border-radius: 10px; padding: 10px 14px; }
+.goal > div { flex: 1 1 220px; } .goal b { display: block; font-size: 13.5px; } .goal span { font-size: 18px; font-weight: 800; }
+.tipline { margin: 0; font-size: 13.5px; color: var(--ink-soft); }
+.predict { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; background: #fff7dc; border: 1px solid #e2c56a; border-radius: 10px; padding: 8px 12px; }
+.scr .btns { align-items: center; }
+.eqbox .ca { color: #1f4f94; font-weight: 800; } .eqbox .cb { color: #9c410f; font-weight: 800; } .eqbox .cp { color: #5b3394; font-weight: 800; }
+@media (max-width: 560px) { .two { grid-template-columns: minmax(0, 1fr); } .screens button, .presets button, .scr .btns button { min-height: 44px; } }
+@media (max-width: 560px) { .two.egg { grid-template-columns: 1fr 1fr; } }
+/* ---------- Newton South royal blue and orange ---------- */
+:root { --royal: #1f45b0; --royal-dk: #16338a; --orange: #f26a1b; --bg: #e9effc; --panel: #ffffff; --panel-line: #c9d5f0; --ink: #17203f; --ink-soft: #485272; --laneA: #1f45b0; --laneB: #d2540c; --focus: #f26a1b; --sky-top: #dce8ff; --sky-bot: #f7faff; }
+body { padding-top: 0; }
+.top { position: relative; background: var(--royal); color: #fff; border-bottom: 7px solid var(--orange); border-radius: 0 0 16px 16px; padding: 18px 170px 16px 20px; display: block; }
+.top h1 { font-size: clamp(23px, 3.4vw, 34px); line-height: 1.08; }
+.top p { color: #e4ebff; margin: 6px 0 12px; max-width: 72ch; font-size: 15px; line-height: 1.4; }
+.top .lion { position: absolute; right: 18px; bottom: 0; width: 142px; line-height: 0; }
+.lion svg { width: 100%; height: auto; display: block; }
+.views button, .views button#jPractice[aria-selected="false"] { background: transparent; color: #fff; border-color: #a9bdf2; }
+.views button:hover, .views button#jPractice[aria-selected="false"]:hover { background: var(--royal-dk); }
+.views button[aria-selected="true"], .views button[aria-selected="true"]:hover { background: #fff; color: var(--royal-dk); border-color: #fff; }
+button { border-color: #9fb1dc; } button:hover { background: #edf2ff; }
+button.primary, button[aria-pressed="true"], .screens button[aria-current="true"] { background: var(--royal); border-color: var(--royal); color: #fff; }
+button.primary:hover, button[aria-pressed="true"]:hover, .screens button[aria-current="true"]:hover { background: var(--royal-dk); }
+.scr .btns > button.primary { background: #c94f0c; border-color: #c94f0c; } .scr .btns > button.primary:hover { background: #a84008; }
+button:disabled { opacity: .5; cursor: default; }
+input[type=range], .chk input { accent-color: var(--royal); }
+.new { background: #ffd2b0; color: #7a2f00; }
+.goal, .predict { background: #fff1e6; border-color: #f3b184; }
+.predict { padding-block: 10px; }
+.cta { background: #e4ecff; border-color: #a9bdf2; }
+.scr-head h2 { color: var(--royal-dk); }
+.coach { display: grid; grid-template-columns: 88px minmax(0, 1fr); gap: 14px; align-items: center; }
+.coach .story { position: relative; margin: 0; border: 2px solid var(--royal); border-radius: 14px; min-height: 58px; display: flex; align-items: center; }
+.coach .story > span { min-width: 0; }
+.coach .story::before { content: ""; position: absolute; left: -9px; top: 50%; width: 14px; height: 14px; margin-top: -8px; background: #fff; border: solid var(--royal); border-width: 0 0 2px 2px; transform: rotate(45deg); }
+.goal { flex-wrap: nowrap; } .goal .lion { flex: 0 0 80px; } .goal > div { flex: 1 1 auto; } .goal button { flex: none; }
+.p-start .lion { flex: 0 0 96px; }
+.explain.withlion { display: grid; grid-template-columns: 66px minmax(0, 1fr); gap: 12px; align-items: center; background: var(--good-bg); }
+.roar { display: flex; align-items: center; gap: 14px; background: #fff1e6; border: 2px solid var(--orange); border-radius: 14px; padding: 10px 14px; font-size: 18px; font-weight: 800; }
+.roar .lion { flex: 0 0 92px; }
+@media (max-width: 620px) {
+  .top { padding: 14px 14px 12px; margin-inline: -16px; border-radius: 0; } .top h1 { padding-right: 82px; } .top .lion { width: 78px; top: 10px; bottom: auto; right: 10px; height: 82px; }
+  .views button { font-size: 14.5px; padding: 8px 12px; min-height: 44px; } .coach { grid-template-columns: 58px minmax(0, 1fr); gap: 12px; }
+  .goal { flex-wrap: wrap; } .goal > div { flex: 1 1 60%; }
+}
+.top .lion { width: 150px; }
+@media (max-width: 620px) { .top .lion { width: 80px; } }
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <h1>Momentum Restart: Impulse, Collisions and Explosions</h1>
+    <p>Welcome back! Screens 1 to 3 bring back momentum and impulse. Screens 4 and 5 show something new: what happens when two carts push on each other.</p>
+    <nav class="views" role="tablist" aria-label="Parts of this page">
+      <button type="button" role="tab" id="tabSim" aria-selected="true" aria-controls="layout">1 · Explore the sim</button>
+      <button type="button" role="tab" id="jPractice" aria-selected="false" aria-controls="practice">2 · Self-check quiz</button>
+    </nav>
+    <span class="lion" data-start="happy"></span>
+  </header>
+
+  <main class="layout" id="layout">
+    <nav class="screens v-sim" aria-label="Sim screens">
+      <button type="button" data-go-screen="1">1 · Momentum warm-up</button>
+      <button type="button" data-go-screen="2">2 · Impulse</button>
+      <button type="button" data-go-screen="3">3 · Save the egg</button>
+      <button type="button" data-go-screen="4">4 · Collisions <span class="new">new</span></button>
+      <button type="button" data-go-screen="5">5 · Explosions <span class="new">new</span></button>
+    </nav>
+
+    <section class="panel scr v-sim" data-screen="1" aria-labelledby="t1">
+      <div class="scr-head"><h2 id="t1">Screen 1 · Momentum warm-up</h2><p>Remember: <b>p = mv</b>, and momentum points the way the object moves. <b>Right is positive.</b> Each block on the cart is 1 kg.</p></div>
+      <div class="scr-body">
+        <div>
+          <div class="goal" id="g1"><span class="lion" id="l1"></span><div><b id="g1n"></b><span id="g1t"></span></div><button type="button" class="primary" id="g1c">Check</button></div>
+          <p class="fb" id="g1f" role="status" aria-live="polite"></p>
+          <div class="cw"><canvas id="c1" role="img" aria-label="A cart on a track with a velocity arrow and a momentum arrow."></canvas></div>
+          <p class="tipline">Drag the round handle on the velocity arrow, or use the sliders.</p>
+        </div>
+        <div class="scr-side">
+          <div class="ctrl"><div class="ctrl-head"><label for="m1">Mass</label><span class="val" id="m1v"></span></div><input id="m1" type="range" min="1" max="5" step="1"></div>
+          <div class="ctrl"><div class="ctrl-head"><label for="v1">Velocity</label><span class="val" id="v1v"></span></div><input id="v1" type="range" min="-5" max="5" step="0.5"><span class="sub">Negative = moving left.</span></div>
+          <div class="eqbox" id="e1" aria-live="polite"></div>
+        </div>
+      </div>
+      <div class="cta"><span>Next: what does it take to change a momentum?</span><button type="button" class="primary" data-go-screen="2">Screen 2 →</button></div>
+    </section>
+
+    <section class="panel scr v-sim" data-screen="2" aria-labelledby="t2">
+      <div class="scr-head"><h2 id="t2">Screen 2 · Impulse changes momentum</h2><p>An impulse is a force acting for some time: <b>J&nbsp;=&nbsp;FΔt</b>. The impulse equals the change in momentum: <b>FΔt&nbsp;=&nbsp;Δp</b>.</p></div>
+      <div class="presets" role="group" aria-label="Try these">
+        <button type="button" data-p2="up">Speed it up</button><button type="button" data-p2="down">Slow it down</button><button type="button" data-p2="turn">Turn it around</button><button type="button" data-p2="hard">Hard, quick push</button><button type="button" data-p2="soft">Gentle, long push</button>
+      </div>
+      <div class="scr-body">
+        <div>
+          <div class="cw"><canvas id="c2" role="img" aria-label="A cart being pushed by a force, with velocity and momentum arrows."></canvas></div>
+          <div class="btns"><button type="button" class="primary" id="go2">Push</button><button type="button" id="re2">Reset</button></div>
+          <div class="two"><div class="cw bars"><canvas id="f2" role="img" aria-label="Force against time graph. The shaded area is the impulse."></canvas></div>
+          <div class="cw bars"><canvas id="b2" role="img" aria-label="Bars for momentum before, impulse, and momentum now."></canvas></div></div>
+        </div>
+        <div class="scr-side">
+          <div class="ctrl"><div class="ctrl-head"><label for="m2">Mass</label><span class="val" id="m2v"></span></div><input id="m2" type="range" min="1" max="5" step="1"></div>
+          <div class="ctrl"><div class="ctrl-head"><label for="v2">Starting velocity</label><span class="val" id="v2v"></span></div><input id="v2" type="range" min="-3" max="3" step="0.5"></div>
+          <div class="ctrl"><div class="ctrl-head"><label for="F2">Force F</label><span class="val" id="F2v"></span></div><input id="F2" type="range" min="-10" max="10" step="1"></div>
+          <div class="ctrl"><div class="ctrl-head"><label for="d2">Push time Δt</label><span class="val" id="d2v"></span></div><input id="d2" type="range" min="0.1" max="0.8" step="0.1"></div>
+          <div class="eqbox" id="e2" aria-live="polite"></div>
+        </div>
+      </div>
+      <div class="tryit"><b>Try it</b><ol>
+        <li>Press <b>Hard, quick push</b>, then <b>Gentle, long push</b>. What is the same about them? Look at the shaded areas.</li>
+        <li>Give a cart moving right an impulse that <b>stops it exactly</b>.</li>
+        <li>Keep the push the same and change the mass. Does the change in momentum change? Does the change in velocity?</li>
+      </ol></div>
+      <div class="cta"><span>Next: use this to save an egg.</span><button type="button" class="primary" data-go-screen="3">Screen 3 →</button></div>
+    </section>
+
+    <section class="panel scr v-sim" data-screen="3" aria-labelledby="t3">
+      <div class="scr-head"><h2 id="t3">Screen 3 · Save the egg</h2><p>A 0.060 kg egg falls 4.1 m, just like the egg drop. It lands at 9.0 m/s with 0.54 kg·m/s of momentum, and the landing has to take away <b>all</b> of it. You only choose how long that takes.</p></div>
+      <div class="scr-body">
+        <div>
+          <div class="two egg"><div class="cw"><canvas id="c3" role="img" aria-label="An egg falling onto a catcher."></canvas></div>
+          <div class="cw bars"><canvas id="f3" role="img" aria-label="Force against time for this landing and the one before it."></canvas></div></div>
+          <div class="btns"><button type="button" class="primary" id="go3">Drop the egg</button><button type="button" id="re3">Reset</button></div>
+          <div class="coach"><span class="lion" id="l3"></span><div class="story"><span id="s3" role="status" aria-live="polite"></span></div></div>
+        </div>
+        <div class="scr-side">
+          <div class="ctrl"><div class="ctrl-head"><label for="d3">Stopping time Δt</label><span class="val" id="d3v"></span></div><input id="d3" type="range" min="0.005" max="0.1" step="0.005"></div>
+          <div class="presets" role="group" aria-label="Landing surfaces"><button type="button" data-p3="0.005">Hard floor</button><button type="button" data-p3="0.015">Thin paper pad</button><button type="button" data-p3="0.05">Paper catcher</button><button type="button" data-p3="0.1">Big pillow</button></div>
+          <div class="eqbox" id="e3" aria-live="polite"></div>
+        </div>
+      </div>
+      <div class="tryit"><b>Try it</b><ol>
+        <li>Drop on the hard floor, then on the paper catcher. Which numbers changed? Which one stayed the same?</li>
+        <li>Find the <b>shortest</b> stopping time that still saves the egg.</li>
+        <li>Say it in one sentence: why do airbags, helmets and bent knees work?</li>
+      </ol></div>
+      <p class="ideal">In this model the egg cracks when the average force is more than 25 N. Real eggs vary. The force shown is the average net force, Δp ÷ Δt.</p>
+      <div class="cta"><span>Next, something new: what if two carts push on each other?</span><button type="button" class="primary" data-go-screen="4">Screen 4 →</button></div>
+    </section>
+
+    <section class="panel scr v-sim" data-screen="4" aria-labelledby="t4">
+      <div class="scr-head"><h2 id="t4">Screen 4 · Collisions</h2><p>In a <b>collision</b>, two objects run into each other. Add up both momenta before the crash and after it, and compare the <b>totals</b>. Keep the plus and minus signs.</p></div>
+      <div class="presets" role="group" aria-label="Try these">
+        <button type="button" data-p4="park">Hit a parked cart</button><button type="button" data-p4="heavy">Heavy hits light</button><button type="button" data-p4="light">Light hits heavy</button><button type="button" data-p4="head">Head-on</button><button type="button" data-p4="rear">Catch up from behind</button>
+      </div>
+      <div class="predict"><b>Predict first.</b> <span>After the crash, the total momentum will be…</span><div class="btns" id="pr4"><button type="button">Smaller</button><button type="button">The same</button><button type="button">Bigger</button></div></div>
+      <div class="scr-body">
+        <div>
+          <div class="cw"><canvas id="c4" role="img" aria-label="Two carts, A and B, on a track, with velocity arrows."></canvas></div>
+          <div class="btns"><button type="button" class="primary" id="go4">Go</button><button type="button" id="re4">Reset</button><label class="chk"><input type="checkbox" id="sl4"> Slow motion</label></div>
+          <div class="cw bars"><canvas id="b4" role="img" aria-label="Momentum of A, B and the total, before and after the collision."></canvas></div>
+          <div class="coach"><span class="lion" id="l4"></span><div class="story"><span id="s4" role="status" aria-live="polite"></span></div></div>
+        </div>
+        <div class="scr-side">
+          <div class="lanebox"><h2>When they hit, they…</h2><div class="row" id="mode4"><button type="button" data-mode="stick">Stick together</button><button type="button" data-mode="bounce">Bounce apart</button></div></div>
+          <div class="lanebox" style="--c: var(--laneA)"><h2><span class="dot"></span>Cart A</h2>
+            <div class="ctrl"><div class="ctrl-head"><label for="m4a">Mass</label><span class="val" id="m4av"></span></div><input id="m4a" type="range" min="1" max="5" step="1"></div>
+            <div class="ctrl"><div class="ctrl-head"><label for="v4a">Velocity</label><span class="val" id="v4av"></span></div><input id="v4a" type="range" min="-4" max="4" step="0.5"></div></div>
+          <div class="lanebox" style="--c: var(--laneB)"><h2><span class="dot"></span>Cart B</h2>
+            <div class="ctrl"><div class="ctrl-head"><label for="m4b">Mass</label><span class="val" id="m4bv"></span></div><input id="m4b" type="range" min="1" max="5" step="1"></div>
+            <div class="ctrl"><div class="ctrl-head"><label for="v4b">Velocity</label><span class="val" id="v4bv"></span></div><input id="v4b" type="range" min="-4" max="4" step="0.5"></div></div>
+          <div class="eqbox" id="e4" aria-live="polite"></div>
+        </div>
+      </div>
+      <div class="tryit"><b>Try it</b><ol>
+        <li>Run any crash with <b>Stick together</b>. Run the same one with <b>Bounce apart</b>. Which bars change? Which bar never does?</li>
+        <li>Can you set up a crash where the total momentum is <b>zero</b>? What happens if they stick?</li>
+        <li>Compare the change in A's momentum with the change in B's. What do you notice?</li>
+      </ol></div>
+      <div class="cta"><span>Next: what if the carts start together and push apart?</span><button type="button" class="primary" data-go-screen="5">Screen 5 →</button></div>
+    </section>
+
+    <section class="panel scr v-sim" data-screen="5" aria-labelledby="t5">
+      <div class="scr-head"><h2 id="t5">Screen 5 · Explosions</h2><p>In physics, an <b>explosion</b> just means objects that start together and push apart. Nothing has to blow up: two skaters pushing off each other counts. Here a spring between the carts does the pushing.</p></div>
+      <div class="presets" role="group" aria-label="Try these">
+        <button type="button" data-p5="eq">Equal carts</button><button type="button" data-p5="two">2 kg and 4 kg</button><button type="button" data-p5="big">1 kg and 5 kg</button>
+      </div>
+      <div class="predict"><b>Predict first.</b> <span>Which cart will move faster?</span><div class="btns" id="pr5"><button type="button">Cart A</button><button type="button">Cart B</button><button type="button">Same speed</button></div></div>
+      <div class="scr-body">
+        <div>
+          <div class="cw"><canvas id="c5" role="img" aria-label="Two carts at rest with a squeezed spring between them."></canvas></div>
+          <div class="btns"><button type="button" class="primary" id="go5">Release the spring</button><button type="button" id="re5">Reset</button><label class="chk"><input type="checkbox" id="sl5"> Slow motion</label></div>
+          <div class="cw bars"><canvas id="b5" role="img" aria-label="Momentum of A, B and the total, before and after the spring is released."></canvas></div>
+          <div class="coach"><span class="lion" id="l5"></span><div class="story"><span id="s5" role="status" aria-live="polite"></span></div></div>
+        </div>
+        <div class="scr-side">
+          <div class="ctrl"><div class="ctrl-head"><label for="m5a">Mass of cart A</label><span class="val" id="m5av"></span></div><input id="m5a" type="range" min="1" max="5" step="1"></div>
+          <div class="ctrl"><div class="ctrl-head"><label for="m5b">Mass of cart B</label><span class="val" id="m5bv"></span></div><input id="m5b" type="range" min="1" max="5" step="1"></div>
+          <div class="ctrl"><div class="ctrl-head"><label for="J5">Impulse from the spring</label><span class="val" id="J5v"></span></div><input id="J5" type="range" min="1" max="6" step="1"><span class="sub">The spring pushes both carts equally hard for the same time, in opposite directions.</span></div>
+          <div class="eqbox" id="e5" aria-live="polite"></div>
+        </div>
+      </div>
+      <div class="tryit"><b>Try it</b><ol>
+        <li>Both carts are moving at the end. How can the total momentum still be zero?</li>
+        <li>Make cart A move exactly <b>4 times</b> as fast as cart B.</li>
+        <li>Where have you seen this before? Think of skaters, a cannon, or stepping off a skateboard.</li>
+      </ol></div>
+      <div class="bigidea">
+        <div><b class="h">Collisions and explosions follow the same rule</b>The two objects give each other equal and opposite impulses. Whatever momentum one gains, the other loses.</div>
+        <div><b class="h">Momentum is conserved</b>Total momentum before = total momentum after, as long as nothing outside gives the pair an impulse. These tracks have no friction, so nothing does.</div>
+      </div>
+      <div class="cta"><span>Ready? Check yourself with 10 questions.</span><button type="button" class="primary" data-view="quiz">Go to the quiz →</button></div>
+    </section>
+
+    <section class="panel practice v-quiz" id="practice" aria-labelledby="pTitle" hidden>
+      <div class="p-head">
+        <div>
+          <h2 id="pTitle">Self-check quiz</h2>
+          <p>Use the sim to help you. Your school ID sets your numbers, so everyone gets different ones. An answer within 2% of the exact value counts as correct, so rounding and significant figures don't matter. Your results and time are sent to your teacher.</p>
+        </div>
+        <div class="who" id="pWho" hidden>
+          <span id="pName"></span>
+          <span class="time" title="Active time on this assignment">Time <span id="pTime">0:00</span></span>
+          <button type="button" id="pSwitch">Switch student</button>
+          <span class="sync" id="pSync" role="status" aria-live="polite"></span>
+        </div>
+      </div>
+      <form class="p-start" id="pStart" autocomplete="off">
+        <span class="lion" data-start="happy"></span>
+        <label class="fld short" for="pInId">School ID number
+          <input id="pInId" type="text" inputmode="numeric" maxlength="10" required spellcheck="false">
+        </label>
+        <label class="fld" for="pInName">Your name
+          <input id="pInName" type="text" maxlength="60" required>
+        </label>
+        <label class="fld short" for="pInPeriod">Block
+          <input id="pInPeriod" type="text" maxlength="12">
+        </label>
+        <button class="primary" type="submit">Start the quiz</button>
+        <p class="fb bad" id="pErr" role="alert"></p>
+      </form>
+      <div id="pBody" hidden>
+        <ol class="dots" id="pDots" aria-label="Questions"></ol>
+        <div class="qcard" id="pCard"></div>
+        <details class="helpsheet" id="pSheet">
+          <summary>Help sheet: all worked examples</summary>
+          <div class="inner" id="pSheetIn"></div>
+        </details>
+      </div>
+    </section>
+  </main>
+</div>
+
+<script>
+/* The lion coach: an original drawing with bold outlines and flat shading.
+   window.__lion(mood) returns an SVG; moods: happy (calm), think, cheer (roar), oops (frown) */
+window.__lion = (() => {
+  const INK = "#1c1626", RUST = "#a13a16", ORANGE = "#e8611a", GOLD = "#f9a93c", TAN = "#dfa14a", SHADE = "#b06a2a", LIGHT = "#f6d494", NAVY = "#17307f", BLUE = "#2f6be6";
+  const f = n => n.toFixed(1), mirror = s => s + `<g transform="matrix(-1 0 0 1 200 0)">${s}</g>`;
+  // a ring of pointed locks, combed back and down. pts: [angle from straight up, tip radius], for the right side
+  function mane(pts, inner, sweep, cx, cy, fill, extra) {
+    const P = (a, r) => { const t = a * Math.PI / 180; return [cx + r * Math.sin(t), cy - r * Math.cos(t)]; }, S = [];
+    for (let i = 0; i < pts.length - 1; i++) { const [a, r] = pts[i], b = pts[i + 1][0]; S.push([P(a + sweep * Math.sin(a * Math.PI / 180), r), P((a + b) / 2 + sweep * .25, inner * (1 + .12 * (a > 110)))]); }
+    const l = pts[pts.length - 1]; S.push([P(l[0], l[1])]);
+    let d = `M${f(S[0][0][0])} ${f(S[0][0][1])}`; const back = [];
+    S.forEach(([t, v], i) => { if (!v) return; const n = S[i + 1][0], bow = (p, q, k) => `${f((p[0] + q[0]) / 2 + (p[0] - cx) * k)} ${f((p[1] + q[1]) / 2 + (p[1] - cy) * k)}`; d += `Q${bow(t, v, -.04)} ${f(v[0])} ${f(v[1])}Q${bow(n, v, .1)} ${f(n[0])} ${f(n[1])}`; });
+    // mirror the same outline for the left side
+    const nums = d.match(/-?[\d.]+/g).map(Number), pt = []; for (let i = 0; i < nums.length; i += 2) pt.push([nums[i], nums[i + 1]]);
+    for (let i = pt.length - 1; i > 0; i -= 2) back.push(`Q${f(200 - pt[i - 1][0])} ${pt[i - 1][1]} ${f(200 - pt[i - 2][0])} ${pt[i - 2][1]}`);
+    return `<path d="${d}${back.join("")}Z" fill="${fill}" ${extra || ""}/>`;
+  }
+  const OUT = `stroke="${INK}" stroke-width="3.4" stroke-linejoin="round"`;
+  const base =
+    // shoulders and chest
+    `<path d="M30 214Q34 160 66 146H134Q166 160 170 214Z" fill="${TAN}" ${OUT}/><path d="M134 146Q166 160 170 214H142Q150 170 134 146Z" fill="${SHADE}"/>` +
+    mane([[0, 90], [22, 88], [42, 92], [62, 87], [82, 93], [101, 88], [119, 96], [136, 95], [152, 104], [167, 99], [180, 105]], 72, 9, 100, 92, RUST, OUT) +
+    mane([[0, 78], [25, 77], [48, 80], [70, 76], [92, 80], [113, 78], [133, 84], [152, 86], [180, 93]], 59, 9, 100, 92, ORANGE) +
+    // ears
+    mirror(`<path d="M134 62Q130 34 148 31Q167 31 164 52Q160 68 146 72Z" fill="${TAN}" ${OUT}/><path d="M141 60Q140 41 149 39Q158 41 156 53Q152 63 146 66Z" fill="${RUST}"/>`) +
+    mane([[0, 66], [30, 66], [57, 65], [82, 62], [105, 62], [128, 67], [152, 74], [180, 84]], 47, 10, 100, 92, GOLD) +
+    // face
+    `<path d="M100 45C122 44 139 56 140 78C141 95 135 107 127 118C122 134 114 147 100 148C86 147 78 134 73 118C65 107 59 95 60 78C61 56 78 44 100 45Z" fill="${TAN}" stroke="${INK}" stroke-width="2.6"/>` +
+    `<path d="M116 48C131 53 139 63 140 78C141 95 135 107 127 118C123 131 117 140 109 145C118 126 131 112 130 88C130 70 127 57 116 48Z" fill="${SHADE}"/>` +
+    mirror(`<path d="M106 78Q113 72 126 71Q117 78 113 90Q110 100 114 109L105 106Q103 92 106 78Z" fill="${SHADE}"/><path d="M112 95Q124 98 131 91Q128 106 117 113Q112 105 112 95Z" fill="${LIGHT}"/>`) +
+    `<path d="M100 43L107 60L103 57L100 68L97 57L93 60Z" fill="${RUST}"/>` + mirror(`<path d="M112 46L118 60L109 53Z" fill="${RUST}"/>`);
+  const nose = `<path d="M83 107Q91 103 100 104Q109 103 117 107Q117 117 106 122Q100 126 94 122Q83 117 83 107Z" fill="${NAVY}" stroke="${INK}" stroke-width="2.2" stroke-linejoin="round"/><path d="M89 108Q96 105.500 105 107Q98 110 91 111Z" fill="#5d82e0"/>`;
+  function eyes(m) {
+    const dx = m === "think" ? 2.6 : 0, dy = m === "think" ? -1.6 : 0, lid = m === "cheer" ? 78 : 71;
+    const y0 = m === "cheer" ? 90 : 87; const one = flip => `<g${flip ? ' transform="matrix(-1 0 0 1 200 0)"' : ""}><path d="M109 ${y0}Q118 ${lid} 133 80Q124 93 109 ${y0}Z" fill="#fff"/><circle cx="${120 + (flip ? -dx : dx)}" cy="${84.5 + dy}" r="4.600" fill="${BLUE}"/><circle cx="${120 + (flip ? -dx : dx)}" cy="${84.5 + dy}" r="2.200" fill="${INK}"/><path d="M107 ${y0 + 2}Q117 ${lid - 1} 135 79" fill="none" stroke="${INK}" stroke-width="3.6" stroke-linecap="round"/><path d="M109 ${y0 + .5}Q123 93.500 133 81" fill="none" stroke="${INK}" stroke-width="1.6"/></g>`;
+    const brow = d => `<path d="${d}" fill="${RUST}"/>`, low = "M108 82Q116 71 134 70Q124 66 114 70Q108 74 108 82Z", calm = "M108 75Q118 67 134 71Q125 62 115 64Q108 67 108 75Z", up = "M110 73Q119 62 134 65Q125 57 115 62Q109 66 110 73Z", sad = "M108 71Q120 66 134 74Q127 63 116 63Q109 65 108 71Z";
+    const R = m === "think" ? up : m === "oops" ? sad : m === "cheer" ? low : calm, L = m === "oops" ? sad : m === "cheer" ? low : calm;
+    return one(false) + one(true) + brow(R) + `<g transform="matrix(-1 0 0 1 200 0)">${brow(L)}</g>`;
+  }
+  const line = d => `<path d="${d}" fill="none" stroke="${INK}" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>`;
+  const beard = y => `<path d="M80 ${y}Q84 ${y + 14} 90 ${y + 15}L91 ${y + 10}Q95 ${y + 20} 100 ${y + 25}Q105 ${y + 20} 109 ${y + 10}L110 ${y + 15}Q116 ${y + 14} 120 ${y}Q100 ${y + 9} 80 ${y}Z" fill="${LIGHT}" stroke="${INK}" stroke-width="2.2" stroke-linejoin="round"/>`;
+  function mouth(m) {
+    const pads = `<path d="M100 121Q92 126 81 122Q74 128 80 137Q90 143 100 135Q110 143 120 137Q126 128 119 122Q108 126 100 121Z" fill="${LIGHT}"/>`;
+    const dots = mirror(`<path d="M110 129h.01M115 132h.01M116 127h.01" stroke="${SHADE}" stroke-width="2.4" stroke-linecap="round"/>`);
+    if (m === "cheer") return beard(150) + `<path d="M79 131Q90 137 100 130Q110 137 121 131Q124 146 115 157Q100 164 85 157Q76 146 79 131Z" fill="#6d1420" stroke="${INK}" stroke-width="2.600"/><path d="M88 155Q100 143 112 155Q100 161 88 155Z" fill="#e8736f"/>` +
+      mirror(`<path d="M108 134L117 132.500L113.500 145Z" fill="#fff" stroke="${INK}" stroke-width="1.200"/><path d="M107 157L113 156L110.500 149Z" fill="#fff" stroke="${INK}" stroke-width="1"/>`) +
+      `<path d="M100 121Q92 126 81 121Q74 126 78 133Q90 139 100 131Q110 139 122 133Q126 126 119 121Q108 126 100 121Z" fill="${LIGHT}" stroke="${INK}" stroke-width="2.400" stroke-linejoin="round"/>` + dots.replace(/129|132|127/g, n => n - 1);
+    const curve = m === "oops" ? "M100 124V131M80 141Q88 131 100 132Q112 131 120 141" : m === "think" ? "M100 124V132M82 136Q92 139 100 132Q108 138 121 133" : "M100 124V132M79 133Q89 142 100 132Q111 142 121 133";
+    return beard(138) + pads + dots + line(curve);
+  }
+  return m => `<svg viewBox="2 0 196 204" aria-hidden="true">${base}${mouth(m)}${eyes(m)}${nose}</svg>`;
+})();
+window.__mood = (id, m) => { const e = document.getElementById(id); if (e && e.dataset.mood !== m) { e.dataset.mood = m; e.innerHTML = window.__lion(m); } };
+document.querySelectorAll(".lion[data-start]").forEach(e => { e.innerHTML = window.__lion(e.dataset.start); });
+</script>
+
+<script>
+(() => {
+  "use strict";
+  const $ = id => document.getElementById(id);
+  const fmt = x => { if (Math.abs(x) < 1e-9) return "0"; return String(Number(x.toPrecision(3))).replace("-", "−"); };
+  const sgn = x => (x > 1e-9 ? "+" : "") + fmt(x);          // show + signs where direction matters
+  const par = x => x < 0 ? `(${fmt(x)})` : fmt(x);
+  const FF = '"Nunito Sans", "Segoe UI", Roboto, Arial, sans-serif';
+  const COL = { A: "#1f45b0", B: "#d2540c", vel: "#d2540c", p: "#7a4bb5", J: "#b3264a", ink: "#1d2a3a", soft: "#4d5a6b" };
+  const mood = (id, m) => window.__mood(id, m);
+  const PU = "kg·m/s", clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+
+  /* ---------- which screen and which view is showing ---------- */
+  let view = "sim", screen = "1";
+  function apply() {
+    document.querySelectorAll(".v-sim").forEach(el => { el.hidden = view !== "sim" || !!(el.dataset.screen && el.dataset.screen !== screen); });
+    document.querySelectorAll(".v-quiz").forEach(el => { el.hidden = view !== "quiz"; });
+    document.querySelectorAll(".screens [data-go-screen]").forEach(b => b.setAttribute("aria-current", String(b.dataset.goScreen === screen)));
+  }
+  function goScreen(n) { screen = String(n); view = "sim"; apply(); window.scrollTo(0, 0); if (window.__onView) window.__onView("sim"); }
+  document.querySelectorAll("[data-go-screen]").forEach(b => b.addEventListener("click", () => goScreen(b.dataset.goScreen)));
+  window.__screens = { setView(v) { view = v; apply(); }, goScreen };
+
+  /* ---------- drawing helpers ---------- */
+  function prep(cv, h) {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2), W = cv.clientWidth || 600;
+    if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(h * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(h * dpr); cv.style.height = h + "px"; }
+    const c = cv.getContext("2d"); c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, W, h); return { c, W, H: h };
+  }
+  function text(c, s, x, y, col, size, align, weight) { c.font = `${weight || 700} ${size || 13}px ${FF}`; c.fillStyle = col; c.textAlign = align || "left"; c.fillText(s, x, y); return c.measureText(s).width; }
+  // text on a pale plate, kept inside the canvas
+  function tag(c, W, s, x, y, col, align) {
+    c.font = `800 13px ${FF}`; const w = c.measureText(s).width;
+    let l = align === "right" ? x - w : align === "center" ? x - w / 2 : x; l = clamp(l, 6, Math.max(6, W - w - 6));
+    c.fillStyle = "rgba(255,255,255,.85)"; c.fillRect(l - 3, y - 12, w + 6, 16); text(c, s, l, y, col, 13, "left", 800);
+  }
+  function arrow(c, W, x, y, len, col, w, label, handle) {
+    const d = Math.sign(len) || 1;
+    if (Math.abs(len) >= 2) {
+      const tip = x + len, head = Math.min(12, Math.abs(len)); c.strokeStyle = c.fillStyle = col; c.lineWidth = w;
+      c.beginPath(); c.moveTo(x, y); c.lineTo(tip - d * head * 0.8, y); c.stroke();
+      c.beginPath(); c.moveTo(tip, y); c.lineTo(tip - d * head, y - w / 2 - 5); c.lineTo(tip - d * head, y + w / 2 + 5); c.closePath(); c.fill();
+    }
+    const hx = x + len + d * 9;
+    if (handle) { c.fillStyle = "#fff"; c.strokeStyle = col; c.lineWidth = 2.5; c.beginPath(); c.arc(hx, y, 8, 0, 7); c.fill(); c.stroke(); }
+    if (label) {   // beside the tip, or behind the tail when the tip is too close to the edge
+      c.font = `800 13px ${FF}`; const lx = x + len + d * (handle ? 24 : 9), w2 = c.measureText(label).width + 8, fits = d > 0 ? lx + w2 < W : lx - w2 > 0;
+      if (fits) tag(c, W, label, lx, y + 4, col, d > 0 ? "left" : "right"); else tag(c, W, label, x - d * 10, y + 4, col, d > 0 ? "right" : "left");
+    }
+    return { x: hx, y };
+  }
+  function track(c, W, base, axis) {
+    // soft hills behind, then the track
+    c.fillStyle = "#cbdafa"; c.beginPath(); c.moveTo(0, base); c.bezierCurveTo(W * .15, base - 62, W * .3, base - 50, W * .45, base - 18); c.bezierCurveTo(W * .62, base - 66, W * .85, base - 58, W, base - 26); c.lineTo(W, base); c.fill();
+    c.fillStyle = "#1f45b0"; c.fillRect(0, base, W, 7); c.fillStyle = "#f26a1b"; c.fillRect(0, base + 7, W, 3); c.fillStyle = "#fff"; c.fillRect(0, base + 10, W, 60);
+    if (axis) { text(c, "← negative", 8, base + 27, COL.soft, 13); text(c, "positive →", W - 8, base + 27, COL.soft, 13, "right"); }
+  }
+  const K = W => clamp(W / 640, 0.62, 1.15), CW = W => 92 * K(W);
+  // cart with one block per kilogram; x = left edge
+  function cart(c, W, x, base, col, m, name) {
+    const k = K(W), w = CW(W), h = 26 * k, r = 8 * k, y = base - r * 1.6 - h;
+    const bw = (w - 8 * k) / 5, bx = x + w / 2 - m * bw / 2;
+    for (let i = 0; i < m; i++) { c.fillStyle = "#6f7b88"; c.fillRect(bx + i * bw + 1, y - 18 * k, bw - 2, 18 * k); c.fillStyle = "#a9b4bf"; c.fillRect(bx + i * bw + 1, y - 18 * k, bw - 2, 4 * k); }
+    c.fillStyle = col; c.beginPath(); c.roundRect(x, y, w, h, 6 * k); c.fill();
+    c.fillStyle = "rgba(255,255,255,.28)"; c.fillRect(x + 4 * k, y + 3 * k, w - 8 * k, 4 * k); c.fillStyle = "rgba(0,0,0,.18)"; c.fillRect(x + 3 * k, y + h - 5 * k, w - 6 * k, 5 * k);
+    text(c, (name ? name + " · " : "") + m + " kg", x + w / 2, y + h / 2 + 5, "#fff", Math.max(12.5, 14 * k), "center", 800);
+    for (const wx of [x + w * .2, x + w * .8]) { c.fillStyle = "#2b333d"; c.beginPath(); c.arc(wx, base - r, r, 0, 7); c.fill(); c.fillStyle = "#c9d1d9"; c.beginPath(); c.arc(wx, base - r, r * .4, 0, 7); c.fill(); }
+    return { cx: x + w / 2, top: y - 18 * k, mid: y + h / 2 };
+  }
+  // signed bars; a bar with val null is drawn as "?"
+  function bars(cv, groups, h, max) {
+    const { c, W, H } = prep(cv, h), gw = W / groups.length, top = 44, bot = H - 40, mid = (top + bot) / 2, half = (bot - top) / 2;
+    c.strokeStyle = "#6b7480"; c.lineWidth = 1.2; c.beginPath(); c.moveTo(8, mid); c.lineTo(W - 8, mid); c.stroke();
+    groups.forEach((g, gi) => {
+      const x0 = gi * gw; if (gi) { c.strokeStyle = "#c9d5f0"; c.beginPath(); c.moveTo(x0, 8); c.lineTo(x0, H - 8); c.stroke(); }
+      text(c, g.title, x0 + gw / 2, 19, COL.ink, 14, "center", 800);
+      const n = g.bars.length, step = (gw - 16) / n, bw = Math.min(56, step - 12);
+      g.bars.forEach((b, i) => {
+        const x = x0 + 8 + (i + .5) * step;
+        text(c, b.label, x, H - 9, b.color, 13, "center", 800);
+        if (b.val == null) { text(c, "?", x, mid - 7, COL.soft, 26, "center", 800); return; }
+        const hh = clamp(b.val / max, -1, 1) * half; c.fillStyle = b.color; c.fillRect(x - bw / 2, Math.min(mid, mid - hh), bw, Math.abs(hh));
+        text(c, sgn(b.val), x, b.val >= 0 ? mid - hh - 5 : mid - hh + 15, COL.ink, 14, "center", 800);
+      });
+    });
+  }
+  // force-time graph with shaded rectangles (area = impulse)
+  function ftGraph(cv, h, o) {
+    const { c, W, H } = prep(cv, h), L = 34, R = W - 12, T = 32, B = o.signed ? H - 14 : H - 34, zero = o.signed ? (T + B) / 2 : B, ys = (o.signed ? (B - T) / 2 : B - T) / o.Fmax, X = t => L + (R - L) * t / o.tmax;
+    text(c, "Force (N)", 8, 18, COL.soft, 13);
+    if (W < 230) text(c, "area = impulse", W - 8, 34, COL.J, 12.5, "right", 800); else text(c, "area = impulse", W - 10, 18, COL.J, 13, "right", 800);
+    o.rects.forEach(r => {
+      if (!r.t) return; const y = zero - r.F * ys, w = X(r.t) - L;
+      if (r.ghost) { c.setLineDash([5, 4]); c.strokeStyle = COL.soft; c.lineWidth = 1.5; c.strokeRect(L, Math.min(y, zero), w, Math.abs(y - zero)); c.setLineDash([]); return; }
+      c.fillStyle = "rgba(179,38,74,.25)"; c.fillRect(L, Math.min(y, zero), w, Math.abs(y - zero)); c.strokeStyle = COL.J; c.lineWidth = 2; c.strokeRect(L, Math.min(y, zero), w, Math.abs(y - zero));
+    });
+    if (o.line) { const y = zero - o.line * ys; c.strokeStyle = "#a8362c"; c.lineWidth = 1.5; c.setLineDash([2, 3]); c.beginPath(); c.moveTo(L, y); c.lineTo(R, y); c.stroke(); c.setLineDash([]); text(c, W < 230 ? "cracks" : o.lineLabel, R, y - 5, "#a8362c", 13, "right"); }
+    c.strokeStyle = "#6b7480"; c.lineWidth = 1.3; c.beginPath(); c.moveTo(L, T - 4); c.lineTo(L, B); c.moveTo(L, zero); c.lineTo(R, zero); c.stroke();
+    (o.signed ? [-o.Fmax, o.Fmax] : [o.Fmax]).concat(0).forEach(f => text(c, fmt(f), L - 5, zero - f * ys + 4, COL.soft, 12, "right"));
+    o.ticks.forEach(t => { c.fillStyle = "#6b7480"; c.fillRect(X(t), zero - 3, 1, 6); if (t) text(c, t + (t === o.ticks[o.ticks.length - 1] ? " s" : ""), X(t), zero + 17, COL.soft, 12, "center"); });
+  }
+  const visible = el => el.offsetParent !== null;
+  const press = (sel, on) => document.querySelectorAll(sel).forEach(b => b.setAttribute("aria-pressed", String(on(b))));
+  const bind = (id, fn) => $(id).addEventListener("input", e => fn(+e.target.value));
+  const put = (id, v, unit) => { $(id).value = v; $(id + "v").textContent = fmt(v) + " " + unit; };
+  // drag a velocity handle. handles() → [{x, y, x0, scale, set}]
+  function draggable(cv, handles) {
+    let h = null; const at = e => { const r = cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+    const near = e => { const [x, y] = at(e); return handles().find(k => Math.hypot(k.x - x, k.y - y) < 24); };
+    cv.addEventListener("pointerdown", e => { h = near(e); if (h) { cv.setPointerCapture(e.pointerId); e.preventDefault(); } });
+    cv.addEventListener("pointermove", e => { if (!h) { cv.style.cursor = near(e) ? "grab" : ""; return; } const [x] = at(e); let d = x - h.x0; d = Math.abs(d) < 9 ? 0 : d - Math.sign(d) * 9; h.set(clamp(Math.round(d / h.scale * 2) / 2, -h.max, h.max)); });
+    ["pointerup", "pointercancel"].forEach(n => cv.addEventListener(n, () => { h = null; }));
+    cv.addEventListener("touchstart", e => { if (h) e.preventDefault(); }, { passive: false });
+  }
+
+  /* ---------- screen 1: warm-up ---------- */
+  const s1 = { m: 2, v: 1, x: 4, h: [] }; let g1 = 0, solved = false;
+  const GOALS = [
+    { t: "Make the momentum +6 kg·m/s.", ok: s => s.m * s.v === 6, yes: "Yes: +6 kg·m/s, moving right. Other masses and speeds would work too." },
+    { t: "Make the momentum −8 kg·m/s.", ok: s => s.m * s.v === -8, no: s => s.m * s.v === 8 ? "Right size, wrong direction. Which way is negative?" : "", yes: "Yes: the minus sign means it moves left." },
+    { t: "Use the heaviest cart. Make the momentum +10 kg·m/s.", ok: s => s.m === 5 && s.v === 2, no: s => s.m !== 5 ? "The heaviest cart has 5 blocks." : "", yes: "Yes: a heavy cart doesn't need much speed." },
+    { t: "Double this cart's momentum without changing its velocity.", set: [2, 3], ok: s => s.m === 4 && s.v === 3, no: s => s.v !== 3 ? "Keep the velocity at 3 m/s and change something else." : "", yes: "Yes: twice the mass at the same velocity is twice the momentum." },
+    { t: "Make the momentum zero.", ok: s => s.v === 0, yes: "Yes: the cart still has mass, but with no velocity it has no momentum." }
+  ];
+  function goal() {
+    const G = GOALS[g1]; $("g1n").textContent = G ? `Challenge ${g1 + 1} of ${GOALS.length}` : "All 5 done"; $("g1t").textContent = G ? G.t : "You remember momentum. On to impulse!";
+    $("g1c").textContent = G ? "Check" : "Start over"; $("g1f").textContent = ""; solved = false; mood("l1", G ? "think" : "cheer"); if (G && G.set) { [s1.m, s1.v] = G.set; ui1(); }
+  }
+  $("g1c").addEventListener("click", () => {
+    if (g1 >= GOALS.length) { g1 = 0; goal(); return; }
+    if (solved) { g1++; goal(); return; }
+    const G = GOALS[g1], ok = G.ok(s1); $("g1f").className = "fb " + (ok ? "good" : "bad");
+    $("g1f").textContent = ok ? G.yes : (G.no && G.no(s1)) || `Not yet. Your cart has ${fmt(s1.m * s1.v)} kg·m/s.`;
+    mood("l1", ok ? "cheer" : "oops"); if (ok) { solved = true; $("g1c").textContent = g1 === GOALS.length - 1 ? "Finish" : "Next challenge"; }
+  });
+  function ui1() {
+    put("m1", s1.m, "kg"); put("v1", s1.v, "m/s"); const p = s1.m * s1.v;
+    $("e1").innerHTML = `p = m × v = ${s1.m} × ${par(s1.v)}<br><b class="big">p = ${fmt(p)} ${PU}</b><br>${p > 0 ? "It points right." : p < 0 ? "It points left." : "Not moving, so no momentum."}`;
+  }
+  const touch1 = () => { if (solved) return; $("g1f").textContent = ""; };
+  bind("m1", v => { s1.m = v; touch1(); ui1(); }); bind("v1", v => { s1.v = v; touch1(); ui1(); });
+  const loop = (x, L) => ((x % L) + L) % L;
+  function looped(c, W, base, x, col, m) { // draw a cart that wraps around a 12 m track
+    const w = CW(W), span = W + w, px = loop(x / 12 * span, span) - w; const g = cart(c, W, px, base, col, m); return { ...g, left: px, w, cx: clamp(g.cx, 14, W - 14) };
+  }
+  function draw1() {
+    const { c, W } = prep($("c1"), 220), base = 182; track(c, W, base, true); const g = looped(c, W, base, s1.x, COL.A, s1.m);
+    arrow(c, W, g.cx, 28, s1.m * s1.v * W * .015, COL.p, 7, `p = ${fmt(s1.m * s1.v)}`);
+    const k = W * .045, h = arrow(c, W, g.cx, 66, s1.v * k, COL.vel, 4, `v = ${fmt(s1.v)}`, true);
+    s1.h = [{ ...h, x0: g.cx, scale: k, max: 5, set: v => { s1.v = v; touch1(); ui1(); } }];
+  }
+  draggable($("c1"), () => s1.h);
+
+  /* ---------- screen 2: impulse ---------- */
+  const s2 = { m: 2, v0: 0, F: 5, d: .4, phase: "ready", t: 0, x: 4 }, PRE = .5;
+  const P2 = { up: [2, 1, 10, .4], down: [2, 3, -10, .4], turn: [2, 2, -10, .8], hard: [2, 0, 8, .1], soft: [2, 0, 1, .8] };
+  const v2at = t => s2.v0 + s2.F * clamp(t - PRE, 0, s2.d) / s2.m;
+  function reset2() { s2.phase = "ready"; s2.t = 0; s2.x = (s2.v0 || s2.F) < 0 ? 9 : 4; $("go2").textContent = "Push"; ui2(); }
+  function ui2() {
+    put("m2", s2.m, "kg"); put("v2", s2.v0, "m/s"); put("F2", s2.F, "N"); put("d2", s2.d, "s");
+    const J = s2.F * s2.d, p0 = s2.m * s2.v0, p1 = p0 + J;
+    $("e2").innerHTML = `Impulse J = FΔt = ${par(s2.F)} × ${s2.d}<br><b class="big">J = ${fmt(J)} N·s</b><br>` + (s2.phase === "done"
+      ? `Momentum before: ${fmt(p0)} ${PU}<br>Add the impulse: ${fmt(p0)} + ${par(J)} = <span class="cp">${fmt(p1)} ${PU}</span><br>New velocity: ${fmt(p1)} ÷ ${s2.m} = <b>${fmt(p1 / s2.m)} m/s</b>`
+      : `Momentum before: ${fmt(p0)} ${PU}<br>What will it be after? Decide, then press Push.`) + `<br><span class="sub">1 N·s is the same as 1 kg·m/s.</span>`;
+  }
+  const set2 = k => v => { s2[k] = v; press("[data-p2]", () => false); reset2(); };
+  bind("m2", set2("m")); bind("v2", set2("v0")); bind("F2", set2("F")); bind("d2", set2("d"));
+  document.querySelectorAll("[data-p2]").forEach(b => b.addEventListener("click", () => { [s2.m, s2.v0, s2.F, s2.d] = P2[b.dataset.p2]; press("[data-p2]", o => o === b); reset2(); }));
+  $("go2").addEventListener("click", () => { if (s2.phase === "run") { s2.phase = "pause"; $("go2").textContent = "Resume"; } else { if (s2.phase === "done") reset2(); s2.phase = "run"; $("go2").textContent = "Pause"; } });
+  $("re2").addEventListener("click", reset2);
+  function step2(dt) {
+    if (s2.phase !== "run") return; const pushing = s2.t > PRE - .02 && s2.t < PRE + s2.d; dt *= pushing ? .3 : .6;   // slow the push so it can be seen
+    s2.x += (v2at(s2.t) + v2at(s2.t + dt)) / 2 * dt; s2.t += dt; const over = s2.t - PRE - s2.d, f = loop(s2.x, 12) / 12;
+    if (over > .5 && (f > .3 && f < .7 || Math.abs(v2at(s2.t)) < .3 || over > 4)) { s2.phase = "done"; $("go2").textContent = "Push again"; ui2(); }
+  }
+  function draw2() {
+    const { c, W } = prep($("c2"), 220), base = 182, live = x => s2.phase === "run" ? Math.round(x * 10) / 10 : x, v = live(v2at(s2.t)), p = live(s2.m * v2at(s2.t)), on = clamp(s2.t - PRE, 0, s2.d);
+    track(c, W, base, true); const g = looped(c, W, base, s2.x, COL.A, s2.m);
+    if (s2.F && (s2.phase === "ready" || (s2.t >= PRE && s2.t < PRE + s2.d))) {
+      const L = 22 + Math.abs(s2.F) * 5 * K(W), d = Math.sign(s2.F), face = d > 0 ? g.left - 4 : g.left + g.w + 4;
+      c.globalAlpha = s2.phase === "ready" ? .4 : 1; arrow(c, W, face - d * L, g.mid, d * L, COL.J, 9); tag(c, W, `F = ${fmt(s2.F)} N`, face - d * L / 2, g.mid - 16, COL.J, "center"); c.globalAlpha = 1;
+    }
+    arrow(c, W, g.cx, 28, p * W * .014, COL.p, 7, `p = ${fmt(p)}`); arrow(c, W, g.cx, 60, v * W * .03, COL.vel, 4, `v = ${fmt(v)}`);
+    ftGraph($("f2"), 200, { signed: true, Fmax: 10, tmax: .9, ticks: [0, .2, .4, .6, .8], rects: [{ F: s2.F, t: s2.d, ghost: true }, { F: s2.F, t: on }] });
+    const J = live(s2.F * on), p0 = s2.m * s2.v0;
+    bars($("b2"), [{ title: "Momentum (" + PU + ")", bars: [{ label: "before", val: p0, color: COL.p }, { label: "impulse", val: J, color: COL.J }, { label: "now", val: p, color: COL.p }] }], 200, Math.max(6, Math.abs(p0), Math.abs(p0 + s2.F * s2.d), Math.abs(s2.F * s2.d)));
+  }
+
+  /* ---------- screen 3: egg ---------- */
+  const EM = .06, EV = Math.sqrt(2 * 9.8 * 4.1), EP = EM * EV, CRACK = 25, FALL = .75;
+  const s3 = { d: .005, phase: "ready", t: 0, prev: null, res: null };
+  const F3 = d => EP / d;
+  function reset3() { s3.phase = "ready"; s3.t = 0; s3.res = null; $("s3").innerHTML = "Pick a stopping time, then drop the egg. Will it survive?"; mood("l3", "think"); ui3(); }
+  function ui3() {
+    $("d3").value = s3.d; $("d3v").textContent = s3.d.toFixed(3) + " s"; press("[data-p3]", b => Math.abs(+b.dataset.p3 - s3.d) < 1e-6);
+    $("e3").innerHTML = `Impulse needed: <b>0.54 N·s</b> (always)<br>F = Δp ÷ Δt = 0.54 ÷ ${s3.d.toFixed(3)}<br>` + (s3.res ? `<b class="big">F = ${fmt(F3(s3.d))} N</b>` : `<b class="big">F = ?</b>`);
+  }
+  const setD = v => { if (s3.res) s3.prev = s3.res; s3.d = Math.round(v * 1000) / 1000; reset3(); };
+  bind("d3", setD); document.querySelectorAll("[data-p3]").forEach(b => b.addEventListener("click", () => setD(+b.dataset.p3)));
+  $("go3").addEventListener("click", () => { if (s3.phase === "run") return; if (s3.res) s3.prev = s3.res; reset3(); s3.phase = "run"; });
+  $("re3").addEventListener("click", () => { s3.prev = null; reset3(); });
+  function step3(dt) {
+    if (s3.phase !== "run") return; s3.t += dt;
+    if (s3.t > FALL + s3.d * 12) {
+      s3.phase = "done"; const F = F3(s3.d), ok = F <= CRACK; s3.res = { F, d: s3.d }; mood("l3", ok ? "cheer" : "oops");
+      $("s3").innerHTML = ok ? `<b>Safe!</b> The egg took ${s3.d.toFixed(3)} s to stop, so the average force was only ${fmt(F)} N.` : `<b>Splat.</b> The egg stopped in just ${s3.d.toFixed(3)} s, so the average force was ${fmt(F)} N.`;
+      if (s3.prev && s3.prev.d !== s3.d) $("s3").innerHTML += ` Last time: ${s3.prev.d.toFixed(3)} s and ${fmt(s3.prev.F)} N. The momentum lost was the same both times.`; ui3();
+    }
+  }
+  function draw3() {
+    const H = 300, { c, W } = prep($("c3"), H), floor = H - 24, cx = W / 2, depth = EV * s3.d / 2 * 230, padH = s3.d <= .005 ? 0 : depth + 14, top0 = 34;   // stopping distance = ½vΔt
+    c.fillStyle = "#1f45b0"; c.fillRect(0, floor, W, H - floor); c.fillStyle = "#f26a1b"; c.fillRect(0, floor, W, 3);
+    const land = floor - padH - 17, cr = s3.phase === "done" && s3.res.F > CRACK;
+    let y = top0, sq = 0;
+    if (s3.phase !== "ready") { if (s3.t < FALL) y = top0 + (land - top0) * (s3.t / FALL) ** 2; else { const u = s3.phase === "done" ? 1 : clamp((s3.t - FALL) / (s3.d * 12), 0, 1); sq = depth * (2 * u - u * u); if (padH === 0) sq = 0; y = land + sq; } }
+    if (padH) {
+      const pw = Math.min(W * .74, 170), x0 = cx - pw / 2, ptop = floor - padH;
+      c.fillStyle = "#f7f3e6"; c.strokeStyle = "#a99f83"; c.lineWidth = 1.5; c.beginPath(); c.moveTo(x0, floor); c.lineTo(x0, ptop); c.quadraticCurveTo(cx - 24, ptop, cx - 16, ptop + sq); c.lineTo(cx + 16, ptop + sq); c.quadraticCurveTo(cx + 24, ptop, x0 + pw, ptop); c.lineTo(x0 + pw, floor); c.closePath(); c.fill(); c.stroke();
+      c.beginPath(); const n = Math.max(1, Math.round(padH / 16)); for (let i = 1; i <= n; i++) { const yy = ptop + sq + (padH - sq) * i / (n + 1); for (let k = 0; k <= 8; k++) { const xx = x0 + pw * k / 8, z = yy + (k % 2 ? 3 : -3); k ? c.lineTo(xx, z) : c.moveTo(xx, z); } } c.strokeStyle = "#cfc6ab"; c.stroke();
+    }
+    if (cr) { c.fillStyle = "#fdf6e0"; c.beginPath(); c.ellipse(cx, y + 13, 44, 8, 0, 0, 7); c.fill(); c.fillStyle = "#f4b52e"; c.beginPath(); c.ellipse(cx, y + 9, 15, 8, 0, 0, 7); c.fill(); c.fillStyle = "#e9c9a0"; for (const [dx, a] of [[-32, -.5], [30, .6]]) { c.beginPath(); c.ellipse(cx + dx, y + 6, 13, 9, a, 0, Math.PI); c.fill(); } }
+    else { c.fillStyle = "#e9c9a0"; c.strokeStyle = "#9c774a"; c.lineWidth = 1.3; c.beginPath(); c.moveTo(cx, y - 19); c.bezierCurveTo(cx + 12, y - 19, cx + 16, y + 17, cx, y + 17); c.bezierCurveTo(cx - 16, y + 17, cx - 12, y - 19, cx, y - 19); c.fill(); c.stroke(); c.fillStyle = "rgba(255,255,255,.5)"; c.beginPath(); c.ellipse(cx - 4, y - 7, 2.6, 6, .3, 0, 7); c.fill(); }
+    if (s3.phase === "run" && s3.t > FALL) { const L = clamp(F3(s3.d) * .9, 14, 80); c.strokeStyle = c.fillStyle = COL.J; c.lineWidth = 6; const ax = cx + 34; c.beginPath(); c.moveTo(ax, y + 14); c.lineTo(ax, y + 20 - L); c.stroke(); c.beginPath(); c.moveTo(ax, y + 4 - L); c.lineTo(ax - 9, y + 20 - L); c.lineTo(ax + 9, y + 20 - L); c.fill(); }
+    if (s3.phase === "done") tag(c, W, cr ? "Cracked" : "Safe", cx, 22, cr ? "#a8362c" : "#1b6e45", "center"); else if (s3.phase === "ready") tag(c, W, "4.1 m up", cx + 24, 40, COL.soft);
+    text(c, "not to scale", W - 6, H - 7, "#ffffff", 12, "right");
+    const rects = []; if (s3.prev) rects.push({ ...s3.prev, t: s3.prev.d, ghost: true }); const u = s3.res ? 1 : s3.phase === "run" ? clamp((s3.t - FALL) / (s3.d * 12), 0, 1) : 0; if (u) rects.push({ F: F3(s3.d), t: s3.d * u });
+    ftGraph($("f3"), H, { Fmax: 120, tmax: .11, ticks: [0, .05, .1], rects, line: CRACK, lineLabel: "cracks above 25 N" });
+  }
+
+  /* ---------- screen 4: collisions ---------- */
+  const L4 = 12, XC = 6, s4 = { A: { m: 2, v: 3 }, B: { m: 2, v: 0 }, mode: "stick", phase: "ready", t: 0, guess: "", h: [] };
+  const P4 = { park: [2, 3, 2, 0], heavy: [4, 2.5, 1, 0], light: [1, 4, 3, 0], head: [2, 3, 2, -3], rear: [2, 4, 4, 1] };
+  function after4() {
+    const { A, B } = s4, M = A.m + B.m, P = A.m * A.v + B.m * B.v;
+    if (s4.mode === "stick") return [P / M, P / M];
+    return [((A.m - B.m) * A.v + 2 * B.m * B.v) / M, ((B.m - A.m) * B.v + 2 * A.m * A.v) / M];
+  }
+  const meet = () => s4.A.v > s4.B.v, tc4 = () => meet() ? Math.min(1.5, 3.6 / Math.max(Math.abs(s4.A.v), Math.abs(s4.B.v))) : 0;
+  const crashed = () => (s4.phase === "run" || s4.phase === "pause" || s4.phase === "done") && s4.t >= tc4();
+  function pos4(t) { const tc = tc4(); if (!meet()) return [XC - 1.2, XC + 1.2]; const u = t < tc ? [s4.A.v, s4.B.v] : after4(); return [XC + u[0] * (t - tc), XC + u[1] * (t - tc)]; }
+  function reset4() { mood("l4", meet() ? "think" : "oops"); s4.phase = "ready"; s4.t = 0; $("go4").textContent = "Go"; $("go4").disabled = !meet(); $("s4").innerHTML = meet() ? "Set up the crash, make your prediction, then press <b>Go</b>. You can drag the round handles to change the velocities." : "<b>These carts won't hit each other.</b> Cart A has to be catching up to cart B. Change a velocity."; ui4(); }
+  function ui4() {
+    const { A, B } = s4; put("m4a", A.m, "kg"); put("v4a", A.v, "m/s"); put("m4b", B.m, "kg"); put("v4b", B.v, "m/s"); press("#mode4 button", b => b.dataset.mode === s4.mode); press("#pr4 button", b => b.textContent === s4.guess);
+    const a = A.m * A.v, b = B.m * B.v; let h = `<b>Before</b><br><span class="ca">A: ${A.m} × ${par(A.v)} = ${fmt(a)}</span><br><span class="cb">B: ${B.m} × ${par(B.v)} = ${fmt(b)}</span><br><span class="cp">Total: ${fmt(a)} + ${par(b)} = ${fmt(a + b)} ${PU}</span>`;
+    if (crashed()) { const [u, w] = after4(), a2 = A.m * u, b2 = B.m * w; h += `<br><br><b>After</b><br><span class="ca">A: ${fmt(a2)}</span> (change: ${sgn(a2 - a)})<br><span class="cb">B: ${fmt(b2)}</span> (change: ${sgn(b2 - b)})<br><span class="cp">Total: ${fmt(a + b)} ${PU}</span>`; }
+    $("e4").innerHTML = h;
+  }
+  function done4() {
+    const P = s4.A.m * s4.A.v + s4.B.m * s4.B.v;
+    $("s4").innerHTML = (s4.guess ? (s4.guess === "The same" ? "<b>Your prediction was right.</b> " : `<b>You predicted “${s4.guess.toLowerCase()}.”</b> Look again at the purple bars. `) : "") +
+      `The total was ${fmt(P)} ${PU} before and ${fmt(P)} ${PU} after. ` + (Math.abs(P) < 1e-9 ? (s4.mode === "stick" ? "The two momenta were equal and opposite, so they canceled and the carts stopped." : "The two momenta are still equal and opposite, so they still add to zero.") : "Cart A passed some of its momentum to cart B. None was lost.");
+    mood("l4", s4.guess === "The same" ? "cheer" : s4.guess ? "oops" : "happy"); s4.phase = "done"; $("go4").textContent = "Run again"; ui4();
+  }
+  const set4 = (o, k) => v => { s4[o][k] = v; press("[data-p4]", () => false); reset4(); };
+  bind("m4a", set4("A", "m")); bind("v4a", set4("A", "v")); bind("m4b", set4("B", "m")); bind("v4b", set4("B", "v"));
+  document.querySelectorAll("[data-p4]").forEach(b => b.addEventListener("click", () => { [s4.A.m, s4.A.v, s4.B.m, s4.B.v] = P4[b.dataset.p4]; s4.guess = ""; press("[data-p4]", o => o === b); reset4(); }));
+  $("mode4").addEventListener("click", e => { const b = e.target.closest("button"); if (b) { s4.mode = b.dataset.mode; reset4(); } });
+  $("pr4").addEventListener("click", e => { const b = e.target.closest("button"); if (b) { s4.guess = b.textContent; if (s4.phase === "done") reset4(); else ui4(); } });
+  $("go4").addEventListener("click", () => { if (s4.phase === "run") { s4.phase = "pause"; $("go4").textContent = "Resume"; } else { if (s4.phase === "done") reset4(); s4.phase = "run"; $("go4").textContent = "Pause"; } });
+  $("re4").addEventListener("click", reset4);
+  // stop the run when a cart is about to leave the track
+  const edge = (W, [xA, xB], [vA, vB]) => {
+    const w = CW(W), k = W / L4, a = xA * k - w / 2, b = xB * k + w / 2, out = x => x < 8 || x > W - 8;
+    return out(a - w / 2) || out(b + w / 2) || out(a + vA * W * .038) || out(b + vB * W * .038);
+  };
+  function step4(dt) {
+    if (s4.phase !== "run") return; const was = crashed(); s4.t += dt * ($("sl4").checked ? .25 : .7); const since = s4.t - tc4();
+    if (crashed() && !was) { s4.t = tc4(); ui4(); return; }
+    if (since > .3 && (since > 2 || edge($("c4").clientWidth, pos4(s4.t), after4()))) done4();
+  }
+  function pair(c, W, base, xA, xB, a, b, vA, vB, handles) { // returns handle positions
+    const k = W / L4, w = CW(W), ga = cart(c, W, xA * k - w, base, COL.A, a.m, "A"), gb = cart(c, W, xB * k, base, COL.B, b.m, "B"), sv = W * .038;
+    const h1 = arrow(c, W, ga.cx, 26, vA * sv, COL.A, 5, `vA = ${fmt(Math.round(vA * 100) / 100)} m/s`, handles), h2 = arrow(c, W, gb.cx, 58, vB * sv, COL.B, 5, `vB = ${fmt(Math.round(vB * 100) / 100)} m/s`, handles);
+    return [{ ...h1, x0: ga.cx, scale: sv }, { ...h2, x0: gb.cx, scale: sv }];
+  }
+  function draw4() {
+    const { c, W } = prep($("c4"), 224), base = 186, [xA, xB] = pos4(s4.t), hit = crashed(), u = hit ? after4() : [s4.A.v, s4.B.v], k = W / L4, w = CW(W);
+    track(c, W, base, true); const hs = pair(c, W, base, xA, xB, s4.A, s4.B, u[0], u[1], s4.phase === "ready");
+    s4.h = s4.phase === "ready" ? [{ ...hs[0], max: 4, set: set4("A", "v") }, { ...hs[1], max: 4, set: set4("B", "v") }] : [];
+    if (s4.mode === "stick") { c.fillStyle = "#3a4654"; const yy = base - 30 * K(W); c.fillRect(xA * k - 3, yy, 3, 14 * K(W)); c.fillRect(xB * k, yy, 3, 14 * K(W)); }
+    if (hit && s4.t - tc4() < .35) { const X = XC * k, Y = base - 24 * K(W); c.strokeStyle = "#f0b429"; c.lineWidth = 4; for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4; c.beginPath(); c.moveTo(X + 12 * Math.cos(a), Y + 12 * Math.sin(a)); c.lineTo(X + 28 * Math.cos(a), Y + 28 * Math.sin(a)); c.stroke(); } }
+    const { A, B } = s4, [ua, ub] = after4(), v = [A.m * A.v, B.m * B.v], q = [A.m * ua, B.m * ub], P = v[0] + v[1], mk = (a, b, t) => [{ label: "A", val: a, color: COL.A }, { label: "B", val: b, color: COL.B }, { label: "Total", val: t, color: COL.p }];
+    bars($("b4"), [{ title: "Before (" + PU + ")", bars: mk(v[0], v[1], P) }, { title: "After (" + PU + ")", bars: hit ? mk(q[0], q[1], P) : mk(null, null, null) }], 230, Math.max(6, ...[...v, ...q, P].map(Math.abs)));
+  }
+  draggable($("c4"), () => s4.h);
+
+  /* ---------- screen 5: explosions ---------- */
+  const s5 = { a: 2, b: 2, J: 4, phase: "ready", t: 0, guess: "" }, TP = .3;   // TP = how long the spring pushes
+  const P5 = { eq: [2, 2], two: [2, 4], big: [1, 5] };
+  const fr5 = () => clamp(s5.t / TP, 0, 1), dist = u => s5.t < TP ? u * s5.t * s5.t / (2 * TP) : u * (s5.t - TP / 2);
+  function reset5() { mood("l5", "think"); s5.phase = "ready"; s5.t = 0; $("go5").textContent = "Release the spring"; $("s5").innerHTML = "Both carts are parked, so the total momentum is zero. Make your prediction, then release the spring."; ui5(); }
+  function ui5() {
+    put("m5a", s5.a, "kg"); put("m5b", s5.b, "kg"); put("J5", s5.J, "N·s"); press("#pr5 button", b => b.textContent === s5.guess);
+    let h = `<b>Before</b><br>Nothing is moving.<br><span class="cp">Total: 0 ${PU}</span>`;
+    if (s5.phase === "done") h += `<br><br><b>After</b><br><span class="ca">A: ${fmt(-s5.J)}, so vA = ${fmt(-s5.J)} ÷ ${s5.a} = ${fmt(-s5.J / s5.a)} m/s</span><br><span class="cb">B: +${s5.J}, so vB = ${s5.J} ÷ ${s5.b} = ${fmt(s5.J / s5.b)} m/s</span><br><span class="cp">Total: ${fmt(-s5.J)} + ${s5.J} = 0 ${PU}</span>`;
+    $("e5").innerHTML = h;
+  }
+  function done5() {
+    s5.phase = "done"; $("go5").textContent = "Run again"; const right = s5.a < s5.b ? "Cart A" : s5.a > s5.b ? "Cart B" : "Same speed"; mood("l5", s5.guess === right ? "cheer" : s5.guess ? "oops" : "happy");
+    $("s5").innerHTML = (s5.guess ? (s5.guess === right ? "<b>Your prediction was right.</b> " : `<b>You predicted “${s5.guess}.”</b> Compare the velocities again. `) : "") +
+      (s5.a === s5.b ? "Equal masses and equal impulses give equal speeds, in opposite directions." : `Both carts got the same size momentum. ${right} has less mass, so it needs more speed to have it.`) + " The momenta point opposite ways, so they add to zero."; ui5();
+  }
+  const set5 = k => v => { s5[k] = v; press("[data-p5]", () => false); reset5(); };
+  bind("m5a", set5("a")); bind("m5b", set5("b")); bind("J5", set5("J"));
+  document.querySelectorAll("[data-p5]").forEach(b => b.addEventListener("click", () => { [s5.a, s5.b] = P5[b.dataset.p5]; s5.guess = ""; press("[data-p5]", o => o === b); reset5(); }));
+  $("pr5").addEventListener("click", e => { const b = e.target.closest("button"); if (b) { s5.guess = b.textContent; if (s5.phase === "done") reset5(); else ui5(); } });
+  $("go5").addEventListener("click", () => { if (s5.phase === "run") { s5.phase = "pause"; $("go5").textContent = "Resume"; } else { if (s5.phase === "done") reset5(); s5.phase = "run"; $("go5").textContent = "Pause"; } });
+  $("re5").addEventListener("click", reset5);
+  const GAP = W => 26 * K(W) * L4 / W / 2;   // half the squeezed spring, in track meters
+  const pos5 = W => [XC - GAP(W) - dist(s5.J / s5.a), XC + GAP(W) + dist(s5.J / s5.b)];
+  function step5(dt) { if (s5.phase !== "run") return; s5.t += dt * ($("sl5").checked ? .2 : .6); const W = $("c5").clientWidth; if (s5.t > TP + .2 && (s5.t > 2.5 || edge(W, pos5(W), [-s5.J / s5.a, s5.J / s5.b]))) done5(); }
+  function draw5() {
+    const { c, W } = prep($("c5"), 224), base = 186, [xA, xB] = pos5(W), f = fr5(), k = W / L4; track(c, W, base, true);
+    // spring: stays against cart B once it has fully opened
+    const full = 60 * K(W), a = Math.max(xA * k, xB * k - full), b = xB * k, y = base - 28 * K(W); c.strokeStyle = "#3a4654"; c.lineWidth = 2.5; c.beginPath(); c.moveTo(a, y); for (let i = 1; i < 12; i++) c.lineTo(a + (b - a) * i / 12, y + (i % 2 ? -8 : 8) * K(W)); c.lineTo(b, y); c.stroke();
+    pair(c, W, base, xA, xB, { m: s5.a }, { m: s5.b }, -s5.J / s5.a * f, s5.J / s5.b * f, false);
+    const p = s5.phase === "run" ? Math.round(s5.J * f * 10) / 10 : s5.J * f, on = s5.t > 0;
+    bars($("b5"), [{ title: "Before (" + PU + ")", bars: [{ label: "A", val: 0, color: COL.A }, { label: "B", val: 0, color: COL.B }, { label: "Total", val: 0, color: COL.p }] }, { title: "After (" + PU + ")", bars: [{ label: "A", val: on ? -p : null, color: COL.A }, { label: "B", val: on ? p : null, color: COL.B }, { label: "Total", val: on ? 0 : null, color: COL.p }] }], 220, 7);
+  }
+
+  /* ---------- animation ---------- */
+  let last = performance.now();
+  function tick(now) {
+    const dt = clamp((now - last) / 1000, 0, .05); last = now;
+    if (visible($("c1"))) { s1.x += s1.v * dt * .35; draw1(); }
+    if (visible($("c2"))) { step2(dt); draw2(); }
+    if (visible($("c3"))) { step3(dt); draw3(); }
+    if (visible($("c4"))) { step4(dt); draw4(); }
+    if (visible($("c5"))) { step5(dt); draw5(); }
+    requestAnimationFrame(tick);
+  }
+  ui1(); goal(); document.querySelector('[data-p2="up"]').click(); reset3(); document.querySelector('[data-p4="park"]').click(); document.querySelector('[data-p5="eq"]').click();
+  apply(); requestAnimationFrame(tick);
+})();
+</script>
+
+<script>
+(() => {
+  "use strict";
+  /* ---------- settings a teacher would change ---------- */
+  const ASSIGNMENT = "Momentum Restart Self-Check";
+  const TOL = 0.02;            // an answer within 2% of the exact value is correct
+  const HINT_AFTER = 2;        // wrong tries before the hint appears
+  const EXAMPLE_AFTER = 3;     // wrong tries before the worked example opens by itself
+  const IDLE_SEC = 60;         // stop the clock after this long with no activity
+  const KEY = "momentumRestart.v1";
+  const ID_RULE = /^\d{5,10}$/;   // a school ID is the number in the student's school email
+  /* Web app URL of the Google Sheet script that collects results. Empty = nothing is sent. */
+  const REPORT_URL = "https://script.google.com/macros/s/AKfycbzdmTC1KKC1ozIOxuRas_ZuYNra6fHQxOHeehxPedPQa2nddXRzDYwGOThDQCJE9vw/exec";
+
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const sig = (x, n = 3) => x === 0 ? "0" : String(Number(x.toPrecision(n))).replace("-", "−");
+  const r2 = n => Number(n.toPrecision(4));
+  const norm = s => String(s || "").toLowerCase().replace(/\s+/g, " ").trim();
+  const clock = s => Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0");
+  const pad = n => String(n).padStart(2, "0");
+  const stamp = ms => { const d = new Date(ms); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`; };
+
+  /* ---------- each student's own numbers ---------- */
+  function hash(str) { let h = 2166136261 >>> 0; for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
+  function rngFrom(seed) { let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+  const pick = (r, arr) => arr[Math.floor(r() * arr.length)];
+  const shuffle = (r, arr) => { const a = arr.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  // Answers here can be small (like 0.012), so "within 2%" is purely relative.
+  const near = (v, t) => t === 0 ? Math.abs(v) < 1e-9 : Math.abs(v - t) <= TOL * Math.abs(t);
+
+  const TUT = {
+    p: `<h3>Worked example: momentum</h3>
+      <p>Right is positive. A 6 kg cart rolls <b>left</b> at 2 m/s, so v = −2 m/s.</p>
+      <p>p = mv = 6 × (−2) = <b>−12 kg·m/s</b>. The minus sign means it points left.</p>`,
+    j: `<h3>Worked example: impulse</h3>
+      <p>You push a cart with 12 N for 0.50 s.</p>
+      <p>J = FΔt = 12 × 0.50 = <b>6 N·s</b>.</p>`,
+    dp: `<h3>Worked example: impulse changes momentum</h3>
+      <p>A 2 kg cart has a momentum of 4 kg·m/s. It gets an impulse of 6 N·s in the direction it is moving.</p>
+      <p>1. New momentum: 4 + 6 = 10 kg·m/s.</p>
+      <p>2. New velocity: v = p ÷ m = 10 ÷ 2 = <b>5 m/s</b>.</p>`,
+    f: `<h3>Worked example: stopping force</h3>
+      <p>A ball with 3 kg·m/s of momentum is caught and stops in 0.20 s.</p>
+      <p>FΔt = Δp, so F = Δp ÷ Δt = 3 ÷ 0.20 = <b>15 N</b>.</p>`,
+    soft: `<h3>Same momentum change, different force</h3>
+      <p>FΔt = Δp. If Δp can't change, a longer time means a smaller force.</p>
+      <table><tr><th>Δp</th><th>Δt</th><th>F</th></tr><tr><td>6 N·s</td><td>0.1 s</td><td>60 N</td></tr><tr><td>6 N·s</td><td>0.2 s</td><td>30 N</td></tr></table>`,
+    total: `<h3>Worked example: total momentum</h3>
+      <p>Right is positive. Cart A: 3 kg at +4 m/s. Cart B: 2 kg at −1 m/s.</p>
+      <p>A: 3 × 4 = +12. &nbsp; B: 2 × (−1) = −2.</p>
+      <p>Total: 12 + (−2) = <b>+10 kg·m/s</b>. Keep the signs when you add.</p>`,
+    cons: `<h3>Momentum is conserved</h3>
+      <p>When two carts collide, they push on each other equally hard, for the same time, in opposite directions.</p>
+      <p>So if A loses 5 kg·m/s, B gains 5 kg·m/s. The total before is the same as the total after, whether they stick or bounce.</p>`,
+    ex: `<h3>Explosions start at zero</h3>
+      <p>Two parked carts have a total momentum of 0. A spring pushes them apart.</p>
+      <p>If one cart gets +5 kg·m/s, the other gets −5 kg·m/s. Total after: (+5) + (−5) = <b>0</b>, the same as before.</p>
+      <p>Same size momentum doesn't mean same speed. In m × v, the cart with less m has more v.</p>`
+  };
+  const SHEET = ["p", "j", "dp", "f", "soft", "total", "cons", "ex"];
+
+  function build(id) {
+    const r = rngFrom(hash(ASSIGNMENT + "|" + norm(id))), mn = x => String(x).replace("-", "−");
+    const m1 = pick(r, [3, 4, 5, 8]), u1 = pick(r, [1.5, 2.5, 3, 6]), p1 = -m1 * u1;
+    const F2 = pick(r, [15, 20, 25, 40, 50]), t2 = pick(r, [0.2, 0.3, 0.4, 0.6]), J2 = r2(F2 * t2);
+    const m3 = pick(r, [2, 4, 5]), v3 = pick(r, [1, 2, 3]), dv3 = pick(r, [1.5, 2.5, 4]), J3 = m3 * dv3, p3 = m3 * v3, w3 = v3 + dv3;
+    const p4 = pick(r, [6, 8, 12, 15]), t4 = pick(r, [0.05, 0.1, 0.25, 0.4]), F4 = r2(p4 / t4);
+    const n5 = pick(r, [2, 3, 4]), W5 = { 2: "half", 3: "one third", 4: "one fourth" }[n5];
+    const mA = pick(r, [3, 4, 5]), vA = pick(r, [3, 4, 6]), mB = pick(r, [1, 2]), vB0 = pick(r, [2, 2.5, 3]), vB = mB * vA === mA * vB0 ? 1.5 : vB0, a6 = mA * vA, b6 = -mB * vB, T6 = a6 + b6;
+    const P7 = pick(r, [8, 10, 12, 14]), g8 = pick(r, [3, 4, 5, 6]), j9 = pick(r, [10, 20, 30]), [L10, H10] = pick(r, [[1, 3], [2, 4], [2, 5], [1, 4]]), flip = r() < .5;
+    const mA0 = flip ? H10 : L10, mB0 = flip ? L10 : H10, fast = flip ? "Cart B" : "Cart A";
+    const N = 10, rev = k => `Review · ${k} of 5`, neu = k => `New today · ${k} of 5`;
+    return [
+      { id: "M1", tag: rev(1), topic: "Momentum with direction", type: "num", unit: "kg·m/s", answer: p1, given: `m=${m1} kg; v=${u1} m/s left`,
+        scn: `Right is positive. A <b>${m1} kg</b> cart rolls to the <b>left</b> at <b>${u1} m/s</b>.`, ask: "What is its momentum?",
+        hint: "p = mv. Which sign does a velocity to the left have?",
+        wrong: x => near(x, -p1) ? "The size is right. Now think about the direction: left is negative." : near(Math.abs(x), m1 / u1) || near(Math.abs(x), u1 / m1) ? "Multiply mass and velocity. Don't divide." : near(Math.abs(x), 0.5 * m1 * u1 * u1) ? "That is the kinetic energy. Momentum is just m × v." : "",
+        explain: `p = mv = ${m1} × (−${u1}) = <b>${mn(p1)} kg·m/s</b>. The minus sign means it points left.`, tut: "p" },
+      { id: "J2", tag: rev(2), topic: "Impulse", type: "num", unit: "N·s", answer: J2, given: `F=${F2} N; t=${t2} s`,
+        scn: `You push a cart with a steady force of <b>${F2} N</b> for <b>${t2} s</b>.`, ask: "How big is the impulse?",
+        hint: "Impulse is force times time: J = FΔt.",
+        wrong: x => near(x, F2 / t2) ? "You divided. Impulse is force times time." : near(x, F2) ? "That is the force. Multiply it by the time." : "",
+        explain: `J = FΔt = ${F2} × ${t2} = <b>${J2} N·s</b>.`, tut: "j" },
+      { id: "V3", tag: rev(3), topic: "Impulse changes momentum", type: "num", unit: "m/s", answer: w3, given: `m=${m3} kg; v0=${v3} m/s; J=${J3} N·s`,
+        scn: `A <b>${m3} kg</b> cart moves right at <b>${v3} m/s</b>, so its momentum is ${p3} kg·m/s. Then it gets an impulse of <b>${J3} N·s</b> to the right.`, ask: "What is its velocity after the impulse?",
+        hint: "Add the impulse to the momentum it already has. Then use v = p ÷ m.",
+        wrong: x => near(x, dv3) ? "That is how much the velocity changed. The cart was already moving, so add the starting velocity." : near(x, p3 + J3) ? "That is the new momentum. Divide by the mass to get the velocity." : near(x, v3 - dv3) ? "The impulse is in the direction it is moving, so the cart speeds up." : "",
+        explain: `New momentum: ${p3} + ${J3} = ${p3 + J3} kg·m/s. New velocity: ${p3 + J3} ÷ ${m3} = <b>${w3} m/s</b>.`, tut: "dp" },
+      { id: "F4", tag: rev(4), topic: "Force from stopping time", type: "num", unit: "N", answer: F4, given: `p=${p4}; t=${t4} s`,
+        scn: `A ball has <b>${p4} kg·m/s</b> of momentum. A catcher brings it to a stop in <b>${t4} s</b>.`, ask: "How big is the average force on the ball?",
+        hint: `FΔt = Δp. The ball loses all ${p4} kg·m/s. Solve for F.`,
+        wrong: x => near(x, p4 * t4) ? "You multiplied. From FΔt = Δp, the force is Δp divided by Δt." : near(x, t4 / p4) ? "Flip it over: F = Δp ÷ Δt." : near(x, -F4) ? "The question asks how big the force is, so leave off the minus sign." : "",
+        explain: `F = Δp ÷ Δt = ${p4} ÷ ${t4} = <b>${F4} N</b>.`, tut: "f" },
+      { id: "S5", tag: rev(5), topic: "Longer time, smaller force", type: "mc", choices: shuffle(r, [`The force is ${W5} as big`, `The force is ${n5} times as big`, "The force stays the same", "The impulse is smaller"]), answer: `The force is ${W5} as big`, given: `time x${n5}`,
+        scn: `A better egg catcher makes the same egg take <b>${n5} times as long</b> to stop from the same fall.`, ask: "What changes about the landing?",
+        hint: "The egg has to lose the same momentum either way, so the impulse can't change. In FΔt, what must F do if Δt goes up?",
+        explain: `The momentum lost is the same, so FΔt is the same. With ${n5} times the time, the force is ${W5} as big. Airbags and bent knees work the same way.`, tut: "soft" },
+      { id: "T6", tag: neu(1), topic: "Total momentum of two carts", type: "num", unit: "kg·m/s", answer: T6, given: `A ${mA} kg at ${vA}; B ${mB} kg at -${vB}`,
+        scn: `Right is positive. Cart A (<b>${mA} kg</b>) moves <b>right</b> at <b>${vA} m/s</b>. Cart B (<b>${mB} kg</b>) moves <b>left</b> at <b>${vB} m/s</b>.`, ask: "What is the total momentum of the two carts?",
+        hint: "Find each cart's momentum first. Cart B's is negative. Then add them.",
+        wrong: x => near(x, a6 - b6) ? "Cart B is moving left, so its momentum is negative. Keep the sign when you add." : near(x, a6) ? "That is cart A alone. Add cart B's momentum too." : near(x, (mA + mB) * (vA - vB)) || near(x, (mA + mB) * (vA + vB)) ? "Find each cart's momentum on its own first, then add the two." : near(x, -T6) ? "Check the direction. Which cart has more momentum?" : "",
+        explain: `A: ${mA} × ${vA} = +${a6}. B: ${mB} × (−${vB}) = ${mn(b6)}. Total: ${a6} + (${mn(b6)}) = <b>${T6} kg·m/s</b>.`, tut: "total" },
+      { id: "C7", tag: neu(2), topic: "Momentum conserved in a collision", type: "mc", choices: [`Less than ${P7} kg·m/s`, `Exactly ${P7} kg·m/s`, `More than ${P7} kg·m/s`], answer: `Exactly ${P7} kg·m/s`, given: `total before=${P7}`,
+        scn: `Two carts on a frictionless track have a total momentum of <b>${P7} kg·m/s</b>. They crash and <b>stick together</b>.`, ask: "What is their total momentum after the crash?",
+        hint: "Run any crash on Screen 4 and compare the two purple bars.",
+        explain: `It is still <b>${P7} kg·m/s</b>. The carts give each other equal and opposite impulses, so the total can't change. Sticking or bouncing makes no difference to the total.`, tut: "cons" },
+      { id: "G8", tag: neu(3), topic: "One gains what the other loses", type: "mc", choices: shuffle(r, [`It gained ${g8} kg·m/s`, `It lost ${g8} kg·m/s`, "It did not change", "You need the masses to know"]), answer: `It gained ${g8} kg·m/s`, given: `A loses ${g8}`,
+        scn: `Cart A bumps into cart B on a frictionless track. Cart A <b>loses ${g8} kg·m/s</b> of momentum.`, ask: "What happened to cart B's momentum?",
+        hint: "The total has to stay the same. If A has less, what must B have?",
+        explain: `The total stays the same, so the <b>${g8} kg·m/s</b> that A lost went to B.`, tut: "cons" },
+      { id: "E9", tag: neu(4), topic: "Total momentum after an explosion", type: "mc", choices: ["0 kg·m/s", `${j9} kg·m/s`, `${2 * j9} kg·m/s`], answer: "0 kg·m/s", given: `each gets ${j9}`,
+        scn: `Two skaters stand still, then push off each other. One ends up with <b>${j9} kg·m/s</b> to the right. The other ends up with <b>${j9} kg·m/s</b> to the left.`, ask: "What is their total momentum after the push?",
+        hint: "One of the two momenta is negative. Add them with their signs. What was the total before the push?",
+        explain: `(+${j9}) + (−${j9}) = <b>0</b>. They started with zero total momentum, and they still have zero.`, tut: "ex" },
+      { id: "X10", tag: neu(5), topic: "Lighter object moves faster", type: "mc", choices: ["Cart A", "Cart B", "They have the same speed"], answer: fast, given: `A ${mA0} kg, B ${mB0} kg`,
+        scn: `A spring pushes two parked carts apart. Cart A is <b>${mA0} kg</b> and cart B is <b>${mB0} kg</b>.`, ask: "Which cart moves away faster?",
+        hint: "Both carts get the same size momentum, m × v. Which one needs more v to get there?",
+        explain: `Both get the same size momentum. <b>${fast}</b> has less mass, so it needs more speed. Try “2 kg and 4 kg” on Screen 5.`, tut: "ex" }
+    ];
+  }
+
+  /* Accept 250, 250 J, -37.5, −37.5, 1,200, 1.2e3, 1.2 x 10^3. Returns NaN if there is no number. */
+  function parseNum(raw) {
+    let s = String(raw).trim().replace(/[−–—]/g, "-").replace(/,(?=\d{3}(\D|$))/g, "").replace(/\s*[x×*]\s*10\s*\^?\s*\(?\s*(-?\d+)\)?/i, "e$1");
+    const mm = s.match(/^[-+]?\s*(\d+\.?\d*|\.\d+)(e[-+]?\d+)?/i);
+    return mm ? parseFloat(mm[0].replace(/\s+/g, "")) : NaN;
+  }
+
+  /* ---------- Schoology and other LMSs (SCORM 1.2) ----------
+     Inside a SCORM player the LMS gives us the student's ID and name, and receives the score. Elsewhere LMS is null and nothing changes. */
+  let LMS = (() => {
+    function find(w) {
+      for (let n = 0; w && n < 12; n++) {
+        try { if (w.API && typeof w.API.LMSInitialize === "function") return w.API; } catch (e) { return null; }
+        if (w.parent === w) break; w = w.parent;
+      }
+      return null;
+    }
+    let api = null;
+    try { api = find(window) || (window.opener ? find(window.opener) : null); } catch (e) { api = null; }
+    if (!api) return null;
+    try { if (String(api.LMSInitialize("")) !== "true") return null; } catch (e) { return null; }
+    const get = k => { try { const v = api.LMSGetValue(k); return v == null ? "" : String(v); } catch (e) { return ""; } };
+    const set = (k, v) => { try { return String(api.LMSSetValue(k, String(v))) === "true"; } catch (e) { return false; } };
+    const raw = get("cmi.core.student_name").trim(), parts = raw.split(",").map(x => x.trim()).filter(Boolean);
+    let done = false;
+    return {
+      id: get("cmi.core.student_id").trim(),
+      name: parts.length === 2 ? parts[1] + " " + parts[0] : (raw || "Student"),
+      saved: get("cmi.suspend_data"),
+      set, commit() { try { return String(api.LMSCommit("")) === "true"; } catch (e) { return false; } },
+      finish() { if (done) return; done = true; try { api.LMSCommit(""); api.LMSFinish(""); } catch (e) { /* page is closing */ } }
+    };
+  })();
+  let lmsText = "", sessionSec = 0;
+  const hms = t => String(Math.floor(t / 3600)).padStart(4, "0") + ":" + String(Math.floor(t / 60) % 60).padStart(2, "0") + ":" + String(t % 60).padStart(2, "0");
+  function lmsSaveText() {
+    let txt = JSON.stringify(S);
+    if (txt.length > 4000) {   // SCORM 1.2 keeps at most 4096 characters
+      const slim = JSON.parse(txt); Object.values(slim.q).forEach(st => { st.wrong = []; st.last = String(st.last).slice(0, 12); }); txt = JSON.stringify(slim);
+    }
+    return txt.length > 4096 ? "" : txt;
+  }
+  function lmsReport() {
+    if (!LMS || !S) return;
+    const done = doneCount(), pct = Math.round(100 * done / Q.length), all = done === Q.length;
+    if (all) S.turnedIn = true;
+    // Schoology posts the grade only once the package is marked completed, so that happens when the student turns in or finishes everything.
+    LMS.set("cmi.core.score.min", 0); LMS.set("cmi.core.score.max", 100); LMS.set("cmi.core.score.raw", pct);
+    LMS.set("cmi.core.lesson_status", S.turnedIn ? "completed" : "incomplete");
+    LMS.set("cmi.core.exit", "suspend");
+    const saveTxt = lmsSaveText(); if (saveTxt) LMS.set("cmi.suspend_data", saveTxt);
+    const ok = LMS.commit();
+    lmsText = !ok ? "Schoology didn't confirm your work was saved. Keep working; it will try again."
+      : S.turnedIn ? `Turned in to Schoology: ${done} of ${Q.length} correct (${pct}%).`
+      : `Saved in Schoology (${done} of ${Q.length} so far). Your grade posts when you turn it in from My report.`;
+    setSync(lmsText);
+  }
+  function lmsClose() {
+    if (!LMS) return;
+    if (S) { lmsReport(); LMS.set("cmi.core.session_time", hms(sessionSec)); }
+    LMS.finish();
+  }
+  window.addEventListener("pagehide", lmsClose);
+  window.addEventListener("beforeunload", lmsClose);
+
+
+
+  /* ---------- state ---------- */
+  let S = null, Q = [];
+  const ui = { msg: {}, tut: {}, draft: {} };
+  const blankQ = () => ({ attempts: 0, correct: false, firstTry: false, last: "", hint: false, help: false, sec: 0, wrong: [] });
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* works without storage */ } }
+  function restore() {
+    try { const d = JSON.parse(localStorage.getItem(KEY) || "null"); if (d && d.id && d.name && d.q && d.assignment === ASSIGNMENT) return d; } catch (e) { /* ignore */ }
+    return null;
+  }
+  function begin(id, name, period) {
+    S = { assignment: ASSIGNMENT, id, name, period, startedAt: Date.now(), finishedAt: null, cur: 0, totalSec: 0, q: {} };
+    Q = build(id); Q.forEach(q => { S.q[q.id] = blankQ(); }); save(); show(); touch();
+  }
+  function show() {
+    const on = !!S;
+    $("pStart").hidden = on; $("pBody").hidden = !on; $("pWho").hidden = !on;
+    if (on) { $("pName").textContent = LMS ? S.name + " · signed in through Schoology" : S.name + " · ID " + S.id + (S.period ? " · Block " + S.period : ""); $("pTime").textContent = clock(S.totalSec); renderAll(); }
+  }
+  const doneCount = () => Q.filter(q => S.q[q.id].correct).length;
+
+  /* ---------- student view ---------- */
+  function renderAll() { renderDots(); renderCard(); renderJump(); }
+  function renderJump() { $("jPractice").textContent = S ? `2 · Self-check quiz (${doneCount()} of ${Q.length} done)` : "2 · Self-check quiz"; }
+  function renderDots() {
+    $("pDots").innerHTML = Q.map((q, i) => {
+      const st = S.q[q.id], cls = st.correct ? "ok" : st.attempts ? "miss" : "";
+      const label = `Question ${i + 1}` + (st.correct ? ", correct" : st.attempts ? ", not correct yet" : "");
+      return `<li><button type="button" data-go="${i}" class="${cls}" aria-label="${label}" aria-current="${S.cur === i}">${i + 1}${st.correct ? (st.firstTry ? " ★" : " ✓") : ""}</button></li>`;
+    }).join("") + `<li><button type="button" data-go="${Q.length}" aria-current="${S.cur >= Q.length}">My report</button></li>`;
+  }
+  function renderCard(focus) {
+    const box = $("pCard");
+    if (S.cur >= Q.length) { renderReport(box); return; }
+    const q = Q[S.cur], st = S.q[q.id], msg = ui.msg[q.id] || "", lastQ = S.cur === Q.length - 1;
+    let h = `<div class="q-meta"><span>${q.tag}</span><span>Question ${S.cur + 1} of ${Q.length} · ${st.attempts} ${st.attempts === 1 ? "try" : "tries"}</span></div>`;
+    h += `<p class="q-scn">${q.scn}</p><p class="q-ask" id="qAsk">${q.ask}</p>`;
+    if (q.type === "mc") {
+      h += `<div class="choices" role="group" aria-labelledby="qAsk">` + q.choices.map(c => {
+        const right = st.correct && c === q.answer, wrong = st.wrong.includes(c);
+        return `<button type="button" data-choice="${esc(c)}" class="${right ? "right" : wrong ? "wrong" : ""}" ${st.correct || wrong ? "disabled" : ""}>${esc(c)}${right ? " ✓" : ""}</button>`;
+      }).join("") + `</div>`;
+    } else {
+      h += `<form class="ans" id="qForm" autocomplete="off"><label class="sr" for="qIn">Your answer in ${q.unit}</label>
+        <input id="qIn" type="text" value="${esc(st.correct ? st.last : (ui.draft[q.id] || ""))}" ${st.correct ? "disabled" : ""}>
+        <span class="unit">${q.unit}</span>${st.correct ? "" : `<button class="primary" type="submit">Check</button>`}</form>`;
+    }
+    h += `<p class="fb ${st.correct ? "good" : msg ? "bad" : ""}" role="status" aria-live="polite">${st.correct ? (st.firstTry ? "Correct on the first try." : "Correct.") : esc(msg)}</p>`;
+    if (st.correct) h += `<div class="explain withlion"><span class="lion">${window.__lion("cheer")}</span><div>${q.explain}</div></div>`;
+    else if (st.hint) h += `<div class="hintbox"><b>Hint:</b> ${esc(q.hint)}</div>`;
+    if (ui.tut[q.id]) h += `<div class="tut">${TUT[q.tut]}</div>`;
+    h += `<div class="q-nav"><div class="grp"><button type="button" id="qHelp" aria-expanded="${!!ui.tut[q.id]}">${ui.tut[q.id] ? "Hide the worked example" : "Show a worked example"}</button>`;
+    h += `</div><div class="grp"><button type="button" id="qPrev" ${S.cur === 0 ? "disabled" : ""}>Back</button>
+      <button type="button" id="qNext" class="${st.correct ? "primary" : ""}">${st.correct ? (lastQ ? "See my report" : "Next question") : "Skip for now"}</button></div></div>`;
+    box.innerHTML = h;
+    if (focus === "next") $("qNext").focus();
+    else if (focus === "input" && $("qIn")) { $("qIn").focus(); $("qIn").select(); }
+  }
+
+  function check(q, raw) {
+    const st = S.q[q.id]; if (st.correct) return;
+    let ok, msg = "";
+    if (q.type === "mc") { ok = raw === q.answer; st.last = raw; if (!ok) { st.wrong.push(raw); msg = "Not quite. Try another choice."; } }
+    else {
+      const x = parseNum(raw); ui.draft[q.id] = raw;
+      if (isNaN(x)) { ui.msg[q.id] = "Type a number, like 0.025 or −12."; renderCard("input"); return; }
+      ok = near(x, q.answer); st.last = String(Number(x.toPrecision(6)));
+      if (!ok) msg = (q.wrong && q.wrong(x)) || "Not quite. Check your setup and try again.";
+    }
+    st.attempts++;
+    if (ok) {
+      st.correct = true; st.firstTry = st.attempts === 1; msg = "";
+      if (doneCount() === Q.length && !S.finishedAt) S.finishedAt = Date.now();
+    } else {
+      const misses = st.attempts;
+      if (misses >= HINT_AFTER) st.hint = true;
+      if (misses >= EXAMPLE_AFTER && !ui.tut[q.id]) { ui.tut[q.id] = true; st.help = true; msg += " A worked example is open below."; }
+    }
+    ui.msg[q.id] = msg; save(); touch(); renderDots(); renderJump(); renderCard(ok ? "next" : "input");
+  }
+
+  function rowsFor(rec) {
+    return rec.Q.map((q, i) => {
+      const st = rec.q[q.id];
+      return { student_id: rec.id, student: rec.name, block: rec.period, assignment: ASSIGNMENT, question: i + 1, topic: q.topic, given: q.given,
+        correct_answer: q.type === "mc" ? q.answer : r2(q.answer), last_answer: st.last, result: st.correct ? "correct" : st.attempts ? "incorrect" : "not attempted",
+        first_try: st.firstTry ? "yes" : "no", attempts: st.attempts, hint_shown: st.hint ? "yes" : "no", worked_example_opened: st.help ? "yes" : "no", seconds: st.sec };
+    });
+  }
+  function summaryFor(rec) {
+    const st = rec.Q.map(q => rec.q[q.id]), ok = st.filter(s => s.correct).length, tried = st.filter(s => s.attempts).length;
+    return { student_id: rec.id, student: rec.name, block: rec.period, assignment: ASSIGNMENT, status: ok === rec.Q.length ? "Complete" : tried ? "In progress" : "Not started",
+      correct: ok, first_try_correct: st.filter(s => s.firstTry).length, questions: rec.Q.length, total_attempts: st.reduce((a, s) => a + s.attempts, 0),
+      hints_shown: st.filter(s => s.hint).length, worked_examples_opened: st.filter(s => s.help).length,
+      active_minutes: Math.round(rec.totalSec / 6) / 10, started: rec.started, finished: rec.finished };
+  }
+  const liveRec = () => S ? { id: S.id, name: S.name, period: S.period, Q, q: S.q, totalSec: S.totalSec, started: stamp(S.startedAt), finished: S.finishedAt ? stamp(S.finishedAt) : "" } : null;
+  function toCsv(rows) {
+    if (!rows.length) return "";
+    const cols = Object.keys(rows[0]), cell = v => { const s = String(v == null ? "" : v); return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
+    return [cols.join(",")].concat(rows.map(r => cols.map(c => cell(r[c])).join(","))).join("\r\n");
+  }
+
+  function renderReport(box) {
+    const rec = liveRec(), sum = summaryFor(rec), rows = rowsFor(rec), all = sum.correct === Q.length;
+    let h = `<div class="q-meta"><span>${all ? "All done" : "Your progress so far"}</span><span>${esc(S.name)}</span></div>
+      <div class="sum"><div><b>${sum.correct} of ${Q.length}</b><span>correct</span></div><div><b>${sum.first_try_correct} of ${Q.length}</b><span>correct on the first try</span></div>
+      <div><b>${sum.total_attempts}</b><span>total tries</span></div><div><b id="rTime">${clock(S.totalSec)}</b><span>active time</span></div></div>
+      <div class="tbl"><table><tr><th>#</th><th>Topic</th><th>Your last answer</th><th>Result</th><th>Tries</th><th>Time</th></tr>` +
+      rows.map((r, i) => `<tr><td>${r.question}</td><td>${r.topic}</td><td>${r.last_answer === "" ? "" : esc(String(r.last_answer).replace("-", "−")) + (Q[i].unit ? " " + Q[i].unit : "")}</td>
+        <td><span class="pill ${r.result === "correct" ? "done" : r.result === "incorrect" ? "part" : "tag"}">${r.result}</span></td><td>${r.attempts}</td><td>${clock(r.seconds)}</td></tr>`).join("") + `</table></div>`;
+    if (all) h += `<div class="roar"><span class="lion">${window.__lion("cheer")}</span><span>All ${Q.length} correct. Great work, Lion!</span></div>`;
+    if (!all) h += `<p class="fb">You still have ${Q.length - sum.correct} to finish. Pick a numbered question above to keep going.</p>`;
+    if (LMS) h += S.turnedIn
+      ? `<div class="turnin"><p class="fb good">Turned in. Schoology has ${sum.correct} of ${Q.length} (${Math.round(100 * sum.correct / Q.length)}%). If you fix more answers, your grade updates.</p></div>`
+      : `<div class="turnin"><p class="fb">Your grade goes into the Schoology gradebook when you turn in. You can still keep working after you turn in, and your grade updates.</p>
+         <button class="primary" type="button" id="rTurnIn">Turn in my work (${sum.correct} of ${Q.length})</button></div>`;
+    h += `<div class="bar-row"><button class="primary" type="button" id="rDown">Download my report (CSV)</button><button type="button" id="rCopy">Copy my report</button>
+      <span class="note" id="rNote" role="status" aria-live="polite"></span></div>
+      <p class="fb" id="rSync">${esc(syncText)}</p>
+      <label class="sr" for="rBox">Report text</label><textarea class="csvbox" id="rBox" readonly hidden></textarea>`;
+    box.innerHTML = h;
+  }
+
+  /* ---------- saving and copying files ---------- */
+  const inClaude = !!(window.claude && typeof window.claude.use === "function");
+  const dlReady = inClaude ? window.claude.use("downloads").catch(() => null) : Promise.resolve(null);
+  async function saveFile(filename, text, note, box) {
+    const fallback = why => { note.textContent = why + " The text is below, so you can copy it."; box.value = text; box.hidden = false; };
+    if (inClaude) {
+      const dl = await dlReady;
+      if (!dl) { fallback("Downloading isn't available in this view."); return; }
+      try { await dl.save({ filename, data: "﻿" + text }); note.textContent = "Saved " + filename + "."; }
+      catch (e) { if (e && e.code === "declined") note.textContent = "Download cancelled."; else fallback("The download didn't go through."); }
+      return;
+    }
+    try {
+      const url = URL.createObjectURL(new Blob(["﻿" + text], { type: "text/csv" })), a = document.createElement("a");
+      a.href = url; a.download = filename; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 2000);
+      note.textContent = "Saved " + filename + ".";
+    } catch (e) { fallback("The download didn't go through."); }
+  }
+  function copyText(text, note, box) {
+    const manual = () => { box.value = text; box.hidden = false; box.focus(); box.select(); note.textContent = "Press Ctrl+C (or ⌘C) to copy the selected text."; };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(() => { note.textContent = "Copied."; }, manual); else manual();
+  }
+  const fileName = s => s.replace(/[^a-z0-9]+/gi, "-").replace(/^-|-$/g, "").toLowerCase();
+
+  /* ---------- send results to the class Google Sheet ----------
+     The whole record is sent each time and the sheet replaces that student's rows, so a repeat or a retry never makes duplicates. */
+  let dirty = false, sending = false, sendTimer = 0;
+  let syncText = !REPORT_URL ? "Preview copy: results are not sent anywhere." : "";
+  function setSync(t) { if (LMS && lmsText) t = lmsText; syncText = t; $("pSync").textContent = t; if ($("rSync")) $("rSync").textContent = t; }
+  function payload() {
+    const rec = liveRec();
+    return JSON.stringify({ v: 1, summary: summaryFor(rec), detail: rowsFor(rec) });
+  }
+  // At most one send every 10 seconds while a student works (a whole class sending at once can swamp the sheet),
+  // but right away once every question is done.
+  let lastSend = 0;
+  function touch() {
+    lmsReport(); if (!REPORT_URL || !S) return; dirty = true; clearTimeout(sendTimer);
+    const allDone = Q && Q.length && doneCount() === Q.length;
+    sendTimer = setTimeout(sync, allDone ? 1500 : Math.max(1500, lastSend + 10000 - Date.now()));
+  }
+  async function sync() {
+    if (!REPORT_URL || !S || sending || !dirty) return;
+    sending = true; dirty = false; lastSend = Date.now();
+    try {
+      const res = await fetch(REPORT_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: payload() });
+      const j = await res.json(); if (!j || !j.ok) throw new Error((j && j.error) || "refused");
+      setSync("Sent to your teacher at " + stamp(Date.now()).slice(11) + ".");
+    } catch (e) { dirty = true; setSync("Not sent yet. Keep this page open: it will try again in a few seconds."); }
+    sending = false;
+  }
+  setInterval(() => { if (dirty) sync(); }, 15000 + Math.floor(Math.random() * 10000));
+  // warn before leaving if the newest answers haven't reached the teacher yet
+  window.addEventListener("beforeunload", e => { if (REPORT_URL && S && (dirty || sending)) { e.preventDefault(); e.returnValue = ""; } });
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden && dirty && REPORT_URL && S && navigator.sendBeacon) { try { navigator.sendBeacon(REPORT_URL, new Blob([payload()], { type: "text/plain;charset=utf-8" })); } catch (e) { /* next visit sends it */ } }
+  });
+
+  /* ---------- forms work even where form submission is blocked (an embedded preview) ---------- */
+  const fireSubmit = f => f.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }));
+  document.addEventListener("click", e => { const b = e.target.closest('button[type="submit"]'), f = b && b.closest("form"); if (!f) return; e.preventDefault(); fireSubmit(f); }, true);
+  document.addEventListener("keydown", e => { if (e.key !== "Enter" || e.isComposing) return; const t = e.target; if (!t.matches || !t.matches("form input")) return; e.preventDefault(); fireSubmit(t.closest("form")); }, true);
+
+  /* ---------- events ---------- */
+  $("pStart").addEventListener("submit", e => {
+    e.preventDefault();
+    const id = $("pInId").value.replace(/\s+/g, "").toUpperCase(), n = $("pInName").value.replace(/\s+/g, " ").trim();
+    if (!ID_RULE.test(id)) { $("pErr").textContent = "Enter your school ID number. It's the number at the start of your school email."; $("pInId").focus(); return; }
+    if (!n) { $("pErr").textContent = "Enter your name."; $("pInName").focus(); return; }
+    $("pErr").textContent = ""; begin(id, n, $("pInPeriod").value.replace(/\s+/g, " ").trim());
+  });
+  let switchArmed = 0;
+  $("pSwitch").addEventListener("click", () => {
+    const b = $("pSwitch");
+    if (!switchArmed) { b.textContent = "Erase this work and switch?"; switchArmed = setTimeout(() => { switchArmed = 0; b.textContent = "Switch student"; }, 4000); return; }
+    clearTimeout(switchArmed); switchArmed = 0; b.textContent = "Switch student";
+    try { localStorage.removeItem(KEY); } catch (e) { /* ignore */ }
+    S = null; Q = []; ui.msg = {}; ui.tut = {}; ui.draft = {}; $("pInId").value = ""; $("pInName").value = ""; $("pInPeriod").value = ""; show(); renderJump(); $("pInId").focus();
+  });
+  $("pDots").addEventListener("click", e => { const b = e.target.closest("[data-go]"); if (!b) return; S.cur = +b.dataset.go; save(); renderDots(); renderCard(); });
+  $("pCard").addEventListener("submit", e => { e.preventDefault(); if (e.target.id === "qForm") check(Q[S.cur], $("qIn").value); });
+  $("pCard").addEventListener("input", e => { if (e.target.id === "qIn") ui.draft[Q[S.cur].id] = e.target.value; });
+  $("pCard").addEventListener("click", e => {
+    const t = e.target.closest("button"); if (!t) return;
+    const q = Q[S.cur];
+    if (t.dataset.choice) check(q, t.dataset.choice);
+    else if (t.id === "qHelp") { ui.tut[q.id] = !ui.tut[q.id]; if (ui.tut[q.id]) { S.q[q.id].help = true; save(); touch(); } renderCard(); $("qHelp").focus(); }
+    else if (t.id === "qPrev") { S.cur = Math.max(0, S.cur - 1); save(); renderDots(); renderCard(); }
+    else if (t.id === "qNext") { S.cur = Math.min(Q.length, S.cur + 1); save(); renderDots(); renderCard(); }
+    else if (t.id === "rTurnIn") { S.turnedIn = true; save(); lmsReport(); renderCard(); }
+    else if (t.id === "rDown") saveFile(fileName(ASSIGNMENT + " " + S.id) + ".csv", toCsv(rowsFor(liveRec())), $("rNote"), $("rBox"));
+    else if (t.id === "rCopy") copyText(toCsv(rowsFor(liveRec())), $("rNote"), $("rBox"));
+  });
+
+  /* ---------- two views: the sim and the quiz (#quiz in the link opens the quiz) ---------- */
+  function setView(v) {
+    const quiz = v === "quiz";
+    if (window.__screens) window.__screens.setView(quiz ? "quiz" : "sim");
+    $("tabSim").setAttribute("aria-selected", String(!quiz)); $("jPractice").setAttribute("aria-selected", String(quiz));
+    try { history.replaceState(null, "", quiz ? "#quiz" : location.pathname + location.search); } catch (e) { /* preview frames may block this */ }
+    window.scrollTo(0, 0);
+  }
+  window.__onView = v => { $("tabSim").setAttribute("aria-selected", String(v !== "quiz")); $("jPractice").setAttribute("aria-selected", String(v === "quiz")); };
+  $("tabSim").addEventListener("click", () => setView("sim"));
+  $("jPractice").addEventListener("click", () => setView("quiz"));
+  document.querySelectorAll("[data-view]").forEach(b => b.addEventListener("click", () => setView(b.dataset.view)));
+  if (/quiz/i.test(location.hash)) setView("quiz");
+
+  /* ---------- active-time clock: runs only while the tab is visible and the student is doing something ---------- */
+  let lastAct = Date.now(), ticks = 0;
+  ["pointerdown", "keydown", "input", "wheel", "touchstart"].forEach(ev => document.addEventListener(ev, () => { lastAct = Date.now(); }, { passive: true }));
+  setInterval(() => {
+    if (!S || S.finishedAt || document.hidden || Date.now() - lastAct > IDLE_SEC * 1000) return;
+    S.totalSec++; sessionSec++;
+    if (S.cur < Q.length && !S.q[Q[S.cur].id].correct) S.q[Q[S.cur].id].sec++;
+    $("pTime").textContent = clock(S.totalSec); if ($("rTime")) $("rTime").textContent = clock(S.totalSec);
+    if (++ticks % 5 === 0) save();
+    if (ticks % 60 === 0) touch();
+  }, 1000);
+
+  /* ---------- start ---------- */
+  $("pSheetIn").innerHTML = SHEET.map(k => `<div class="tut">${TUT[k]}</div>`).join("");
+  let old = restore();
+  if (LMS) {
+    $("pSwitch").hidden = true;
+    let fromLms = null; try { fromLms = JSON.parse(LMS.saved || "null"); } catch (e) { fromLms = null; }
+    const mine = d => d && d.q && d.assignment === ASSIGNMENT && LMS.id && String(d.id) === LMS.id;
+    old = mine(fromLms) ? fromLms : mine(old) ? old : null;
+    if (!old && LMS.id) { begin(LMS.id, LMS.name, ""); old = S; }
+    else if (!LMS.id) LMS = null;
+  }
+  if (old) { S = old; if (LMS) S.name = LMS.name; Q = build(S.id); Q.forEach(q => { S.q[q.id] = Object.assign(blankQ(), S.q[q.id]); }); }
+  show(); renderJump(); setSync(syncText); if (S) touch();
+})();
+</script>
+</body>
+</html>
