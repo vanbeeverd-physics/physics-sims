@@ -299,7 +299,7 @@ input[type=range], .chk input { accent-color: var(--royal); }
 
   <main class="layout" id="layout">
     <section class="panel gate" id="gate" aria-labelledby="gateT" hidden>
-      <div><h2 id="gateT">Sign in to start</h2><p>Your steps in the sim, your quiz answers and your time are sent to your teacher. Do all five sim screens first, then the quiz.</p></div>
+      <div><h2 id="gateT">Sign in to start</h2><p>Your steps in the sim, your quiz answers and your time are sent to your teacher. Finish all 17 steps on the five sim screens to unlock the quiz.</p></div>
       <form class="p-start" id="pStart" autocomplete="off">
         <span class="lion" data-start="happy"></span>
         <label class="fld short" for="pInId">School ID number
@@ -444,7 +444,7 @@ input[type=range], .chk input { accent-color: var(--royal); }
         <div><b class="h">Collisions and explosions follow the same rule</b>The two objects give each other equal and opposite impulses. Whatever momentum one gains, the other loses.</div>
         <div><b class="h">Momentum is conserved</b>Total momentum before = total momentum after, as long as nothing outside gives the pair an impulse. These tracks have no friction, so nothing does.</div>
       </div>
-      <div class="cta"><span>Ready? Check yourself with 10 questions.</span><button type="button" class="primary" data-view="quiz">Go to the quiz →</button></div>
+      <div class="cta"><span>Done with all 17 steps? That unlocks the quiz: 10 questions.</span><button type="button" class="primary" data-view="quiz">Go to the quiz →</button></div>
     </section>
 
     <section class="panel practice v-quiz" id="practice" aria-labelledby="pTitle" hidden>
@@ -1144,13 +1144,14 @@ window.__tasks.render();
   function show() {
     const on = !!S;
     window.__signed = on; window.__screens.refresh(); $("simWho").textContent = on ? S.name : "Not signed in: nothing is recorded"; simLeft();
-    $("pStart").hidden = on; $("pBody").hidden = !on; $("pWho").hidden = !on;
+    $("pStart").hidden = on; $("pBody").hidden = locked(); $("pWho").hidden = !on;
     if (on) { $("pName").textContent = LMS ? S.name + " · signed in through Schoology" : S.name + " · ID " + S.id + (S.period ? " · Block " + S.period : ""); $("pTime").textContent = clock(S.totalSec); renderAll(); }
   }
   /* ---------- sim steps ---------- */
+  const locked = () => !S || TK.left().length > 0;   // the quiz opens when every sim step is done
   function simLeft() {
-    const left = TK.left(), scr = [...new Set(left.map(k => k.s))]; $("simLeft").hidden = !S || !left.length;
-    $("simLeftT").textContent = `You still have ${left.length} sim ${left.length === 1 ? "step" : "steps"} to do, on ${scr.length === 1 ? "screen" : "screens"} ${scr.join(", ")}.`;
+    const left = TK.left(), scr = [...new Set(left.map(k => k.s))]; $("simLeft").hidden = !S || !left.length; $("pBody").hidden = locked(); renderJump();
+    $("simLeftT").textContent = `The quiz is locked until you finish the sim. You have ${left.length} ${left.length === 1 ? "step" : "steps"} left, on ${scr.length === 1 ? "screen" : "screens"} ${scr.join(", ")}.`;
   }
   TK.on((id, fresh) => {
     if (!S) return; S.sim = TK.state;
@@ -1170,7 +1171,7 @@ window.__tasks.render();
 
   /* ---------- student view ---------- */
   function renderAll() { renderDots(); renderCard(); renderJump(); }
-  function renderJump() { $("jPractice").textContent = S ? `2 · Self-check quiz (${doneCount()} of ${Q.length} done)` : "2 · Self-check quiz"; }
+  function renderJump() { $("jPractice").textContent = S && locked() ? `2 · Self-check quiz (locked: ${TK.left().length} sim steps left)` : S ? `2 · Self-check quiz (${doneCount()} of ${Q.length} done)` : "2 · Self-check quiz"; }
   function renderDots() {
     $("pDots").innerHTML = Q.map((q, i) => {
       const st = S.q[q.id], cls = st.correct ? "ok" : st.attempts ? "miss" : "";
@@ -1207,7 +1208,7 @@ window.__tasks.render();
   }
 
   function check(q, raw) {
-    const st = S.q[q.id]; if (st.correct) return;
+    const st = S.q[q.id]; if (st.correct || locked()) return;
     let ok, msg = "";
     if (q.type === "mc") { ok = raw === q.answer; st.last = raw; if (!ok) { st.wrong.push(raw); msg = "Not quite. Try another choice."; } }
     else {
